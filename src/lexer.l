@@ -18,45 +18,45 @@ void count_newlines(const char *s);
 %x COMMENT
 %x FUNCARGS    
 
-D       [0-9]
-L       [a-zA-Z_]
-ID      {L}({L}|{D})*
-WS      [ \t]+
+DIGIT       [0-9]
+LETTER       [a-zA-Z_]
+IDENTIFIER      {LETTER}({LETTER}|{DIGIT})*
+WHITESPACE      [ \t]+
 NEWLINE (\r\n|\r|\n)
 
 HEX     0[xX][0-9a-fA-F]+
 OCT     0[0-7]+
 BINARY  0[b][01]+
-FLOAT   ({D}+\.{D}*|\.{D}+)([eE][+-]?{D}+)?|{D}+[eE][+-]?{D}+
-INT     {D}+
+FLOAT   ({DIGIT}+\.{DIGIT}*|\.{DIGIT}+)([eE][+-]?{DIGIT}+)?|{DIGIT}+[eE][+-]?{DIGIT}+
+INT     {DIGIT}+
 
 TYPE    (int|char|short|long|unsigned|signed|float|double)
 BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 
 %%
 
-"if"            { print_token("KW_IF", yytext); }
-"else"          { print_token("KW_ELSE", yytext); }
-"for"           { print_token("KW_FOR", yytext); }
-"while"         { print_token("KW_WHILE", yytext); }
-"do"            { print_token("KW_DO", yytext); }
-"switch"        { print_token("KW_SWITCH", yytext); }
-"case"          { print_token("KW_CASE", yytext); }
-"default"       { print_token("KW_DEFAULT", yytext); }
-"break"         { print_token("KW_BREAK", yytext); }
-"continue"      { print_token("KW_CONTINUE", yytext); }
-"goto"          { print_token("KW_GOTO", yytext); }
-"return"        { print_token("KW_RETURN", yytext); }
+"if"            { print_token("KEYWORD_IF", yytext); }
+"else"          { print_token("KEYWORD_ELSE", yytext); }
+"for"           { print_token("KEYWORD_FOR", yytext); }
+"while"         { print_token("KEYWORD_WHILE", yytext); }
+"do"            { print_token("KEYWORD_DO", yytext); }
+"switch"        { print_token("KEYWORD_SWITCH", yytext); }
+"case"          { print_token("KEYWORD_CASE", yytext); }
+"default"       { print_token("KEYWORD_DEFAULT", yytext); }
+"break"         { print_token("KEYWORD_BREAK", yytext); }
+"continue"      { print_token("KEYWORD_CONTINUE", yytext); }
+"goto"          { print_token("KEYWORD_GOTO", yytext); }
+"return"        { print_token("KEYWORD_RETURN", yytext); }
 
-"static"        { print_token("KW_STATIC", yytext); }
-"extern"        { print_token("KW_EXTERN", yytext); }
-"const"         { print_token("KW_CONST", yytext); }
-"volatile"      { print_token("KW_VOLATILE", yytext); }
+"static"        { print_token("KEYWORD_STATIC", yytext); }
+"extern"        { print_token("KEYWORD_EXTERN", yytext); }
+"const"         { print_token("KEYWORD_CONST", yytext); }
+"volatile"      { print_token("KEYWORD_VOLATILE", yytext); }
 
-"struct"        { print_token("KW_STRUCT", yytext); }
-"union"         { print_token("KW_UNION", yytext); }
-"typedef"       { print_token("KW_TYPEDEF", yytext); }
-"sizeof"        { print_token("KW_SIZEOF", yytext); }
+"struct"        { print_token("KEYWORD_STRUCT", yytext); }
+"union"         { print_token("KEYWORD_UNION", yytext); }
+"typedef"       { print_token("KEYWORD_TYPEDEF", yytext); }
+"sizeof"        { print_token("KEYWORD_SIZEOF", yytext); }
 
 "printf"        { print_token("IO_PRINTF", yytext); }
 "scanf"         { print_token("IO_SCANF", yytext); }
@@ -76,7 +76,7 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); }
 {INT}            { print_token("NUMBER_INT", yytext); }
 
-{ID}             { print_token("IDENT", yytext); }
+{IDENTIFIER}             { print_token("IDENTIFIER", yytext); }
 
 \"               { yymore(); BEGIN(STRING); }
 <STRING>([^\\\r\n"]|\\.)+   { yymore(); }
@@ -103,73 +103,73 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 <COMMENT>\*+[/]   { count_newlines(yytext); BEGIN(INITIAL); }
 <COMMENT><<EOF>>  { fprintf(error_file, "Lexical Error: Unterminated comment starting at line %d\n", line_num); BEGIN(INITIAL); }
 
-"++"            { print_token("INC", yytext); }
-"--"            { print_token("DEC", yytext); }
+"++"            { print_token("INCREMENT_OP", yytext); }
+"--"            { print_token("DECREMENT_OP", yytext); }
 
-"=="            { print_token("EQ", yytext); }
-"!="            { print_token("NEQ", yytext); }
-"<="            { print_token("LE", yytext); }
-">="            { print_token("GE", yytext); }
+"=="            { print_token("EQUALITY_OP", yytext); }
+"!="            { print_token("INEQUALITY_OP", yytext); }
+"<="            { print_token("LESS_EQUAL_OP", yytext); }
+">="            { print_token("GREATER_EQUAL_OP", yytext); }
 
-"="             { print_token("ASSIGN", yytext); }
-"+="            { print_token("PLUSEQ", yytext); }
-"-="            { print_token("MINUSEQ", yytext); }
-"*="            { print_token("STAREQ", yytext); }
-"/="            { print_token("SLASHEQ", yytext); }
-"%="            { print_token("MODEQ", yytext); }
-"&="            { print_token("ANDEQ", yytext); }
-"|="            { print_token("OREQ", yytext); }
-"^="            { print_token("XOREQ", yytext); }
-"<<="           { print_token("LSHIFTEQ", yytext); }
-">>="           { print_token("RSHIFTEQ", yytext); }
+"="             { print_token("ASSIGNMENT_OP", yytext); }
+"+="            { print_token("PLUS_ASSIGN_OP", yytext); }
+"-="            { print_token("MINUS_ASSIGN_OP", yytext); }
+"*="            { print_token("MUL_ASSIGN_OP", yytext); }
+"/="            { print_token("DIV_ASSIGN_OP", yytext); }
+"%="            { print_token("MOD_ASSIGN_OP", yytext); }
+"&="            { print_token("AND_ASSIGN_OP", yytext); }
+"|="            { print_token("OR_ASSIGN_OP", yytext); }
+"^="            { print_token("XOR_ASSIGN_OP", yytext); }
+"<<="           { print_token("LEFT_SHIFT_ASSIGN_OP", yytext); }
+">>="           { print_token("RIGHT_SHIFT_ASSIGN_OP", yytext); }
 
-"<<"            { print_token("LSHIFT", yytext); }
-">>"            { print_token("RSHIFT", yytext); }
+"<<"            { print_token("LEFT_SHIFT_OP", yytext); }
+">>"            { print_token("RIGHT_SHIFT_OP", yytext); }
 
-"&&"            { print_token("LAND", yytext); }
-"||"            { print_token("LOR", yytext); }
-"!"             { print_token("LNOT", yytext); }
+"&&"            { print_token("LOGICAL_AND_OP", yytext); }
+"||"            { print_token("LOGICAL_OR_OP", yytext); }
+"!"             { print_token("LOGICAL_NOT_OP", yytext); }
 
-"&"             { print_token("AND", yytext); }
-"|"             { print_token("OR", yytext); }
-"\^"            { print_token("XOR", yytext); }
-"~"             { print_token("COMPL", yytext); }
+"&"             { print_token("BITWISE_AND_OP", yytext); }
+"|"             { print_token("BITWISE_OR_OP", yytext); }
+"^"             { print_token("BITWISE_XOR_OP", yytext); }
+"~"             { print_token("BITWISE_COMPLEMENT", yytext); }
 
-"<"             { print_token("LT", yytext); }
-">"             { print_token("GT", yytext); }
+"<"             { print_token("LESS_THAN", yytext); }
+">"             { print_token("GREATER_THAN", yytext); }
 
-"+"             { print_token("PLUS", yytext); }
-"-"             { print_token("MINUS", yytext); }
-"*"             { print_token("STAR", yytext); }   /* also used for pointer in parser */
-"/"             { print_token("SLASH", yytext); }
-"%"             { print_token("MOD", yytext); }
+"+"             { print_token("PLUS_OP", yytext); }
+"-"             { print_token("MINUS_OP", yytext); }
+"*"             { print_token("MULTIPLY_OP", yytext); }   /* also used for pointer in parser */
+"/"             { print_token("DIVIDE_OP", yytext); }
+"%"             { print_token("MODULO_OP", yytext); }
 
-","              { print_token("COMMA", yytext); }
-";"              { print_token("SEMICOLON", yytext); }
-"("              { print_token("LPAREN", yytext); }
-")"              { print_token("RPAREN", yytext); }
-"{"              { print_token("LBRACE", yytext); }
-"}"              { print_token("RBRACE", yytext); }
-"["              { print_token("LBRACKET", yytext); }
-"]"              { print_token("RBRACKET", yytext); }
-"."              { print_token("DOT", yytext); }
-"->"             { print_token("ARROW", yytext); }
-":"              { print_token("COLON", yytext); }
-"?"              { print_token("QUESTION", yytext); }
+","             { print_token("COMMA", yytext); }
+";"             { print_token("SEMICOLON", yytext); }
+"("             { print_token("LEFT_PAREN", yytext); }
+")"             { print_token("RIGHT_PAREN", yytext); }
+"{"             { print_token("LEFT_BRACE", yytext); }
+"}"             { print_token("RIGHT_BRACE", yytext); }
+"["             { print_token("LEFT_BRACKET", yytext); }
+"]"             { print_token("RIGHT_BRACKET", yytext); }
+"."             { print_token("DOT", yytext); }
+"->"            { print_token("ARROW_OP", yytext); }         /* pointer-to-member access */
+":"             { print_token("COLON", yytext); }
+"?"             { print_token("QUESTION_MARK", yytext); }
 
-{TYPE}{WS}+{ID}{WS}*\[{WS}*({INT})?\]{WS}* {
+{TYPE}{WHITESPACE}+{IDENTIFIER}{WHITESPACE}*\[{WHITESPACE}*({INT})?\]{WHITESPACE}* {
     print_token("ARRAY_DECL", yytext);
 }
 
-{TYPE}{WS}+(\*+){WS}*{ID} {
+{TYPE}{WHITESPACE}+(\*+){WHITESPACE}*{IDENTIFIER} {
     print_token("PTR_DECL", yytext);
 }
 
-"struct"{WS}+{ID} {
+"struct"{WHITESPACE}+{IDENTIFIER} {
     print_token("STRUCT_NAME", yytext);
 }
 
-{ID}{WS}*"(" {
+{IDENTIFIER}{WHITESPACE}*"(" {
     /* if it's printf or scanf the special token already matched above */
     if (strcmp(yytext, "printf(") == 0 || strncmp(yytext, "printf ", 7)==0) {
         print_token("IO_PRINTF_CALL_START", yytext);
@@ -180,16 +180,16 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
     }
 }
 
-"\*"{WS}*{ID} {
+"\*"{WHITESPACE}*{IDENTIFIER} {
     print_token("PTR_DEREF", yytext);
 }
 
-{ID}{WS}*"["{WS}*({ID}|{INT}){WS}*"]" {
+{IDENTIFIER}{WHITESPACE}*"["{WHITESPACE}*({IDENTIFIER}|{INT}){WHITESPACE}*"]" {
     print_token("ARRAY_ACCESS", yytext);
 }
 
 {NEWLINE}        { ++line_num; }
-{WS}             { /* ignore */ }
+{WHITESPACE}             { /* ignore */ }
 
 .                { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], line_num); }
 
