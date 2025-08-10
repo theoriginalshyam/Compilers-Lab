@@ -7,6 +7,8 @@ int line_num = 1;
 FILE *error_file;
 FILE *yyin;
 
+void comment();
+
 void print_token(const char* token, const char* lexeme);
 void count_newlines(const char *s);
 %}
@@ -24,21 +26,44 @@ IDENTIFIER      {LETTER}({LETTER}|{DIGIT})*
 WHITESPACE      [ \t]+
 NEWLINE (\r\n|\r|\n)
 
-HEX     0[xX][0-9a-fA-F]+
-OCT     0[0-7]+
-BINARY  0[b][01]+
-FLOAT   ({DIGIT}+\.{DIGIT}*|\.{DIGIT}+)([eE][+-]?{DIGIT}+)?|{DIGIT}+[eE][+-]?{DIGIT}+
-INT     {DIGIT}+
+HEX_DIGIT   [0-9a-fA-F]
+OCT_DIGIT   [0-7]
+BIN_DIGIT   [01]
+
+INT_SUFFIX  ([uU]([lL]{1,2})?|[lL]{1,2}[uU]?|[uU])
+HEX         0[xX]{HEX_DIGIT}+
+OCT         0{OCT_DIGIT}+           
+BIN         0[bB]{BIN_DIGIT}+      
+ZERO        0                       
+DEC         ([1-9]{DIGIT}*)         
+DEC_INT     {DIGIT}+
+EXP_PART    ([eE][+-]?{DEC_INT})
+DEC_FLOAT   ({DEC_INT}\.{DEC_INT}?{EXP_PART}?|\.{DEC_INT}{EXP_PART}?|{DEC_INT}{EXP_PART})[fFlL]?
+HEX_FLOAT   0[xX]({HEX_DIGIT}+(\.{HEX_DIGIT}*)?|\.{HEX_DIGIT}+)[pP][+-]?{DEC_INT}[fFlL]?
+FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
+INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
+
+
+CHAR  L?('\\[abfnrtv0?\'\"\\]')|('[^\\'\n]') 
+UNMATCHED_CHAR   '[^'\n]{2,}'
+
+STRING   L?\"(\\.|[^\\"\n])*\"
+UNMATCHED_STRING    L?\"(\\.|[^\\"\n])*
 
 TYPE    (int|char|short|long|unsigned|signed|float|double|auto|size_t)
 BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 
-KEY_WORDS (class|public|private|protected|new|delete|malloc|calloc|realloc|free|enum|until|using|namespace|virtual|override|lambda|nullptr|NULL|true|false)
+KEY_WORDS (override|lambda|nullptr|NULL|true|false)
 
 %%
 
+"/*"([^*]|\*+[^*/])*\*+"/"   {}
+"/*"([^*]|\*+[^*/])*$        { fprintf(error_file, "Lexical Error: Unterminated comment at line %d\n", line_num); }
+"//".*                       {}
+
+
 "..."            { print_token("ELLIPSIS", yytext); }
-{KEY_WORDS}        { print_token("KEYWORD", yytext); }
+
 "argc"           { print_token("ARGC", yytext); }
 "argv"           { print_token("ARGV", yytext); }
 
@@ -55,6 +80,26 @@ KEY_WORDS (class|public|private|protected|new|delete|malloc|calloc|realloc|free|
 "goto"          { print_token("KEYWORD_GOTO", yytext); }
 "return"        { print_token("KEYWORD_RETURN", yytext); }
 "until"         { print_token("KW_UNTIL", yytext); }
+"class"         { print_token("KW_CLASS", yytext); }
+"public"         { print_token("KW_PUBLIC", yytext); }
+"private"         { print_token("KW_PRIVATE", yytext); }
+"protected"         { print_token("KW_PROTECED", yytext); }
+"new"         { print_token("KW_NEW", yytext); }
+"delete"         { print_token("KW_DELETE", yytext); }
+"malloc"         { print_token("KW_MALLOC", yytext); }
+"calloc"         { print_token("KW_CALLOC", yytext); }
+"realloc"         { print_token("KW_REALLOC", yytext); }
+"free"         { print_token("KW_FREE", yytext); }
+"enum"         { print_token("KW_ENUM", yytext); }
+"using"         { print_token("KW_USING", yytext); }
+"namespace"         { print_token("KW_NAMESPACE", yytext); }
+"virtual"         { print_token("KW_VIRTUAL", yytext); }
+"override"         { print_token("KW_OVERRIDE", yytext); }
+"lambda"         { print_token("KW_LAMBDA", yytext); }
+"nullptr"         { print_token("KW_NULLPTR", yytext); }
+"NULL"         { print_token("KW_NULL", yytext); }
+"true"         { print_token("KW_TRUE", yytext); }
+"false"         { print_token("KW_FALSE", yytext); }
 
 "static"        { print_token("KEYWORD_STATIC", yytext); }
 "extern"        { print_token("KEYWORD_EXTERN", yytext); }
@@ -87,21 +132,6 @@ KEY_WORDS (class|public|private|protected|new|delete|malloc|calloc|realloc|free|
 "auto"           { print_token("TYPE_AUTO", yytext); }
 "size_t"         { print_token("TYPE_SIZE_T", yytext); }
 
-"class"         { print_token("KW_CLASS", yytext); }
-"public"        { print_token("KW_PUBLIC", yytext); }
-"private"       { print_token("KW_PRIVATE", yytext); }
-"protected"     { print_token("KW_PROTECTED", yytext); }
-"virtual"       { print_token("KW_VIRTUAL", yytext); }
-"namespace"     { print_token("KW_NAMESPACE", yytext); }
-"using"         { print_token("KW_USING", yytext); }
-
-"malloc"        { print_token("ALLOC_MALLOC", yytext); }
-"calloc"        { print_token("ALLOC_CALLOC", yytext); }
-"realloc"       { print_token("ALLOC_REALLOC", yytext); }
-"free"          { print_token("ALLOC_FREE", yytext); }
-"new"           { print_token("KW_NEW", yytext); }
-"delete"        { print_token("KW_DELETE", yytext); }
-
 {HEX}            { print_token("NUMBER_HEX", yytext); }
 {OCT}            { print_token("NUMBER_OCT", yytext); }
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); }
@@ -109,30 +139,11 @@ KEY_WORDS (class|public|private|protected|new|delete|malloc|calloc|realloc|free|
 
 {IDENTIFIER}             { print_token("IDENTIFIER", yytext); }
 
-\"               { yymore(); BEGIN(STRING); }
-<STRING>([^\\\r\n"]|\\.)+   { yymore(); }
-<STRING>\"       { print_token("STRING", yytext); BEGIN(INITIAL); }
-<STRING>{NEWLINE} {
-    fprintf(error_file, "Lexical Error: Unterminated string literal at line %d\n", line_num);
-    ++line_num;
-    BEGIN(INITIAL);
-}
+{CHAR}           { print_token("CHAR", yytext); }
+{UNMATCHED_CHAR} { fprintf(error_file, "Lexical Error: Unmatched character starting at line %d\n", line_num); }
 
-\'               { yymore(); BEGIN(CHAR); }
-<CHAR>([^\\'\r\n]|\\.)+   { yymore(); }
-<CHAR>\'          { yymore(); print_token("CHAR", yytext); BEGIN(INITIAL); }
-<CHAR>{NEWLINE} {
-    fprintf(error_file, "Lexical Error: Unterminated character literal at line %d\n", line_num);
-    ++line_num;
-    BEGIN(INITIAL);
-}
-
-"//"[^\r\n]*      { }
-"[/][*]"          { BEGIN(COMMENT); }
-<COMMENT>[^*]+    { count_newlines(yytext); }
-<COMMENT>\*+[^*/]* { }
-<COMMENT>\*+[/]   { count_newlines(yytext); BEGIN(INITIAL); }
-<COMMENT><<EOF>>  { fprintf(error_file, "Lexical Error: Unterminated comment starting at line %d\n", line_num); BEGIN(INITIAL); }
+{STRING}         { print_token("STRING", yytext); }
+{UNMATCHED_STRING}    { fprintf(error_file, "Lexical Error: Unmatched string starting at line %d\n", line_num); }
 
 "++"            { print_token("INCREMENT_OP", yytext); }
 "--"            { print_token("DECREMENT_OP", yytext); }
@@ -194,7 +205,8 @@ KEY_WORDS (class|public|private|protected|new|delete|malloc|calloc|realloc|free|
 {NEWLINE}        { ++line_num; }
 {WHITESPACE}             { /* ignore */ }
 
-.                { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], line_num); }
+{DIGIT}+{LETTER}+({LETTER}|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' at line %d\n", yytext, line_num); }
+.                                     { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], line_num); }
 
 %%
 

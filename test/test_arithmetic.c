@@ -1,4 +1,5 @@
 int main() {
+    int 1a;
     int a = 5, b = 10, c;
     a += 3;
     b = b - a * 2 / (a % 3);

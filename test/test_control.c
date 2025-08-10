@@ -8,5 +8,4 @@ start:
     i = 0;
     while (i < 3) { i++; }
     do { i--; } while (i > 0);
-    goto start; /* intentional: reachability not checked by lexer */
-}
+    goto start; /* intentional: reachability not checked by lexer
