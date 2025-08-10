@@ -26,10 +26,11 @@ NEWLINE (\r\n|\r|\n)
 
 HEX     0[xX][0-9a-fA-F]+
 OCT     0[0-7]+
+BINARY  0[b][01]+
 FLOAT   ({D}+\.{D}*|\.{D}+)([eE][+-]?{D}+)?|{D}+[eE][+-]?{D}+
 INT     {D}+
 
-TYPE    (int|char|short|long|unsigned|signed|float|double|size_t|ssize_t)
+TYPE    (int|char|short|long|unsigned|signed|float|double)
 BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 
 %%
@@ -60,6 +61,16 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 "printf"        { print_token("IO_PRINTF", yytext); }
 "scanf"         { print_token("IO_SCANF", yytext); }
 
+"int"            { print_token("TYPE_INT", yytext); }
+"char"           { print_token("TYPE_CHAR", yytext); }
+"bool"           { print_token("TYPE_BOOL", yytext); }
+"short"          { print_token("TYPE_SHORT", yytext); }
+"long"           { print_token("TYPE_LONG", yytext); }
+"float"          { print_token("TYPE_FLOAT", yytext); }
+"double"         { print_token("TYPE_DOUBLE", yytext); }
+"void"           { print_token("TYPE_VOID", yytext); }
+"unsigned"       { print_token("TYPE_UNSIGNED", yytext); }
+
 {HEX}            { print_token("NUMBER_HEX", yytext); }
 {OCT}            { print_token("NUMBER_OCT", yytext); }
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); }
@@ -68,8 +79,8 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 {ID}             { print_token("IDENT", yytext); }
 
 \"               { yymore(); BEGIN(STRING); }
-<STRING>([^\\\r\n]|\\.)+   { yymore(); }
-<STRING>\"       { yymore(); print_token("STRING", yytext); BEGIN(INITIAL); }
+<STRING>([^\\\r\n"]|\\.)+   { yymore(); }
+<STRING>\"       { print_token("STRING", yytext); BEGIN(INITIAL); }
 <STRING>{NEWLINE} {
     fprintf(error_file, "Lexical Error: Unterminated string literal at line %d\n", line_num);
     ++line_num;
