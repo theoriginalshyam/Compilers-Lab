@@ -43,12 +43,11 @@ HEX_FLOAT   0[xX]({HEX_DIGIT}+(\.{HEX_DIGIT}*)?|\.{HEX_DIGIT}+)[pP][+-]?{DEC_INT
 FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
 INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
 
+CHAR            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
+UNMATCHED_CHAR  '(\\[abfnrtv0\?\'\"\\]|[^\\'\n]){2,}'|\'(\\.|[^\\'\n])*
 
-CHAR  L?('\\[abfnrtv0?\'\"\\]')|('[^\\'\n]') 
-UNMATCHED_CHAR   '[^'\n]{2,}'
-
-STRING   L?\"(\\.|[^\\"\n])*\"
-UNMATCHED_STRING    L?\"(\\.|[^\\"\n])*
+STRING   \"(\\.|[^\\"\n])*\"
+UNMATCHED_STRING    \"(\\.|[^\\"\n])*
 
 %%
 
@@ -90,17 +89,16 @@ UNMATCHED_STRING    L?\"(\\.|[^\\"\n])*
 "namespace"         { print_token("KW_NAMESPACE", yytext); }
 "virtual"         { print_token("KW_VIRTUAL", yytext); }
 "override"         { print_token("KW_OVERRIDE", yytext); }
+"final"         { print_token("KW_FINAL", yytext); }
 "lambda"         { print_token("KW_LAMBDA", yytext); }
 "nullptr"         { print_token("KW_NULLPTR", yytext); }
 "NULL"         { print_token("KW_NULL", yytext); }
 "true"         { print_token("KW_TRUE", yytext); }
 "false"         { print_token("KW_FALSE", yytext); }
-
 "static"        { print_token("KEYWORD_STATIC", yytext); }
 "extern"        { print_token("KEYWORD_EXTERN", yytext); }
 "const"         { print_token("KEYWORD_CONST", yytext); }
 "volatile"      { print_token("KEYWORD_VOLATILE", yytext); }
-
 "struct"        { print_token("KEYWORD_STRUCT", yytext); }
 "union"         { print_token("KEYWORD_UNION", yytext); }
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); }
@@ -199,7 +197,7 @@ UNMATCHED_STRING    L?\"(\\.|[^\\"\n])*
 {NEWLINE}        { ++line_num; }
 {WHITESPACE}             { /* ignore */ }
 
-{DIGIT}+{LETTER}+({LETTER}|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' at line %d\n", yytext, line_num); }
+{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' at line %d\n", yytext, line_num); }
 .                                     { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], line_num); }
 
 %%
