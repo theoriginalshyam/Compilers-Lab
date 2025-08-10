@@ -15,7 +15,7 @@ int main() {
     char c5 = '';      // empty char literal
     char c6 = 'AB';    // too many chars
     char c7 = '\q';    // invalid escape
-    char c8 = 'T long';
+    char c8 = 'Too long';
 
     printf("Test strings and chars.\n");
     return 0;
