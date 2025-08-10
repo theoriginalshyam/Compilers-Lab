@@ -50,11 +50,6 @@ UNMATCHED_CHAR   '[^'\n]{2,}'
 STRING   L?\"(\\.|[^\\"\n])*\"
 UNMATCHED_STRING    L?\"(\\.|[^\\"\n])*
 
-TYPE    (int|char|short|long|unsigned|signed|float|double|auto|size_t)
-BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
-
-KEY_WORDS (override|lambda|nullptr|NULL|true|false)
-
 %%
 
 "/*"([^*]|\*+[^*/])*\*+"/"   {}
@@ -130,7 +125,6 @@ KEY_WORDS (override|lambda|nullptr|NULL|true|false)
 "void"           { print_token("TYPE_VOID", yytext); }
 "unsigned"       { print_token("TYPE_UNSIGNED", yytext); }
 "auto"           { print_token("TYPE_AUTO", yytext); }
-"size_t"         { print_token("TYPE_SIZE_T", yytext); }
 
 {HEX}            { print_token("NUMBER_HEX", yytext); }
 {OCT}            { print_token("NUMBER_OCT", yytext); }
