@@ -1,3 +1,5 @@
+using namespace std;
+
 void arr_ptr() {
     int arr[5] = {1,2,3,4,5};
     char str[] = "hello";

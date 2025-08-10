@@ -30,10 +30,17 @@ BINARY  0[b][01]+
 FLOAT   ({DIGIT}+\.{DIGIT}*|\.{DIGIT}+)([eE][+-]?{DIGIT}+)?|{DIGIT}+[eE][+-]?{DIGIT}+
 INT     {DIGIT}+
 
-TYPE    (int|char|short|long|unsigned|signed|float|double)
+TYPE    (int|char|short|long|unsigned|signed|float|double|auto|size_t)
 BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 
+KEY_WORDS (class|public|private|protected|new|delete|malloc|calloc|realloc|free|enum|until|using|namespace|virtual|override|lambda|nullptr|NULL|true|false)
+
 %%
+
+"..."            { print_token("ELLIPSIS", yytext); }
+{KEY_WORDS}        { print_token("KEYWORD", yytext); }
+"argc"           { print_token("ARGC", yytext); }
+"argv"           { print_token("ARGV", yytext); }
 
 "if"            { print_token("KEYWORD_IF", yytext); }
 "else"          { print_token("KEYWORD_ELSE", yytext); }
@@ -47,6 +54,7 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 "continue"      { print_token("KEYWORD_CONTINUE", yytext); }
 "goto"          { print_token("KEYWORD_GOTO", yytext); }
 "return"        { print_token("KEYWORD_RETURN", yytext); }
+"until"         { print_token("KW_UNTIL", yytext); }
 
 "static"        { print_token("KEYWORD_STATIC", yytext); }
 "extern"        { print_token("KEYWORD_EXTERN", yytext); }
@@ -60,6 +68,12 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 
 "printf"        { print_token("IO_PRINTF", yytext); }
 "scanf"         { print_token("IO_SCANF", yytext); }
+"fopen"          { print_token("IO_FOPEN", yytext); }
+"fclose"         { print_token("IO_FCLOSE", yytext); }
+"fread"          { print_token("IO_FREAD", yytext); }
+"fwrite"         { print_token("IO_FWRITE", yytext); }
+"fprintf"        { print_token("IO_FPRINTF", yytext); }
+"fscanf"         { print_token("IO_FSCANF", yytext); }
 
 "int"            { print_token("TYPE_INT", yytext); }
 "char"           { print_token("TYPE_CHAR", yytext); }
@@ -70,6 +84,23 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 "double"         { print_token("TYPE_DOUBLE", yytext); }
 "void"           { print_token("TYPE_VOID", yytext); }
 "unsigned"       { print_token("TYPE_UNSIGNED", yytext); }
+"auto"           { print_token("TYPE_AUTO", yytext); }
+"size_t"         { print_token("TYPE_SIZE_T", yytext); }
+
+"class"         { print_token("KW_CLASS", yytext); }
+"public"        { print_token("KW_PUBLIC", yytext); }
+"private"       { print_token("KW_PRIVATE", yytext); }
+"protected"     { print_token("KW_PROTECTED", yytext); }
+"virtual"       { print_token("KW_VIRTUAL", yytext); }
+"namespace"     { print_token("KW_NAMESPACE", yytext); }
+"using"         { print_token("KW_USING", yytext); }
+
+"malloc"        { print_token("ALLOC_MALLOC", yytext); }
+"calloc"        { print_token("ALLOC_CALLOC", yytext); }
+"realloc"       { print_token("ALLOC_REALLOC", yytext); }
+"free"          { print_token("ALLOC_FREE", yytext); }
+"new"           { print_token("KW_NEW", yytext); }
+"delete"        { print_token("KW_DELETE", yytext); }
 
 {HEX}            { print_token("NUMBER_HEX", yytext); }
 {OCT}            { print_token("NUMBER_OCT", yytext); }
@@ -154,6 +185,7 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 "]"             { print_token("RIGHT_BRACKET", yytext); }
 "."             { print_token("DOT", yytext); }
 "->"            { print_token("ARROW_OP", yytext); }         /* pointer-to-member access */
+"::"            { print_token("SCOPE", yytext); }
 ":"             { print_token("COLON", yytext); }
 "?"             { print_token("QUESTION_MARK", yytext); }
 
