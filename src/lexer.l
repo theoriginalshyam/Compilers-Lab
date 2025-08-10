@@ -157,36 +157,7 @@ BTYPE   (void|int|char|float|double|short|long|signed|unsigned)
 ":"             { print_token("COLON", yytext); }
 "?"             { print_token("QUESTION_MARK", yytext); }
 
-{TYPE}{WHITESPACE}+{IDENTIFIER}{WHITESPACE}*\[{WHITESPACE}*({INT})?\]{WHITESPACE}* {
-    print_token("ARRAY_DECL", yytext);
-}
 
-{TYPE}{WHITESPACE}+(\*+){WHITESPACE}*{IDENTIFIER} {
-    print_token("PTR_DECL", yytext);
-}
-
-"struct"{WHITESPACE}+{IDENTIFIER} {
-    print_token("STRUCT_NAME", yytext);
-}
-
-{IDENTIFIER}{WHITESPACE}*"(" {
-    /* if it's printf or scanf the special token already matched above */
-    if (strcmp(yytext, "printf(") == 0 || strncmp(yytext, "printf ", 7)==0) {
-        print_token("IO_PRINTF_CALL_START", yytext);
-    } else if (strcmp(yytext, "scanf(") == 0 || strncmp(yytext, "scanf ", 6)==0) {
-        print_token("IO_SCANF_CALL_START", yytext);
-    } else {
-        print_token("FUNC_CALL_START", yytext);
-    }
-}
-
-"\*"{WHITESPACE}*{IDENTIFIER} {
-    print_token("PTR_DEREF", yytext);
-}
-
-{IDENTIFIER}{WHITESPACE}*"["{WHITESPACE}*({IDENTIFIER}|{INT}){WHITESPACE}*"]" {
-    print_token("ARRAY_ACCESS", yytext);
-}
 
 {NEWLINE}        { ++line_num; }
 {WHITESPACE}             { /* ignore */ }
