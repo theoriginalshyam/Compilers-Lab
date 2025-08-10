@@ -6,6 +6,7 @@ void arr_ptr() {
     string s = "world";
     char c = 'a';
     int *p = arr;
+    int **pp = *p;
     p[2] = *(p + 1) + arr[0];
     char *s = str;
     s += 2;
