@@ -70,4 +70,8 @@ The project will progressively expand to include the parser, semantic analyzer, 
 - Multi-level pointers  
 - Multi-dimensional arrays   
 
+## TestCases
+- All advanced edge cases are added in test_advanced.c
+- Other test cases test all basic features along with some edge cases according to the name of testcase
+
 ---
