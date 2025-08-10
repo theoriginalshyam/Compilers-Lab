@@ -46,12 +46,13 @@ INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT
 CHAR            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
 UNMATCHED_CHAR  '(\\[abfnrtv0\?\'\"\\]|[^\\'\n]){2,}'|\'(\\.|[^\\'\n])*
 
-STRING   \"(\\.|[^\\"\n])*\"
-UNMATCHED_STRING    \"(\\.|[^\\"\n])*
+ESCAPE    \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
+STRING    \"({ESCAPE}|[^\\"\n])*\"
+UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 
 %%
 
-"/*"([^*]|\*+[^*/])*\*+"/"   {}
+"/*"([^*]|\*+[^*/])*\*+"/"   { count_newlines(yytext); }
 "/*"([^*]|\*+[^*/])*$        { fprintf(error_file, "Lexical Error: Unterminated comment at line %d\n", line_num); }
 "//".*                       {}
 
