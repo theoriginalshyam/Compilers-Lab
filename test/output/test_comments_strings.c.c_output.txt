@@ -1,0 +1,14 @@
+TYPE_CHAR            : char
+MULTIPLY_OP          : *
+IDENTIFIER           : s
+ASSIGNMENT_OP        : =
+STRING               : "A string with \"escaped quotes\" and \\ backslash"
+SEMICOLON            : ;
+TYPE_CHAR            : char
+IDENTIFIER           : c
+ASSIGNMENT_OP        : =
+SEMICOLON            : ;
+TYPE_CHAR            : char
+MULTIPLY_OP          : *
+IDENTIFIER           : bad
+ASSIGNMENT_OP        : =

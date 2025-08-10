@@ -1,0 +1,2 @@
+Lexical Error: Unmatched character starting at line 6
+Lexical Error: Unmatched string starting at line 10

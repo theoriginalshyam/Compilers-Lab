@@ -1,0 +1,41 @@
+TYPE_VOID            : void
+IDENTIFIER           : io_example
+LEFT_PAREN           : (
+RIGHT_PAREN          : )
+LEFT_BRACE           : {
+TYPE_INT             : int
+IDENTIFIER           : a
+SEMICOLON            : ;
+TYPE_CHAR            : char
+IDENTIFIER           : name
+LEFT_BRACKET         : [
+NUMBER_INT           : 20
+RIGHT_BRACKET        : ]
+SEMICOLON            : ;
+IO_PRINTF            : printf
+LEFT_PAREN           : (
+STRING               : "Enter number: %d\n"
+COMMA                : ,
+NUMBER_INT           : 0
+RIGHT_PAREN          : )
+SEMICOLON            : ;
+IO_SCANF             : scanf
+LEFT_PAREN           : (
+STRING               : "%d %s"
+COMMA                : ,
+BITWISE_AND_OP       : &
+IDENTIFIER           : a
+COMMA                : ,
+IDENTIFIER           : name
+RIGHT_PAREN          : )
+SEMICOLON            : ;
+IO_PRINTF            : printf
+LEFT_PAREN           : (
+STRING               : "You entered %d and %s\n"
+COMMA                : ,
+IDENTIFIER           : a
+COMMA                : ,
+IDENTIFIER           : name
+RIGHT_PAREN          : )
+SEMICOLON            : ;
+RIGHT_BRACE          : }
