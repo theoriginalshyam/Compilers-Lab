@@ -8,3 +8,4 @@
    
    /* unterminated string should be caught by lexer as error */
    char *bad = "This string never ends...
+   
