@@ -7,7 +7,9 @@
 
 extern YYSTYPE yylval;
 
-int line_num = 1;
+int LEXER_SILENT = 0;
+
+int num_line = 1;
 FILE *error_file;
 FILE *yyin;
 
@@ -57,7 +59,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 %%
 
 "/*"([^*]|\*+[^*/])*\*+"/"   { count_newlines(yytext); }
-"/*"([^*]|\*+[^*/])*$        { fprintf(error_file, "Lexical Error: Unterminated comment at line %d\n", line_num); }
+"/*"([^*]|\*+[^*/])*$        { fprintf(error_file, "Lexical Error: Unterminated comment at line %d\n", num_line); }
 "//".*                       {}
 
 
@@ -137,10 +139,10 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {IDENTIFIER}             { print_token("IDENTIFIER", yytext); yylval.sval = strdup(yytext); return IDENTIFIER; }
 
 {CHAR}           { print_token("CHAR", yytext); yylval.sval = strdup(yytext); return CHAR; }
-{UNMATCHED_CHAR} { fprintf(error_file, "Lexical Error: Unmatched character starting at line %d\n", line_num); }
+{UNMATCHED_CHAR} { fprintf(error_file, "Lexical Error: Unmatched character starting at line %d\n", num_line); }
 
 {STRING}         { print_token("STRING", yytext); yylval.sval = strdup(yytext); count_newlines(yytext); return STRING; }
-{UNMATCHED_STRING}    { fprintf(error_file, "Lexical Error: Unmatched string starting at line %d\n", line_num); }
+{UNMATCHED_STRING}    { fprintf(error_file, "Lexical Error: Unmatched string starting at line %d\n", num_line); }
 
 "++"            { print_token("INCREMENT_OP", yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); return DECREMENT_OP; }
@@ -197,21 +199,22 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 ":"             { print_token("COLON", yytext); return COLON; }
 "?"             { print_token("QUESTION_MARK", yytext); return QUESTION_MARK; }
 
-{NEWLINE}        { ++line_num; return NEWLINE; }
+{NEWLINE}        { ++num_line; return NEWLINE; }
 {WHITESPACE}             { /* ignore */ }
 
-{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' at line %d\n", yytext, line_num); }
-.                                     { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], line_num); return TOKEN_UNKNOWN; }
+{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' at line %d\n", yytext, num_line); }
+.                                     { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], num_line); return TOKEN_UNKNOWN; }
 
 %%
 
 void print_token(const char* token, const char* lexeme) {
     /* simple output format - adapt to your logger/output_file */
+    if (LEXER_SILENT) return;
     printf("%-20s : %s\n", token, lexeme);
 }
 
 void count_newlines(const char *s) {
-    for (; *s; ++s) if (*s == '\n') ++line_num;
+    for (; *s; ++s) if (*s == '\n') ++num_line;
 }
 
 #ifdef LEXER_STANDALONE

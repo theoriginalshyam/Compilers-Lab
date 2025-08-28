@@ -1,17 +1,13 @@
-LEX = flex
-CC = gcc
-SRC_DIR = src
-LEXER = $(SRC_DIR)/lexer.l
-LEXER_C = $(SRC_DIR)/lex.yy.c
-BIN = lexer
+all: parser
 
-all: $(BIN)
+lexer.c: src/lexer.l
+	flex -o lexer.c src/lexer.l
 
-$(BIN): $(LEXER)
-	$(LEX) -o $(LEXER_C) $(LEXER)
-	$(CC) $(LEXER_C) -o $(BIN)
+y.tab.c y.tab.h: src/parser.y
+	bison -d -o y.tab.c src/parser.y
+
+parser: y.tab.c lexer.c
+	gcc -o parser y.tab.c lexer.c -lfl
 
 clean:
-	rm -f $(LEXER_C) $(BIN)
-
-.PHONY: all clean
+	rm -f parser lexer.c y.tab.c y.tab.h
