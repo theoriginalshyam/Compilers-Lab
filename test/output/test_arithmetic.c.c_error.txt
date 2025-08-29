@@ -1,2 +1,0 @@
-Lexical Error: Invalid identifier '23.23.23' at line 2
-Lexical Error: Invalid identifier '5tanay' at line 3

@@ -3,19 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "y.tab.h"
+#include "parser.tab.h"
 
 extern YYSTYPE yylval;
 
 int LEXER_SILENT = 0;
 
 int num_line = 1;
-FILE *error_file;
-FILE *yyin;
-
-void comment();
 
 void print_token(const char* token, const char* lexeme);
+void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
 %}
 
@@ -27,10 +24,10 @@ void count_newlines(const char *s);
 %x FUNCARGS    
 
 DIGIT       [0-9]
-LETTER       [a-zA-Z_]
-IDENTIFIER      {LETTER}({LETTER}|{DIGIT})*
-WHITESPACE      [ \t]+
-NEWLINE (\r\n|\r|\n)
+LETTER      [a-zA-Z_]
+IDENTIFIER  {LETTER}({LETTER}|{DIGIT})*
+WHITESPACE  [ \t]+
+NEWLINE     (\r\n|\r|\n)
 
 HEX_DIGIT   [0-9a-fA-F]
 OCT_DIGIT   [0-7]
@@ -52,16 +49,15 @@ INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT
 CHAR            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
 UNMATCHED_CHAR  '(\\[abfnrtv0\?\'\"\\]|[^\\'\n]){2,}'|\'(\\.|[^\\'\n])*
 
-ESCAPE    \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
-STRING    \"({ESCAPE}|[^\\"\n])*\"
+ESCAPE          \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
+STRING          \"({ESCAPE}|[^\\"\n])*\"
 UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 
 %%
 
 "/*"([^*]|\*+[^*/])*\*+"/"   { count_newlines(yytext); }
-"/*"([^*]|\*+[^*/])*$        { fprintf(error_file, "Lexical Error: Unterminated comment at line %d\n", num_line); }
+"/*"([^*]|\*+[^*/])*$        { print_error("Unterminated comment", NULL, num_line); }
 "//".*                       {}
-
 
 "..."            { print_token("ELLIPSIS", yytext); return ELLIPSIS; }
 
@@ -139,10 +135,10 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {IDENTIFIER}             { print_token("IDENTIFIER", yytext); yylval.sval = strdup(yytext); return IDENTIFIER; }
 
 {CHAR}           { print_token("CHAR", yytext); yylval.sval = strdup(yytext); return CHAR; }
-{UNMATCHED_CHAR} { fprintf(error_file, "Lexical Error: Unmatched character starting at line %d\n", num_line); }
+{UNMATCHED_CHAR} { print_error("Unmatched character", yytext, num_line); }
 
 {STRING}         { print_token("STRING", yytext); yylval.sval = strdup(yytext); count_newlines(yytext); return STRING; }
-{UNMATCHED_STRING}    { fprintf(error_file, "Lexical Error: Unmatched string starting at line %d\n", num_line); }
+{UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
 
 "++"            { print_token("INCREMENT_OP", yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); return DECREMENT_OP; }
@@ -202,45 +198,25 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {NEWLINE}        { ++num_line; return NEWLINE; }
 {WHITESPACE}             { /* ignore */ }
 
-{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' at line %d\n", yytext, num_line); }
-.                                     { fprintf(error_file, "Lexical Error: Invalid character '%c' at line %d\n", yytext[0], num_line); return TOKEN_UNKNOWN; }
+{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { print_error("Invalid identifier", yytext, num_line); }
+.                                     { print_error("Invalid character", yytext, num_line); }
 
 %%
 
 void print_token(const char* token, const char* lexeme) {
-    /* simple output format - adapt to your logger/output_file */
     if (LEXER_SILENT) return;
-    printf("%-20s : %s\n", token, lexeme);
+    printf("[TOKEN] %-20s | %s\n", token, lexeme);
+}
+
+void print_error(const char* message, const char* lexeme, int line) {
+    char buf[256];
+    if (lexeme)
+        snprintf(buf, sizeof(buf), "%s '%s' (line %d)", message, lexeme, line);
+    else
+        snprintf(buf, sizeof(buf), "%s (line %d)", message, line);
+    print_token("LEXICAL_ERROR", buf);
 }
 
 void count_newlines(const char *s) {
     for (; *s; ++s) if (*s == '\n') ++num_line;
 }
-
-#ifdef LEXER_STANDALONE
-int main(int argc, char *argv[]) {
-    if (argc < 3) {
-        fprintf(stderr, "Usage: %s <input_file> <error_file>\n", argv[0]);
-        exit(1);
-    }
-    FILE *input = fopen(argv[1], "r");
-    if (!input) {
-        perror("Error opening input file");
-        exit(1);
-    }
-    error_file = fopen(argv[2], "w");
-    if (!error_file) {
-        perror("Error opening error file");
-        exit(1);
-    }
-
-    yyin = input;
-
-    /* run the scanner. It prints tokens and returns token macros (for parser) */
-    yylex();
-
-    fclose(input);
-    fclose(error_file);
-    return 0;
-}
-#endif /* LEXER_STANDALONE */
