@@ -1,0 +1,35 @@
+Parse error: syntax error, unexpected NEWLINE at/near '
+'
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected KEYWORD_CLASS at/near 'class'
+Parse error: syntax error, unexpected KEYWORD_PUBLIC at/near 'public'
+Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 'str'
+Parsing failed. Errors: 3

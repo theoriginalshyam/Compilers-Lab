@@ -1,0 +1,96 @@
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | sum
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | a
+[TOKEN] COMMA                | ,
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | b
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] KEYWORD_RETURN       | return
+[TOKEN] IDENTIFIER           | a
+[TOKEN] PLUS_OP              | +
+[TOKEN] IDENTIFIER           | b
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] TYPE_VOID            | void
+[TOKEN] IDENTIFIER           | call_example
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | r
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] IDENTIFIER           | sum
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 4
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | s
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] IDENTIFIER           | sum
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] IDENTIFIER           | sum
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 1
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+Token	Token_Type
+int	TYPE_INT
+sum	IDENTIFIER
+(	LEFT_PAREN
+int	TYPE_INT
+a	IDENTIFIER
+,	COMMA
+int	TYPE_INT
+b	IDENTIFIER
+)	RIGHT_PAREN
+{	LEFT_BRACE
+return	KEYWORD_RETURN
+a	IDENTIFIER
++	PLUS_OP
+b	IDENTIFIER
+;	SEMICOLON
+}	RIGHT_BRACE
+void	TYPE_VOID
+call_example	IDENTIFIER
+(	LEFT_PAREN
+)	RIGHT_PAREN
+{	LEFT_BRACE
+int	TYPE_INT
+r	IDENTIFIER
+=	ASSIGNMENT_OP
+sum	IDENTIFIER
+(	LEFT_PAREN
+3	NUMBER_INT
+,	COMMA
+4	NUMBER_INT
+)	RIGHT_PAREN
+;	SEMICOLON
+int	TYPE_INT
+s	IDENTIFIER
+=	ASSIGNMENT_OP
+sum	IDENTIFIER
+(	LEFT_PAREN
+sum	IDENTIFIER
+(	LEFT_PAREN
+1	NUMBER_INT
+,	COMMA
+2	NUMBER_INT
+)	RIGHT_PAREN
+,	COMMA
+3	NUMBER_INT
+)	RIGHT_PAREN
+;	SEMICOLON
+}	RIGHT_BRACE
+Parsing completed. Errors: 0

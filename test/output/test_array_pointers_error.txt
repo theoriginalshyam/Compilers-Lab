@@ -1,0 +1,42 @@
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected KEYWORD_USING at/near 'using'
+Parse error: syntax error, unexpected invalid token at/near '"hello"'
+Parse error: syntax error, unexpected invalid token at/near ''a''
+Parse error: syntax error, unexpected invalid token at/near ''x''
+Parsing failed. Errors: 4

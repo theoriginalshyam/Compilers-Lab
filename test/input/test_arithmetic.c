@@ -1,6 +1,6 @@
 int main() {
-    float f = 23.23.23;
-    int a = 5tanay;
+    float f = 23.2;
+    int a = 5;
     int a = 5, b = 10, c;
     a += 3;
     b = b - a * 2 / (a % 3);

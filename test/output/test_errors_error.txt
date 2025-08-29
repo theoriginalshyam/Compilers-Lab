@@ -1,0 +1,43 @@
+Parse error: syntax error, unexpected NEWLINE, expecting COMMA or SEMICOLON at/near '
+'
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected SEMICOLON at/near ';'
+Parse error: syntax error, unexpected invalid token at/near '"\n"'
+Parsing failed. Errors: 4

@@ -63,7 +63,7 @@ const char *token_name(int tok);
 %token COMMA SEMICOLON LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE LEFT_BRACKET RIGHT_BRACKET
 %token DOT ARROW_OP SCOPE COLON QUESTION_MARK
 
-%token NEWLINE WHITESPACE TOKEN_UNKNOWN
+%token WHITESPACE TOKEN_UNKNOWN
 
 /* ===== Semantic types for terminals used in expressions ===== */
 %type <sval> IDENTIFIER STRING CHAR
@@ -428,6 +428,8 @@ primary_expression
     : IDENTIFIER
     | NUMBER_INT
     | NUMBER_FLOAT
+    | NUMBER_HEX
+    | NUMBER_OCT
     | STRING
     | CHAR
     | KEYWORD_TRUE
@@ -599,7 +601,6 @@ const char *token_name(int tok) {
         case SCOPE: return "SCOPE";
         case COLON: return "COLON";
         case QUESTION_MARK: return "QUESTION_MARK";
-        case NEWLINE: return "NEWLINE";
         case WHITESPACE: return "WHITESPACE";
         case TOKEN_UNKNOWN: return "TOKEN_UNKNOWN";
         default: return "UNKNOWN_TOKEN";

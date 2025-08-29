@@ -1,0 +1,37 @@
+Parse error: syntax error, unexpected NEWLINE at/near '
+'
+Parse error: syntax error, unexpected NEWLINE at/near '
+'
+Parsing failed. Errors: 2
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"Enter number: %d\n"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"%d %s"'
+Parse error: syntax error, unexpected invalid token, expecting RIGHT_PAREN at/near '"You entered %d and %s\n"'
+Parsing failed. Errors: 3

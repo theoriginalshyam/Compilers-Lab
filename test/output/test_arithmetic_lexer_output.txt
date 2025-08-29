@@ -1,0 +1,176 @@
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | main
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_FLOAT           | float
+[TOKEN] IDENTIFIER           | f
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_FLOAT         | 23.2
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | a
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 5
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] IDENTIFIER           | a
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 5
+[TOKEN] COMMA                | ,
+[TOKEN] IDENTIFIER           | b
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 10
+[TOKEN] COMMA                | ,
+[TOKEN] IDENTIFIER           | c
+[TOKEN] SEMICOLON            | ;
+[TOKEN] IDENTIFIER           | a
+[TOKEN] PLUS_ASSIGN_OP       | +=
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] SEMICOLON            | ;
+[TOKEN] IDENTIFIER           | b
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] IDENTIFIER           | b
+[TOKEN] MINUS_OP             | -
+[TOKEN] IDENTIFIER           | a
+[TOKEN] MULTIPLY_OP          | *
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] DIVIDE_OP            | /
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] IDENTIFIER           | a
+[TOKEN] MODULO_OP            | %
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[TOKEN] IDENTIFIER           | c
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] INCREMENT_OP         | ++
+[TOKEN] IDENTIFIER           | a
+[TOKEN] PLUS_OP              | +
+[TOKEN] IDENTIFIER           | b
+[TOKEN] DECREMENT_OP         | --
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_LONG            | long
+[TOKEN] IDENTIFIER           | x
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_HEX           | 0x1Fa
+[TOKEN] PLUS_OP              | +
+[TOKEN] NUMBER_OCT           | 075
+[TOKEN] PLUS_OP              | +
+[TOKEN] NUMBER_FLOAT         | 3.14e2
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_IF           | if
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] IDENTIFIER           | a
+[TOKEN] EQUALITY_OP          | ==
+[TOKEN] IDENTIFIER           | b
+[TOKEN] LOGICAL_OR_OP        | ||
+[TOKEN] IDENTIFIER           | a
+[TOKEN] INEQUALITY_OP        | !=
+[TOKEN] NUMBER_INT           | 0
+[TOKEN] LOGICAL_AND_OP       | &&
+[TOKEN] IDENTIFIER           | b
+[TOKEN] GREATER_EQUAL_OP     | >=
+[TOKEN] IDENTIFIER           | c
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] IDENTIFIER           | c
+[TOKEN] XOR_ASSIGN_OP        | ^=
+[TOKEN] IDENTIFIER           | a
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] KEYWORD_RETURN       | return
+[TOKEN] NUMBER_INT           | 0
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+Token	Token_Type
+int	TYPE_INT
+main	IDENTIFIER
+(	LEFT_PAREN
+)	RIGHT_PAREN
+{	LEFT_BRACE
+float	TYPE_FLOAT
+f	IDENTIFIER
+=	ASSIGNMENT_OP
+23.2	NUMBER_FLOAT
+;	SEMICOLON
+int	TYPE_INT
+a	IDENTIFIER
+=	ASSIGNMENT_OP
+5	NUMBER_INT
+;	SEMICOLON
+int	TYPE_INT
+a	IDENTIFIER
+=	ASSIGNMENT_OP
+5	NUMBER_INT
+,	COMMA
+b	IDENTIFIER
+=	ASSIGNMENT_OP
+10	NUMBER_INT
+,	COMMA
+c	IDENTIFIER
+;	SEMICOLON
+a	IDENTIFIER
++=	PLUS_ASSIGN_OP
+3	NUMBER_INT
+;	SEMICOLON
+b	IDENTIFIER
+=	ASSIGNMENT_OP
+b	IDENTIFIER
+-	MINUS_OP
+a	IDENTIFIER
+*	MULTIPLY_OP
+2	NUMBER_INT
+/	DIVIDE_OP
+(	LEFT_PAREN
+a	IDENTIFIER
+%	MODULO_OP
+3	NUMBER_INT
+)	RIGHT_PAREN
+;	SEMICOLON
+c	IDENTIFIER
+=	ASSIGNMENT_OP
+++	INCREMENT_OP
+a	IDENTIFIER
++	PLUS_OP
+b	IDENTIFIER
+--	DECREMENT_OP
+;	SEMICOLON
+long	TYPE_LONG
+x	IDENTIFIER
+=	ASSIGNMENT_OP
+0x1Fa	NUMBER_HEX
++	PLUS_OP
+075	NUMBER_OCT
++	PLUS_OP
+3.14e2	NUMBER_FLOAT
+;	SEMICOLON
+if	KEYWORD_IF
+(	LEFT_PAREN
+a	IDENTIFIER
+==	EQUALITY_OP
+b	IDENTIFIER
+||	LOGICAL_OR_OP
+a	IDENTIFIER
+!=	INEQUALITY_OP
+0	NUMBER_INT
+&&	LOGICAL_AND_OP
+b	IDENTIFIER
+>=	GREATER_EQUAL_OP
+c	IDENTIFIER
+)	RIGHT_PAREN
+{	LEFT_BRACE
+c	IDENTIFIER
+^=	XOR_ASSIGN_OP
+a	IDENTIFIER
+<<	LEFT_SHIFT_OP
+2	NUMBER_INT
+;	SEMICOLON
+}	RIGHT_BRACE
+return	KEYWORD_RETURN
+0	NUMBER_INT
+;	SEMICOLON
+}	RIGHT_BRACE
+Parsing completed. Errors: 0

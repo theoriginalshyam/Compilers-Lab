@@ -195,7 +195,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 ":"             { print_token("COLON", yytext); return COLON; }
 "?"             { print_token("QUESTION_MARK", yytext); return QUESTION_MARK; }
 
-{NEWLINE}        { ++num_line; return NEWLINE; }
+{NEWLINE}        { ++num_line; }
 {WHITESPACE}             { /* ignore */ }
 
 {DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { print_error("Invalid identifier", yytext, num_line); }

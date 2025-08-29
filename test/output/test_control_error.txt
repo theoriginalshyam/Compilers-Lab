@@ -1,0 +1,22 @@
+Parse error: syntax error, unexpected NEWLINE at/near '
+'
+Parse error: syntax error, unexpected RIGHT_PAREN, expecting COMMA or SEMICOLON at/near ')'
+Parse error: syntax error, unexpected NEWLINE at/near '
+'
+Parsing failed. Errors: 3
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
+Parse error: syntax error, unexpected end of file at/near ''
+Parsing failed. Errors: 1
