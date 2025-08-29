@@ -1,9 +1,0 @@
-TYPE_INT             : int
-IDENTIFIER           : main
-LEFT_PAREN           : (
-TYPE_VOID            : void
-RIGHT_PAREN          : )
-LEFT_BRACE           : {
-KEYWORD_RETURN       : return
-SEMICOLON            : ;
-RIGHT_BRACE          : }
