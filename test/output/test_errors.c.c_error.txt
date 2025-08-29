@@ -1,0 +1,3 @@
+Lexical Error: Invalid identifier '5bc' at line 3
+Lexical Error: Invalid identifier '232.23.23' at line 5
+Lexical Error: Invalid identifier '234..23445..5' at line 6

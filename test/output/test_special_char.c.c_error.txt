@@ -1,0 +1,3 @@
+Lexical Error: Unmatched string starting at line 4
+Lexical Error: Invalid character '@' at line 6
+Lexical Error: Invalid character '\' at line 6
