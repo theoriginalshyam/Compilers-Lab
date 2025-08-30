@@ -1,26 +1,2 @@
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 1
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parse error: syntax error, unexpected KEYWORD_STATIC at/near 'static'
-Parsing failed. Errors: 2
+Error: syntax error, unexpected KEYWORD_STATIC
+Error: syntax error, unexpected KEYWORD_STATIC

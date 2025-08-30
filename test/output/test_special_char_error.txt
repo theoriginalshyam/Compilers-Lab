@@ -1,43 +1,4 @@
-Parse error: syntax error, unexpected NEWLINE, expecting COMMA or SEMICOLON at/near '
-'
-Parsing failed. Errors: 1
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
-Parse error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON at/near 's'
-Parse error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON at/near '/'
-Parse error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON at/near '-'
-Parse error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON at/near '++'
-Parsing failed. Errors: 4
+Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON

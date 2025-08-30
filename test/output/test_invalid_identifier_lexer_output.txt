@@ -8,14 +8,3 @@
 [TOKEN] LEXICAL_ERROR        | Invalid identifier '1foo' (line 2)
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
-Token	Token_Type
-int	TYPE_INT
-main	IDENTIFIER
-(	LEFT_PAREN
-void	TYPE_VOID
-)	RIGHT_PAREN
-{	LEFT_BRACE
-return	KEYWORD_RETURN
-;	SEMICOLON
-}	RIGHT_BRACE
-Parsing completed. Errors: 0

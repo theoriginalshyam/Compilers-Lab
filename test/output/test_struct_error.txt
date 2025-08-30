@@ -1,35 +1,3 @@
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parsing failed. Errors: 2
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
-Parse error: syntax error, unexpected LEFT_BRACE at/near '{'
-Parse error: syntax error, unexpected RIGHT_BRACE at/near '}'
-Parse error: syntax error, unexpected DOT at/near '.'
-Parsing failed. Errors: 3
+Error: syntax error, unexpected LEFT_BRACE
+Error: syntax error, unexpected RIGHT_BRACE
+Error: syntax error, unexpected DOT
