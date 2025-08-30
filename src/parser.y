@@ -389,14 +389,14 @@ cast_expression
 
 unary_expression
     : postfix_expression
-    | INCREMENT_OP unary_expression           %prec INCR
-    | DECREMENT_OP unary_expression           %prec DECR
+    | INCREMENT_OP unary_expression
+    | DECREMENT_OP unary_expression
     | LOGICAL_NOT_OP unary_expression
     | BITWISE_COMPLEMENT unary_expression
-    | PLUS_OP unary_expression                %prec UPLUS
-    | MINUS_OP unary_expression               %prec UMINUS
-    | BITWISE_AND_OP unary_expression         %prec ADDROF
-    | MULTIPLY_OP unary_expression            %prec DEREF
+    | PLUS_OP unary_expression
+    | MINUS_OP unary_expression
+    | BITWISE_AND_OP unary_expression
+    | MULTIPLY_OP unary_expression
     | KEYWORD_SIZEOF unary_expression
     | KEYWORD_SIZEOF LEFT_PAREN type_specifier RIGHT_PAREN
     ;
@@ -468,7 +468,7 @@ int main(int argc, char* argv[]) {
     
     yyparse();
 	display_symbol_table();
-    
+
     fclose(yyin);
     fclose(output_file);
     fclose(error_file);

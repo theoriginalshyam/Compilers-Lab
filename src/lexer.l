@@ -12,7 +12,7 @@ FILE *output_file, *error_file;
 void print_token(const char* token, const char* lexeme);
 void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
-%}   
+%}
 
 DIGIT       [0-9]
 LETTER      [a-zA-Z_]
