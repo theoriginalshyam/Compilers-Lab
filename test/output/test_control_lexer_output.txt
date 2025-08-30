@@ -1,6 +1,0 @@
-[TOKEN] TYPE_VOID            | void
-[TOKEN] IDENTIFIER           | jump_demo
-[TOKEN] LEFT_PAREN           | (
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] LEFT_BRACE           | {
-[TOKEN] TYPE_INT             | int

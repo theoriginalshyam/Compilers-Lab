@@ -1,7 +1,0 @@
-[TOKEN] TYPE_INT             | int
-[TOKEN] IDENTIFIER           | main
-[TOKEN] LEFT_PAREN           | (
-[TOKEN] TYPE_VOID            | void
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] LEFT_BRACE           | {
-[TOKEN] KEYWORD_RETURN       | return

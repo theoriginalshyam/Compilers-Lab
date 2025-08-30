@@ -1,6 +1,0 @@
-[TOKEN] TYPE_INT             | int
-[TOKEN] IDENTIFIER           | a
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] NUMBER_INT           | 8
-[TOKEN] DECREMENT_OP         | --
-[TOKEN] NUMBER_INT           | 7
