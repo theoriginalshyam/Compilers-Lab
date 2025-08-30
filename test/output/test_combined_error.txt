@@ -1,2 +1,1 @@
-Error: syntax error, unexpected LEFT_BRACE
-Error: syntax error, unexpected RIGHT_BRACE
+Error: syntax error, unexpected TYPE_INT

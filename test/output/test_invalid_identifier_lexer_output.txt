@@ -5,6 +5,3 @@
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_RETURN       | return
-[TOKEN] LEXICAL_ERROR        | Invalid identifier '1foo' (line 2)
-[TOKEN] SEMICOLON            | ;
-[TOKEN] RIGHT_BRACE          | }

@@ -55,8 +55,8 @@ extern int yydebug;
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
     IDENTIFIER = 258,              /* IDENTIFIER  */
-    CHAR = 259,                    /* CHAR  */
-    STRING = 260,                  /* STRING  */
+    CHAR_LITERAL = 259,            /* CHAR_LITERAL  */
+    STRING_LITERAL = 260,          /* STRING_LITERAL  */
     ELLIPSIS = 261,                /* ELLIPSIS  */
     ARGC = 262,                    /* ARGC  */
     ARGV = 263,                    /* ARGV  */
@@ -173,13 +173,7 @@ extern int yydebug;
     COLON = 374,                   /* COLON  */
     QUESTION_MARK = 375,           /* QUESTION_MARK  */
     WHITESPACE = 376,              /* WHITESPACE  */
-    TOKEN_UNKNOWN = 377,           /* TOKEN_UNKNOWN  */
-    INCR = 378,                    /* INCR  */
-    DECR = 379,                    /* DECR  */
-    UPLUS = 380,                   /* UPLUS  */
-    UMINUS = 381,                  /* UMINUS  */
-    ADDROF = 382,                  /* ADDROF  */
-    DEREF = 383                    /* DEREF  */
+    TOKEN_UNKNOWN = 377            /* TOKEN_UNKNOWN  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -192,7 +186,7 @@ union YYSTYPE
 
     char* string_value;
 
-#line 196 "src/parser.tab.h"
+#line 190 "src/parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

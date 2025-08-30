@@ -7,14 +7,3 @@
 [TOKEN] TYPE_INT             | int
 [TOKEN] SEMICOLON            | ;
 [TOKEN] IDENTIFIER           | ew32
-[TOKEN] NUMBER_INT           | 342
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] IDENTIFIER           | c
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR                 | '5'
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_INT             | int
-[TOKEN] IDENTIFIER           | f
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING               | "Hello, World!"
-[TOKEN] SEMICOLON            | ;

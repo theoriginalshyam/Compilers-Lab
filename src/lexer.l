@@ -37,11 +37,11 @@ HEX_FLOAT   0[xX]({HEX_DIGIT}+(\.{HEX_DIGIT}*)?|\.{HEX_DIGIT}+)[pP][+-]?{DEC_INT
 FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
 INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
 
-CHAR            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
+CHAR_LITERAL            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
 UNMATCHED_CHAR  '(\\[abfnrtv0\?\'\"\\]|[^\\'\n]){2,}'|\'(\\.|[^\\'\n])*
 
 ESCAPE          \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
-STRING          \"({ESCAPE}|[^\\"\n])*\"
+STRING_LITERAL          \"({ESCAPE}|[^\\"\n])*\"
 UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 
 %%
@@ -125,10 +125,10 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 
 {IDENTIFIER}             { print_token("IDENTIFIER", yytext); yylval.string_value = strdup(yytext); return IDENTIFIER; }
 
-{CHAR}           { print_token("CHAR", yytext); yylval.string_value = strdup(yytext); return CHAR; }
+{CHAR_LITERAL}           { print_token("CHAR_LITERAL", yytext); yylval.string_value = strdup(yytext); return CHAR_LITERAL; }
 {UNMATCHED_CHAR} { print_error("Unmatched character", yytext, num_line); }
 
-{STRING}         { print_token("STRING", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING; }
+{STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }

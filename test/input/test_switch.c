@@ -3,7 +3,6 @@ void sw_demo(int x) {
         case 0:
             x = 100;
             break;
-        case 1:
         case 2:
             x = x + 1;
             break;

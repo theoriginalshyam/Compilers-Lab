@@ -54,7 +54,7 @@ void display_symbol_table() {
 }
 
 /* ===== Tokens (unchanged names) ===== */
-%token <string_value> IDENTIFIER CHAR STRING
+%token <string_value> IDENTIFIER CHAR_LITERAL STRING_LITERAL
 %token ELLIPSIS ARGC ARGV
 %token KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
 %token KEYWORD_CASE KEYWORD_DEFAULT KEYWORD_BREAK KEYWORD_CONTINUE KEYWORD_GOTO KEYWORD_RETURN
@@ -87,8 +87,24 @@ void display_symbol_table() {
 
 %token WHITESPACE TOKEN_UNKNOWN
 
-/* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
+%type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
+%type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
+%type <string_value> relational_expression equality_expression and_expression exclusive_or_expression
+%type <string_value> inclusive_or_expression logical_and_expression logical_or_expression conditional_expression
+%type <string_value> assignment_expression assignment_operator expression constant_expression
+%type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
+%type <string_value> storage_class_specifier type_specifier struct_or_union_specifier struct_or_union
+%type <string_value> struct_declaration_list struct_declaration specifier_qualifier_list struct_declarator_list
+%type <string_value> struct_declarator enum_specifier enumerator_list enumerator type_qualifier
+%type <string_value> declarator direct_declarator pointer type_qualifier_list parameter_type_list
+%type <string_value> parameter_list parameter_declaration identifier_list type_name abstract_declarator
+%type <string_value> direct_abstract_declarator initializer initializer_list statement
+%type <string_value> labeled_statement compound_statement declaration_list statement_list expression_statement
+%type <string_value> selection_statement iteration_statement jump_statement
 %type <string_value> translation_unit external_declaration function_definition
+
+/* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
+/* %type <string_value> translation_unit external_declaration function_definition
 %type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
 %type <string_value> type_specifier declarator direct_declarator pointer
 %type <string_value> parameter_list parameter_declaration parameter_list_opt
@@ -101,258 +117,79 @@ void display_symbol_table() {
 %type <string_value> equality_expression relational_expression shift_expression
 %type <string_value> additive_expression multiplicative_expression cast_expression
 %type <string_value> unary_expression postfix_expression primary_expression argument_expression_list argument_expression_list_opt
-%type <string_value> initializer initializer_list
+%type <string_value> initializer initializer_list */
 
 %start translation_unit
 
 %%
 
-/* ===== Top-level ===== */
-translation_unit
-    : /* empty */
-    | translation_unit external_declaration
-    | external_declaration
-    ;
-
-external_declaration
-    : function_definition
-    | declaration
-    ;
-
-function_definition
-    : declaration_specifiers declarator compound_statement
-    ;
-
-/* ===== Declarations ===== */
-
-declaration
-    : declaration_specifiers init_declarator_list SEMICOLON
-    | declaration_specifiers SEMICOLON
-    | error SEMICOLON           /* error recovery for broken decls */
-    ;
-
-declaration_specifiers
-    : type_specifier
-    | declaration_specifiers type_specifier
-    | declaration_specifiers KEYWORD_CONST
-    | declaration_specifiers KEYWORD_STATIC
-    | declaration_specifiers KEYWORD_EXTERN
-    | declaration_specifiers TYPE_UNSIGNED
-    ;
-
-init_declarator_list
-    : init_declarator
-    | init_declarator_list COMMA init_declarator
-    ;
-
-init_declarator
-    : declarator
-    | declarator ASSIGNMENT_OP initializer
-    | declarator PLUS_ASSIGN_OP initializer
-    | declarator MINUS_ASSIGN_OP initializer
-    | declarator MUL_ASSIGN_OP initializer
-    | declarator DIV_ASSIGN_OP initializer
-    | declarator MOD_ASSIGN_OP initializer
-    | declarator AND_ASSIGN_OP initializer
-    | declarator OR_ASSIGN_OP initializer
-    | declarator XOR_ASSIGN_OP initializer
-    | declarator LEFT_SHIFT_ASSIGN_OP initializer
-    | declarator RIGHT_SHIFT_ASSIGN_OP initializer
-    ;
-
-initializer
-    : assignment_expression
-    | LEFT_BRACE initializer_list RIGHT_BRACE
-    | LEFT_BRACE initializer_list COMMA RIGHT_BRACE
-    ;
-
-initializer_list
-    : initializer
-    | initializer_list COMMA initializer
-    ;
-
-/* Declarators */
-
-declarator
-    : pointer direct_declarator
-    | direct_declarator
-    ;
-
-pointer
-    : MULTIPLY_OP
-    | MULTIPLY_OP pointer
-    | MULTIPLY_OP KEYWORD_CONST
-    | MULTIPLY_OP KEYWORD_CONST pointer
-    ;
-
-direct_declarator
+primary_expression
     : IDENTIFIER
-    | LEFT_PAREN declarator RIGHT_PAREN
-    | direct_declarator LEFT_BRACKET RIGHT_BRACKET
-    | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET
-    | direct_declarator LEFT_PAREN parameter_list_opt RIGHT_PAREN
+    | CHAR_LITERAL
+    | NUMBER_HEX
+    | NUMBER_FLOAT
+    | NUMBER_INT
+    | NUMBER_OCT
+    | STRING_LITERAL
+    | LEFT_PAREN expression RIGHT_PAREN
     ;
 
-parameter_list_opt
-    : /* empty */
-    | parameter_list
+postfix_expression
+    : primary_expression
+    | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET
+    | postfix_expression LEFT_PAREN RIGHT_PAREN
+    | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN
+    | postfix_expression DOT IDENTIFIER
+    | postfix_expression ARROW_OP IDENTIFIER
+    | postfix_expression INCREMENT_OP
+    | postfix_expression DECREMENT_OP
     ;
 
-parameter_list
-    : parameter_declaration
-    | parameter_list COMMA parameter_declaration
-    | parameter_list COMMA ELLIPSIS
-    ;
-
-parameter_declaration
-    : declaration_specifiers declarator
-    | declaration_specifiers
-    ;
-
-/* Types */
-
-type_specifier
-    : TYPE_INT
-    | TYPE_FLOAT
-    | TYPE_DOUBLE
-    | TYPE_CHAR
-    | TYPE_VOID
-    | TYPE_LONG
-    | TYPE_SHORT
-    | TYPE_BOOL
-    | TYPE_AUTO
-    | TYPE_UNSIGNED
-    | KEYWORD_STRUCT IDENTIFIER
-    | KEYWORD_UNION IDENTIFIER
-    | KEYWORD_ENUM IDENTIFIER
-    ;
-
-/* ===== Statements & blocks ===== */
-
-compound_statement
-    : LEFT_BRACE RIGHT_BRACE
-    | LEFT_BRACE block_item_list RIGHT_BRACE
-    ;
-
-block_item_list
-    : block_item
-    | block_item_list block_item
-    ;
-
-block_item
-    : declaration
-    | statement
-    ;
-
-statement
-    : labeled_statement
-    | compound_statement
-    | expression_statement
-    | selection_statement
-    | iteration_statement
-    | jump_statement
-    | error SEMICOLON            /* sync on stray tokens inside blocks */
-    ;
-
-labeled_statement
-    : KEYWORD_CASE constant_expression COLON statement
-    | KEYWORD_DEFAULT COLON statement
-    | IDENTIFIER COLON statement
-    ;
-
-constant_expression
-    : conditional_expression
-    ;
-
-statement_list
-    : statement
-    | statement_list statement
-    ;
-
-expression_statement
-    : SEMICOLON
-    | expression SEMICOLON
-    ;
-
-selection_statement
-    : KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement
-    | KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement KEYWORD_ELSE statement
-    | KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement
-    ;
-
-iteration_statement
-    : KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-    | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
-    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement expression RIGHT_PAREN statement
-    ;
-
-jump_statement
-    : KEYWORD_GOTO IDENTIFIER SEMICOLON
-    | KEYWORD_CONTINUE SEMICOLON
-    | KEYWORD_BREAK SEMICOLON
-    | KEYWORD_RETURN SEMICOLON
-    | KEYWORD_RETURN expression SEMICOLON
-    ;
-
-/* ===== Expressions ===== */
-
-expression
+argument_expression_list
     : assignment_expression
-    | expression COMMA assignment_expression
+    | argument_expression_list COMMA assignment_expression
     ;
 
-assignment_expression
-    : conditional_expression
-    | unary_expression ASSIGNMENT_OP assignment_expression
-    | unary_expression PLUS_ASSIGN_OP assignment_expression
-    | unary_expression MINUS_ASSIGN_OP assignment_expression
-    | unary_expression MUL_ASSIGN_OP assignment_expression
-    | unary_expression DIV_ASSIGN_OP assignment_expression
-    | unary_expression MOD_ASSIGN_OP assignment_expression
-    | unary_expression AND_ASSIGN_OP assignment_expression
-    | unary_expression OR_ASSIGN_OP assignment_expression
-    | unary_expression XOR_ASSIGN_OP assignment_expression
-    | unary_expression LEFT_SHIFT_ASSIGN_OP assignment_expression
-    | unary_expression RIGHT_SHIFT_ASSIGN_OP assignment_expression
+unary_expression
+    : postfix_expression
+    | INCREMENT_OP unary_expression
+    | DECREMENT_OP unary_expression
+    | unary_operator cast_expression
+    | KEYWORD_SIZEOF unary_expression
+    | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN
     ;
 
-conditional_expression
-    : logical_or_expression
-    | logical_or_expression QUESTION_MARK expression COLON conditional_expression
+unary_operator
+    : BITWISE_AND_OP
+    | MULTIPLY_OP
+    | PLUS_OP
+    | MINUS_OP
+    | LOGICAL_NOT_OP
+    | BITWISE_COMPLEMENT
     ;
 
-logical_or_expression
-    : logical_and_expression
-    | logical_or_expression LOGICAL_OR_OP logical_and_expression
+cast_expression
+    : unary_expression
+    | LEFT_PAREN type_name RIGHT_PAREN cast_expression
     ;
 
-logical_and_expression
-    : bitwise_or_expression
-    | logical_and_expression LOGICAL_AND_OP bitwise_or_expression
+multiplicative_expression
+    : cast_expression
+    | multiplicative_expression MULTIPLY_OP cast_expression
+    | multiplicative_expression DIVIDE_OP cast_expression
+    | multiplicative_expression MODULO_OP cast_expression
     ;
 
-bitwise_or_expression
-    : bitwise_xor_expression
-    | bitwise_or_expression BITWISE_OR_OP bitwise_xor_expression
+additive_expression
+    : multiplicative_expression
+    | additive_expression PLUS_OP multiplicative_expression
+    | additive_expression MINUS_OP multiplicative_expression
     ;
 
-bitwise_xor_expression
-    : bitwise_and_expression
-    | bitwise_xor_expression BITWISE_XOR_OP bitwise_and_expression
-    ;
-
-bitwise_and_expression
-    : equality_expression
-    | bitwise_and_expression BITWISE_AND_OP equality_expression
-    ;
-
-equality_expression
-    : relational_expression
-    | equality_expression EQUALITY_OP relational_expression
-    | equality_expression INEQUALITY_OP relational_expression
+shift_expression
+    : additive_expression
+    | shift_expression LEFT_SHIFT_OP additive_expression
+    | shift_expression RIGHT_SHIFT_OP additive_expression
     ;
 
 relational_expression
@@ -363,86 +200,333 @@ relational_expression
     | relational_expression GREATER_EQUAL_OP shift_expression
     ;
 
-shift_expression
-    : additive_expression
-    | shift_expression LEFT_SHIFT_OP additive_expression
-    | shift_expression RIGHT_SHIFT_OP additive_expression
+equality_expression
+    : relational_expression
+    | equality_expression EQUALITY_OP relational_expression
+    | equality_expression INEQUALITY_OP relational_expression
     ;
 
-additive_expression
-    : multiplicative_expression
-    | additive_expression PLUS_OP multiplicative_expression
-    | additive_expression MINUS_OP multiplicative_expression
+and_expression
+    : equality_expression
+    | and_expression BITWISE_AND_OP equality_expression
     ;
 
-multiplicative_expression
-    : cast_expression
-    | multiplicative_expression MULTIPLY_OP cast_expression
-    | multiplicative_expression DIVIDE_OP cast_expression
-    | multiplicative_expression MODULO_OP cast_expression
+exclusive_or_expression
+    : and_expression
+    | exclusive_or_expression BITWISE_XOR_OP and_expression
     ;
 
-cast_expression
-    : unary_expression
-    | LEFT_PAREN type_specifier RIGHT_PAREN cast_expression
+inclusive_or_expression
+    : exclusive_or_expression
+    | inclusive_or_expression BITWISE_OR_OP exclusive_or_expression
     ;
 
-unary_expression
-    : postfix_expression
-    | INCREMENT_OP unary_expression
-    | DECREMENT_OP unary_expression
-    | LOGICAL_NOT_OP unary_expression
-    | BITWISE_COMPLEMENT unary_expression
-    | PLUS_OP unary_expression
-    | MINUS_OP unary_expression
-    | BITWISE_AND_OP unary_expression
-    | MULTIPLY_OP unary_expression
-    | KEYWORD_SIZEOF unary_expression
-    | KEYWORD_SIZEOF LEFT_PAREN type_specifier RIGHT_PAREN
+logical_and_expression
+    : inclusive_or_expression
+    | logical_and_expression LOGICAL_AND_OP inclusive_or_expression
     ;
 
-postfix_expression
-    : primary_expression
-    | postfix_expression LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET
-    | postfix_expression DOT IDENTIFIER
-    | postfix_expression ARROW_OP IDENTIFIER
-    | postfix_expression INCREMENT_OP
-    | postfix_expression DECREMENT_OP
+logical_or_expression
+    : logical_and_expression
+    | logical_or_expression LOGICAL_OR_OP logical_and_expression
     ;
 
-argument_expression_list_opt
-    : /* empty */
-    | argument_expression_list
+conditional_expression
+    : logical_or_expression
+    | logical_or_expression QUESTION_MARK expression COLON conditional_expression
     ;
 
-argument_expression_list
+assignment_expression
+    : conditional_expression
+    | unary_expression assignment_operator assignment_expression
+    ;
+
+assignment_operator
+    : ASSIGNMENT_OP
+    | PLUS_ASSIGN_OP
+    | MINUS_ASSIGN_OP
+    | MUL_ASSIGN_OP
+    | DIV_ASSIGN_OP
+    | MOD_ASSIGN_OP
+    | AND_ASSIGN_OP
+    | OR_ASSIGN_OP
+    | XOR_ASSIGN_OP
+    | LEFT_SHIFT_ASSIGN_OP
+    | RIGHT_SHIFT_ASSIGN_OP
+    ;
+
+expression
     : assignment_expression
-    | argument_expression_list COMMA assignment_expression
+    | expression COMMA assignment_expression
     ;
 
-primary_expression
-    : IDENTIFIER
-    | NUMBER_INT
-    | NUMBER_FLOAT
-    | NUMBER_HEX
-    | NUMBER_OCT
-    | STRING
-    | CHAR
-    | KEYWORD_TRUE
-    | KEYWORD_FALSE
-    | KEYWORD_NULL
-    | KEYWORD_NULLPTR
-    | LEFT_PAREN expression RIGHT_PAREN
-    | IO_PRINTF LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_SCANF LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_FOPEN LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_FCLOSE LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_FREAD LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_FWRITE LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_FPRINTF LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
-    | IO_FSCANF LEFT_PAREN argument_expression_list_opt RIGHT_PAREN
+constant_expression
+    : conditional_expression
     ;
+
+declaration
+    : declaration_specifiers SEMICOLON
+    | declaration_specifiers init_declarator_list SEMICOLON
+    | error SEMICOLON
+    ;
+
+declaration_specifiers
+	: storage_class_specifier
+	| storage_class_specifier declaration_specifiers
+	| type_specifier
+	| type_specifier declaration_specifiers
+	| type_qualifier
+	| type_qualifier declaration_specifiers
+	;
+
+init_declarator_list
+	: init_declarator
+	| init_declarator_list COMMA init_declarator
+	;
+
+init_declarator
+	: declarator
+	| declarator ASSIGNMENT_OP initializer
+	;
+
+storage_class_specifier
+	: KEYWORD_TYPEDEF
+	| KEYWORD_EXTERN
+	| KEYWORD_STATIC
+	;
+
+type_specifier
+    : TYPE_VOID
+    | TYPE_AUTO
+    | TYPE_BOOL
+    | TYPE_CHAR
+    | TYPE_DOUBLE
+    | TYPE_FLOAT
+    | TYPE_INT
+    | TYPE_LONG
+    | TYPE_SHORT
+    | TYPE_UNSIGNED
+    | TYPE_VOID
+    | struct_or_union_specifier
+    | enum_specifier
+    ;
+
+struct_or_union_specifier
+    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE
+    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
+    | struct_or_union IDENTIFIER
+    ;
+
+struct_or_union
+    : KEYWORD_STRUCT
+    | KEYWORD_UNION
+    ;
+
+struct_declaration_list
+    : struct_declaration
+    | struct_declaration_list struct_declaration
+    ;
+
+struct_declaration
+	: specifier_qualifier_list struct_declarator_list SEMICOLON
+	;
+
+specifier_qualifier_list
+	: type_specifier specifier_qualifier_list
+	| type_specifier
+	| type_qualifier specifier_qualifier_list
+	| type_qualifier
+	;
+
+struct_declarator_list
+	: struct_declarator
+	| struct_declarator_list COMMA struct_declarator
+	;
+
+struct_declarator
+	: declarator
+	| COLON constant_expression
+	| declarator COLON constant_expression
+	;
+
+enum_specifier
+	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM IDENTIFIER
+	;
+
+enumerator_list
+	: enumerator
+	| enumerator_list COMMA enumerator
+	;
+
+enumerator
+	: IDENTIFIER
+	| IDENTIFIER ASSIGNMENT_OP constant_expression
+	;
+
+type_qualifier
+	: KEYWORD_CONST
+	| KEYWORD_VOLATILE
+	;
+
+declarator
+	: pointer direct_declarator
+	| direct_declarator
+	;
+
+direct_declarator
+	: IDENTIFIER
+	| LEFT_PAREN declarator RIGHT_PAREN
+	| direct_declarator LEFT_BRACE constant_expression RIGHT_BRACE
+	| direct_declarator LEFT_BRACE RIGHT_BRACE
+	| direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN
+	| direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN
+	| direct_declarator LEFT_PAREN RIGHT_PAREN
+	;
+
+pointer
+	: MULTIPLY_OP
+	| MULTIPLY_OP type_qualifier_list
+	| MULTIPLY_OP pointer
+	| MULTIPLY_OP type_qualifier_list pointer
+	;
+
+type_qualifier_list
+	: type_qualifier
+	| type_qualifier_list type_qualifier
+	;
+
+parameter_type_list
+	: parameter_list
+	| parameter_list COMMA ELLIPSIS
+	;
+
+parameter_list
+	: parameter_declaration
+	| parameter_list COMMA parameter_declaration
+	;
+
+parameter_declaration
+	: declaration_specifiers declarator
+	| declaration_specifiers abstract_declarator
+	| declaration_specifiers
+	;
+
+identifier_list
+	: IDENTIFIER
+	| identifier_list COMMA IDENTIFIER
+	;
+
+type_name
+	: specifier_qualifier_list
+	| specifier_qualifier_list abstract_declarator
+	;
+
+abstract_declarator
+	: pointer
+	| direct_abstract_declarator
+	| pointer direct_abstract_declarator
+	;
+
+direct_abstract_declarator
+	: LEFT_PAREN abstract_declarator RIGHT_PAREN
+	| LEFT_BRACKET RIGHT_BRACKET
+	| LEFT_BRACKET constant_expression RIGHT_BRACKET
+	| direct_abstract_declarator LEFT_BRACKET RIGHT_BRACKET
+	| direct_abstract_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET
+	| LEFT_PAREN RIGHT_PAREN
+	| LEFT_PAREN parameter_type_list RIGHT_PAREN
+	| direct_abstract_declarator LEFT_PAREN RIGHT_PAREN
+	| direct_abstract_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN
+	;
+
+initializer
+	: assignment_expression
+	| LEFT_BRACE initializer_list RIGHT_BRACE
+	| LEFT_BRACE initializer_list COMMA RIGHT_BRACE
+	;
+
+initializer_list
+	: initializer
+	| initializer_list COMMA initializer
+	;
+
+statement
+	: labeled_statement
+	| compound_statement
+	| expression_statement
+	| selection_statement
+	| iteration_statement
+	| jump_statement
+    | error SEMICOLON
+	;
+
+labeled_statement
+	: IDENTIFIER COLON statement
+	| KEYWORD_CASE constant_expression COLON statement
+	| KEYWORD_DEFAULT COLON statement
+	;
+
+compound_statement
+	: LEFT_BRACE RIGHT_BRACE
+	| LEFT_BRACE statement_list RIGHT_BRACE
+	| LEFT_BRACE declaration_list RIGHT_BRACE
+	| LEFT_BRACE declaration_list statement_list RIGHT_BRACE
+	;
+
+declaration_list
+	: declaration
+	| declaration_list declaration
+	;
+
+statement_list
+	: statement
+	| statement_list statement
+	;
+
+expression_statement
+	: SEMICOLON
+	| expression SEMICOLON
+	;
+
+selection_statement
+	: KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement
+	| KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement KEYWORD_ELSE statement
+	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement
+	;
+
+iteration_statement
+	: KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
+	| KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
+	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
+	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
+	;
+
+jump_statement
+	: KEYWORD_GOTO IDENTIFIER SEMICOLON
+	| KEYWORD_CONTINUE SEMICOLON
+	| KEYWORD_BREAK SEMICOLON
+	| KEYWORD_RETURN SEMICOLON
+	| KEYWORD_RETURN expression SEMICOLON
+	;
+
+translation_unit
+	: external_declaration
+	| translation_unit external_declaration
+	;
+
+external_declaration
+	: function_definition
+	| declaration
+	;
+
+function_definition
+	: declaration_specifiers declarator declaration_list compound_statement
+	| declaration_specifiers declarator compound_statement
+	| declarator declaration_list compound_statement
+	| declarator compound_statement
+	;
 
 %%
 

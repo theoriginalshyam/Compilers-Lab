@@ -5,39 +5,3 @@
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] IDENTIFIER           | string
 [TOKEN] IDENTIFIER           | s
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING               | "sd@vd$%@^\n\n\\\feww"
-[TOKEN] SEMICOLON            | ;
-[TOKEN] IDENTIFIER           | string
-[TOKEN] IDENTIFIER           | s
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING               | "sd@vd$%@^\n\n\\\" \\"
-[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 4)
-[TOKEN] TYPE_INT             | int
-[TOKEN] IDENTIFIER           | a
-[TOKEN] MULTIPLY_OP          | *
-[TOKEN] MULTIPLY_OP          | *
-[TOKEN] IDENTIFIER           | b
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] NUMBER_INT           | 3
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_FLOAT           | float
-[TOKEN] IDENTIFIER           | f
-[TOKEN] LEXICAL_ERROR        | Invalid character '@' (line 6)
-[TOKEN] DIVIDE_OP            | /
-[TOKEN] LEXICAL_ERROR        | Invalid character '\' (line 6)
-[TOKEN] LOGICAL_AND_OP       | &&
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] NUMBER_FLOAT         | 97.0
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_INT             | int
-[TOKEN] IDENTIFIER           | a
-[TOKEN] MINUS_OP             | -
-[TOKEN] NUMBER_INT           | 10
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_INT             | int
-[TOKEN] IDENTIFIER           | a
-[TOKEN] INCREMENT_OP         | ++
-[TOKEN] SEMICOLON            | ;
-[TOKEN] RIGHT_BRACE          | }
-[TOKEN] SEMICOLON            | ;

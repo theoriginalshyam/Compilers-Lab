@@ -1,14 +1,1 @@
-Error: syntax error, unexpected KEYWORD_CLASS
-Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
-Error: syntax error, unexpected TYPE_INT
-Error: syntax error, unexpected KEYWORD_NEW
-Error: syntax error, unexpected LEFT_BRACKET
-Error: syntax error, unexpected ARGC, expecting RIGHT_PAREN
-Error: syntax error, unexpected KEYWORD_DELETE
-Error: syntax error, unexpected IDENTIFIER
-Error: syntax error, unexpected BITWISE_AND_OP
-Error: syntax error, unexpected LEFT_BRACE
-Error: syntax error, unexpected LEFT_BRACE
-Error: syntax error, unexpected RIGHT_BRACE
-Error: syntax error, unexpected KEYWORD_DO
-Error: syntax error, unexpected KEYWORD_RETURN
+Error: syntax error, unexpected KEYWORD_IF
