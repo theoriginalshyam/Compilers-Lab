@@ -309,7 +309,6 @@ type_specifier
     | TYPE_VOID
     | struct_or_union_specifier
     | enum_specifier
-    | type_name
     ;
 
 struct_or_union_specifier
