@@ -161,6 +161,18 @@ unary_expression
     | unary_operator cast_expression
     | KEYWORD_SIZEOF unary_expression
     | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN
+    | KEYWORD_NEW type_name {
+        $$ = strdup("new expression");
+    }
+    | KEYWORD_NEW LEFT_PAREN type_name RIGHT_PAREN {
+        $$ = strdup("new expression");
+    }
+    | KEYWORD_DELETE cast_expression {
+        $$ = strdup("delete expression");
+    }
+    | KEYWORD_DELETE LEFT_BRACKET RIGHT_BRACKET cast_expression {
+        $$ = strdup("delete[] expression");
+    }
     ;
 
 unary_operator
