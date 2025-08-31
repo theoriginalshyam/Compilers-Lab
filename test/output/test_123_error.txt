@@ -1,1 +1,1 @@
-Error on line 5: syntax error, unexpected LEFT_SHIFT_OP
+Error on line 2: syntax error, unexpected LESS_THAN

@@ -1,6 +1,6 @@
 void foo(){
-    if(a<<b){
-
+    if(a<<<b){
+    
     }
     cout<<<<"HELLO"<<<<endl;
 }
