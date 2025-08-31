@@ -884,13 +884,13 @@ constructor_initializer_list
     ;
 
 constructor_initializer
-    : IDENTIFIER LEFT_PAREN expression RIGHT_PAREN {
+    : any_identifier LEFT_PAREN expression RIGHT_PAREN {
         $$ = strdup("member_initializer");
     }
-    | IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
+    | any_identifier LEFT_PAREN argument_expression_list RIGHT_PAREN {
         $$ = strdup("member_initializer");
     }
-    | IDENTIFIER LEFT_PAREN RIGHT_PAREN {
+    | any_identifier LEFT_PAREN RIGHT_PAREN {
         $$ = strdup("member_initializer");
     }
     ;
@@ -900,9 +900,14 @@ base_class_list
     | base_class_list COMMA base_class
     ;
 
+any_identifier
+    : IDENTIFIER
+    | CLASS_NAME
+    ;
+
 base_class
-    : access_specifier IDENTIFIER
-    | IDENTIFIER
+    : access_specifier any_identifier
+    | any_identifier
     ;
 
 
