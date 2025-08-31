@@ -6,7 +6,6 @@
 
 #include "parser.tab.h"
 
-/* Typedef symbol table */
 typedef struct typedef_entry {
     char *name;
     char *underlying_type;
@@ -15,7 +14,6 @@ typedef struct typedef_entry {
 
 static typedef_entry_t *typedef_table = NULL;
 
-/* Class name symbol table */
 typedef struct class_entry {
     char *name;
     struct class_entry *next;
@@ -23,7 +21,6 @@ typedef struct class_entry {
 
 static class_entry_t *class_table = NULL;
 
-/* Function declarations */
 int is_typedef_name(const char *name);
 void add_typedef(const char *name, const char *type);
 int is_class_name(const char *name);
@@ -244,7 +241,6 @@ void print_error(const char* message, const char* lexeme, int line) {
     print_token("LEXICAL_ERROR", buf);
 }
 
-/* Typedef functions */
 int is_typedef_name(const char *name) {
     typedef_entry_t *current = typedef_table;
     while (current) {
@@ -275,7 +271,6 @@ const char* get_typedef_underlying_type(const char *typedef_name) {
     return NULL;
 }
 
-/* Class name functions */
 int is_class_name(const char *name) {
     class_entry_t *current = class_table;
     while (current) {
@@ -288,7 +283,6 @@ int is_class_name(const char *name) {
 }
 
 void add_class_name(const char *name) {
-    /* Check if already exists */
     if (is_class_name(name)) {
         printf("[DEBUG] Class %s already exists in table\n", name);
         return;

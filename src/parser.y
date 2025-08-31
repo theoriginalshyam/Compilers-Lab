@@ -13,20 +13,17 @@ extern int yylex(void);
 extern int yyparse(void);
 extern int yylineno;
 
-// Forward declarations for functions defined in lexer.l
 extern void add_typedef(const char *name, const char *type);
 extern const char* get_typedef_underlying_type(const char *typedef_name);
 extern void add_class_name(const char *name);
 
 #define MAX_SYMBOLS 10000
 
-// Symbol table entry
 typedef struct {
     char *name;
     char *type;
 } Symbol;
 
-// Symbol table
 Symbol symbol_table[MAX_SYMBOLS];
 int symbol_count = 0;
 
@@ -57,12 +54,10 @@ void display_symbol_table() {
 
 %define parse.error verbose
 
-/* ===== Semantic value union (lightweight; extend as needed) ===== */
 %union {
     char* string_value;
 }
 
-/* ===== Tokens (unchanged names) ===== */
 %token <string_value> IDENTIFIER CHAR_LITERAL STRING_LITERAL
 %token ELLIPSIS
 %token KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
@@ -118,21 +113,6 @@ void display_symbol_table() {
 %type <string_value> qualified_name using_declaration using_directive type_alias_declaration
 %type <string_value> namespace_definition namespace_body namespace_body_list
 %type <string_value> parameter_declarator parameter_direct_declarator
-/* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
-/* %type <string_value> translation_unit external_declaration function_definition
-%type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
-%type <string_value> type_specifier declarator direct_declarator pointer
-%type <string_value> parameter_list parameter_declaration parameter_list_opt
-%type <string_value> compound_statement block_item_list block_item statement statement_list
-%type <string_value> expression_statement selection_statement iteration_statement jump_statement
-%type <string_value> labeled_statement
-%type <string_value> expression assignment_expression conditional_expression
-%type <string_value> logical_or_expression logical_and_expression
-%type <string_value> bitwise_or_expression bitwise_xor_expression bitwise_and_expression
-%type <string_value> equality_expression relational_expression shift_expression
-%type <string_value> additive_expression multiplicative_expression cast_expression
-%type <string_value> unary_expression postfix_expression primary_expression argument_expression_list argument_expression_list_opt
-%type <string_value> initializer initializer_list */
 %type <string_value> base_class_list base_class
 %type <string_value> class_specifier class_member_list class_member access_specifier
 %type <string_value> member_declaration constructor_declaration
@@ -169,46 +149,46 @@ postfix_expression
     | postfix_expression ARROW_OP any_identifier
     | postfix_expression INCREMENT_OP
     | postfix_expression DECREMENT_OP
-    | qualified_name LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD - for std::cout << etc */
+    | qualified_name LEFT_PAREN argument_expression_list RIGHT_PAREN { 
         $$ = strdup("qualified_function_call");
     }
-    | qualified_name LEFT_PAREN RIGHT_PAREN {                             /* ADD */
+    | qualified_name LEFT_PAREN RIGHT_PAREN {                            
         $$ = strdup("qualified_function_call");
     }
-    | KEYWORD_MALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD */
+    | KEYWORD_MALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   
         $$ = strdup("malloc_call");
     }
-    | KEYWORD_CALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD */
+    | KEYWORD_CALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   
         $$ = strdup("calloc_call");
     }
-    | KEYWORD_REALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   /* ADD */
+    | KEYWORD_REALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {  
         $$ = strdup("realloc_call");
     }
-    | KEYWORD_FREE LEFT_PAREN argument_expression_list RIGHT_PAREN {      /* ADD */
+    | KEYWORD_FREE LEFT_PAREN argument_expression_list RIGHT_PAREN {     
         $$ = strdup("free_call");
     }
-    | IO_PRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+    | IO_PRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {     
         $$ = strdup("printf_call");
     }
-    | IO_SCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {          /* ADD */
+    | IO_SCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {       
         $$ = strdup("scanf_call");
     }
-    | IO_FPRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {        /* ADD */
+    | IO_FPRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {       
         $$ = strdup("fprintf_call");
     }
-    | IO_FSCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+    | IO_FSCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {        
         $$ = strdup("fscanf_call");
     }
-    | IO_FOPEN LEFT_PAREN argument_expression_list RIGHT_PAREN {          /* ADD */
+    | IO_FOPEN LEFT_PAREN argument_expression_list RIGHT_PAREN {        
         $$ = strdup("fopen_call");
     }
-    | IO_FCLOSE LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+    | IO_FCLOSE LEFT_PAREN argument_expression_list RIGHT_PAREN {       
         $$ = strdup("fclose_call");
     }
-    | IO_FREAD LEFT_PAREN argument_expression_list RIGHT_PAREN {          /* ADD */
+    | IO_FREAD LEFT_PAREN argument_expression_list RIGHT_PAREN {          
         $$ = strdup("fread_call");
     }
-    | IO_FWRITE LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+    | IO_FWRITE LEFT_PAREN argument_expression_list RIGHT_PAREN {     
         $$ = strdup("fwrite_call");
     }
     ;
@@ -349,9 +329,7 @@ declaration
         fprintf(output_file, "Warning: No variable declared for type %s\n", $1);
     }
     | declaration_specifiers init_declarator_list SEMICOLON {
-        /* Check if this is a typedef declaration */
         if (strstr($1, "typedef") != NULL) {
-            /* Handle typedef declarations */
             char *base_type = strdup($1);
             char *typedef_pos = strstr(base_type, "typedef");
             if (typedef_pos == base_type) {
@@ -369,7 +347,6 @@ declaration
                 var = strtok(NULL, ", ");
             }
         } else {
-            /* Regular variable declaration - handles both built-in and user-defined types */
             char *var = strtok($2, ", "); 
             while (var) {
                 int cnt=0;
@@ -398,14 +375,14 @@ declaration
             }
         }
     }
-    | constructor_style_declaration SEMICOLON    /* Keep this for direct initialization */
-    | CLASS_NAME IDENTIFIER SEMICOLON {  /* Add this rule */
+    | constructor_style_declaration SEMICOLON   
+    | CLASS_NAME IDENTIFIER SEMICOLON {
         add_symbol($2, $1);
     }
-    | CLASS_NAME IDENTIFIER LEFT_PAREN RIGHT_PAREN SEMICOLON {  /* Add this rule */
+    | CLASS_NAME IDENTIFIER LEFT_PAREN RIGHT_PAREN SEMICOLON { 
         add_symbol($2, $1);
     }
-    | CLASS_NAME IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN SEMICOLON {  /* Add this rule */
+    | CLASS_NAME IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN SEMICOLON { 
         add_symbol($2, $1);
     }
     | error SEMICOLON
@@ -413,17 +390,14 @@ declaration
 
 constructor_style_declaration
     : any_identifier IDENTIFIER {
-        /* Handles: MyClass obj; */
         add_symbol($2, $1);
         $$ = $2;
     }
     | any_identifier IDENTIFIER LEFT_PAREN RIGHT_PAREN {
-        /* Handles: MyClass obj(); */
         add_symbol($2, $1);
         $$ = $2;
     }
     | any_identifier IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
-        /* Handles: MyClass obj(args); */
         add_symbol($2, $1);
         $$ = $2;
     }
@@ -449,8 +423,8 @@ init_declarator_list
 init_declarator
     : declarator { $$ = $1; }  
     | declarator ASSIGNMENT_OP initializer { $$ = $1; }
-    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { $$ = $1; }  /* constructor with args */
-    | declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }                          /* default constructor */
+    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { $$ = $1; }  
+    | declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }                
     ;
 
 storage_class_specifier
@@ -474,15 +448,14 @@ type_specifier
     | class_specifier
     | enum_specifier
     | TYPEDEF_NAME  {
-        /* Resolve typedef to its underlying type */
         const char *underlying = get_typedef_underlying_type($1);
         if (underlying) {
             $$ = strdup(underlying);
         } else {
-            $$ = strdup($1);  /* Fallback */
+            $$ = strdup($1);  
         }
     }
-    | CLASS_NAME    { $$ = strdup($1); }    /* ADD THIS LINE */
+    | CLASS_NAME    { $$ = strdup($1); }   
     ;
 
 lambda_expression
@@ -543,19 +516,19 @@ struct_or_union_specifier
     : struct_or_union any_identifier LEFT_BRACE struct_declaration_list RIGHT_BRACE {
         add_symbol($2, $1);
         if (strcmp($1, "struct") == 0) {
-            add_class_name($2);    /* ADD THIS LINE - structs are also classes in C++ */
+            add_class_name($2);   
         }
-        $$ = $1;  /* Return the struct/union type */
+        $$ = $1;  
     }
     | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE {
-        $$ = $1;  /* Anonymous struct/union */
+        $$ = $1;  
     }
     | struct_or_union any_identifier {
         add_symbol($2, $1);
         if (strcmp($1, "struct") == 0) {
-            add_class_name($2);    /* ADD THIS LINE */
+            add_class_name($2);    
         }
-        $$ = $1;  /* Return the struct/union type */
+        $$ = $1; 
     }
     ;
 
@@ -571,7 +544,7 @@ struct_declaration_list
 
 struct_declaration
     : specifier_qualifier_list struct_declarator_list SEMICOLON
-    | specifier_qualifier_list SEMICOLON                          /* ADD THIS LINE */
+    | specifier_qualifier_list SEMICOLON                     
     ;
 
 specifier_qualifier_list
@@ -622,7 +595,7 @@ type_qualifier
 declarator
 	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 2 );sprintf($$, "%s,%s", $1, $2);}
 	| direct_declarator { $$ = strdup($1); }
-    | BITWISE_AND_OP direct_declarator { /* reference declarator */
+    | BITWISE_AND_OP direct_declarator { 
         $$ = (char*) malloc(strlen($2) + 2);
         sprintf($$, "&%s", $2);
     }
@@ -672,7 +645,6 @@ parameter_list
 	| parameter_list COMMA parameter_declaration
 	;
 
-/* Add a new rule specifically for parameter declarators */
 parameter_declarator
     : pointer parameter_direct_declarator {
         $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
@@ -681,13 +653,12 @@ parameter_declarator
     | parameter_direct_declarator { 
         $$ = strdup($1); 
     }
-    | BITWISE_AND_OP parameter_direct_declarator { /* reference parameter */
+    | BITWISE_AND_OP parameter_direct_declarator { 
         $$ = (char*) malloc(strlen($2) + 2);
         sprintf($$, "&%s", $2);
     }
     ;
 
-/* More restrictive direct declarator for parameters */
 parameter_direct_declarator
     : IDENTIFIER { 
         $$ = strdup($1); 
@@ -703,7 +674,6 @@ parameter_direct_declarator
         $$ = result; 
     } 
     | parameter_direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { 
-        /* Function parameter - like: int (*func)(int, int) */
         $$ = $1; 
     }
     | parameter_direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { 
@@ -713,22 +683,17 @@ parameter_direct_declarator
         $$ = $1; 
     }
     | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN { 
-        /* Function pointer parameter: (*func) */
         $$ = (char*) malloc(strlen($3) + 5);
         sprintf($$, "(*%s)", $3);
     }
     | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN parameter_type_list RIGHT_PAREN {
-        /* Full function pointer: (*func)(int, int) */
         $$ = (char*) malloc(strlen($3) + 10);
         sprintf($$, "(*%s)", $3);
     }
     | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN RIGHT_PAREN {
-        /* Function pointer with no params: (*func)() */
         $$ = (char*) malloc(strlen($3) + 10);
         sprintf($$, "(*%s)", $3);
     }
-    /* NOTE: We deliberately DON'T include LEFT_PAREN parameter_declarator RIGHT_PAREN 
-       to prevent double parentheses around simple parameters */
     ;
 
 parameter_declaration
@@ -781,9 +746,9 @@ initializer
 initializer_list
     : initializer
     | initializer_list COMMA initializer
-    | DOT IDENTIFIER ASSIGNMENT_OP initializer                    /* designated initializer */
-    | initializer_list COMMA DOT IDENTIFIER ASSIGNMENT_OP initializer  /* in list */
-    | LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer  /* array designated */
+    | DOT IDENTIFIER ASSIGNMENT_OP initializer                    
+    | initializer_list COMMA DOT IDENTIFIER ASSIGNMENT_OP initializer  
+    | LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer  
     | initializer_list COMMA LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer
     ;
 
@@ -850,8 +815,8 @@ iteration_statement
     | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
     | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
     | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           /* ADD THIS */
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement expression RIGHT_PAREN statement /* ADD THIS */
+    | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           
+    | KEYWORD_FOR LEFT_PAREN declaration expression_statement expression RIGHT_PAREN statement 
     ;
 
 jump_statement
@@ -896,7 +861,6 @@ using_directive
 
 type_alias_declaration
     : KEYWORD_USING IDENTIFIER ASSIGNMENT_OP type_name SEMICOLON {
-        /* Handle: using ll = long long; */
         add_typedef($2, $4);
         char *alias_type = (char*)malloc(strlen($2) + strlen($4) + 20);
         sprintf(alias_type, "type alias %s = %s", $2, $4);
@@ -939,7 +903,7 @@ namespace_body_list
         $$ = $1;
     }
     | namespace_body_list external_declaration {
-        $$ = $1;  /* Just pass through for now */
+        $$ = $1; 
     }
     ;
 
@@ -958,22 +922,22 @@ class_specifier
     }
     | KEYWORD_CLASS IDENTIFIER LEFT_BRACE RIGHT_BRACE {
         add_symbol($2, "class");
-        add_class_name($2);    /* ADD THIS LINE */
+        add_class_name($2);    
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE class_member_list RIGHT_BRACE {
         add_symbol($2, "class");
-        add_class_name($2);    /* ADD THIS LINE */
+        add_class_name($2);    
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE RIGHT_BRACE {
         add_symbol($2, "class");
-        add_class_name($2);    /* ADD THIS LINE */
+        add_class_name($2);   
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER {
         add_symbol($2, "class");
-        add_class_name($2);    /* ADD THIS LINE */
+        add_class_name($2);   
         $$ = strdup("class");
     }
     ;
@@ -983,7 +947,7 @@ class_member_list
         $$ = $1;
     }
     | class_member_list class_member {
-        $$ = $1;  // Just pass through for now
+        $$ = $1;  
     }
     ;
 
@@ -992,10 +956,10 @@ class_member
         $$ = strdup("access_specifier");
     }
     | member_declaration {
-        $$ = $1;  // Just accepts the member, doesn't track access level
+        $$ = $1; 
     }
     | declaration {
-        $$ = $1;  // Just accepts the member, doesn't track access level  
+        $$ = $1;  
     }
     ;
 
@@ -1052,7 +1016,7 @@ constructor_initializer_list
         $$ = $1;
     }
     | constructor_initializer_list COMMA constructor_initializer {
-        $$ = $1;  // Just pass through for now
+        $$ = $1;  
     }
     ;
 
@@ -1114,7 +1078,6 @@ using_declaration
 
 %%
 
-/* ===== Helpers & driver ===== */
 void yyerror(const char *message) {
     fprintf(error_file, "Error on line %d: %s\n", yylineno, message);
     parse_errors++;
