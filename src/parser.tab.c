@@ -82,7 +82,7 @@ int parse_errors = 0;
 extern int yylex(void);
 extern int yyparse(void);
 extern int yylineno;
-
+extern int yydebug;
 extern void add_typedef(const char *name, const char *type);
 extern const char* get_typedef_underlying_type(const char *typedef_name);
 extern void add_class_name(const char *name);
@@ -4369,7 +4369,6 @@ int main(int argc, char* argv[]) {
         printf("Usage: %s <input file> <output file> <error file>\n", argv[0]);
         return 1;
     }
-    
     yyin = fopen(argv[1], "r");
     output_file = fopen(argv[2], "w");
     error_file = fopen(argv[3], "w");

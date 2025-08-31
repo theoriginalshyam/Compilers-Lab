@@ -1,9 +1,15 @@
+Warning: No variable declared for type int
 
 +------------------------------+----------------------+
 | Symbol                       | Type                 |
 +------------------------------+----------------------+
-| x                            | int                  |
-| tanay                        | namespace            |
-| tanay                        | using namespace      |
-| main                         | int function         |
+| Flag_1                       | bool                 |
+| Flag_2                       | bool                 |
+| Name                         | string               |
+| FirstLetter                  | char                 |
+| Salary                       | double               |
+| BigNumbre                    | long                 |
+| MOD                          | const int            |
+| WhatIsThis                   | auto                 |
+| Iptr                         | int*                 |
 +------------------------------+----------------------+

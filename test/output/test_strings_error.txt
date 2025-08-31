@@ -1,0 +1,4 @@
+Error on line 4: syntax error, unexpected LEFT_BRACE, expecting COMMA or SEMICOLON
+Error on line 14: syntax error, unexpected NUMBER_INT
+Lexical Error: Invalid identifier '122aa' 
+Error on line 27: syntax error, unexpected LEFT_SHIFT_OP, expecting IDENTIFIER

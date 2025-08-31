@@ -1,3 +1,6 @@
-Error on line 3: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
-Error on line 5: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
-Error on line 6: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Lexical Error: Invalid identifier '5bc' 
+Error on line 3: syntax error, unexpected SEMICOLON
+Lexical Error: Invalid identifier '232.23.23' 
+Error on line 5: syntax error, unexpected SEMICOLON
+Lexical Error: Invalid identifier '234..23445..5' 
+Error on line 6: syntax error, unexpected SEMICOLON

@@ -1,13 +1,9 @@
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: main
-[DEBUG] main is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | main
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: b
-[DEBUG] b is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | b
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 8
@@ -18,8 +14,6 @@
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: c
-[DEBUG] c is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | c
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 8

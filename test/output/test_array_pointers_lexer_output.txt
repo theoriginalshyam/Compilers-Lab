@@ -1,19 +1,13 @@
 [TOKEN] KEYWORD_USING        | using
 [TOKEN] KEYWORD_NAMESPACE    | namespace
-[DEBUG] Checking identifier: std
-[DEBUG] std is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | std
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_VOID            | void
-[DEBUG] Checking identifier: arr_ptr
-[DEBUG] arr_ptr is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | arr_ptr
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: arr
-[DEBUG] arr is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | arr
 [TOKEN] LEFT_BRACKET         | [
 [TOKEN] NUMBER_INT           | 5
@@ -32,8 +26,6 @@
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: str
-[DEBUG] str is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | str
 [TOKEN] LEFT_BRACKET         | [
 [TOKEN] RIGHT_BRACKET        | ]
@@ -42,43 +34,29 @@
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s
-[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] STRING_LITERAL       | "world"
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c
-[DEBUG] c is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | c
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] CHAR_LITERAL         | 'a'
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: p
-[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] ASSIGNMENT_OP        | =
-[DEBUG] Checking identifier: arr
-[DEBUG] arr is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | arr
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [TOKEN] MULTIPLY_OP          | *
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: pp
-[DEBUG] pp is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pp
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: p
-[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] SEMICOLON            | ;
-[DEBUG] Checking identifier: p
-[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] LEFT_BRACKET         | [
 [TOKEN] NUMBER_INT           | 2
@@ -86,15 +64,11 @@
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] MULTIPLY_OP          | *
 [TOKEN] LEFT_PAREN           | (
-[DEBUG] Checking identifier: p
-[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] PLUS_OP              | +
 [TOKEN] NUMBER_INT           | 1
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] PLUS_OP              | +
-[DEBUG] Checking identifier: arr
-[DEBUG] arr is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | arr
 [TOKEN] LEFT_BRACKET         | [
 [TOKEN] NUMBER_INT           | 0
@@ -102,23 +76,15 @@
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s
-[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
-[DEBUG] Checking identifier: str
-[DEBUG] str is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | str
 [TOKEN] SEMICOLON            | ;
-[DEBUG] Checking identifier: s
-[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] PLUS_ASSIGN_OP       | +=
 [TOKEN] NUMBER_INT           | 2
 [TOKEN] SEMICOLON            | ;
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s
-[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] CHAR_LITERAL         | 'x'

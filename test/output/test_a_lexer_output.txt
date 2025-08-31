@@ -1,18 +1,12 @@
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 8
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: pt
-[DEBUG] pt is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pt
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] BITWISE_AND_OP       | &
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] SEMICOLON            | ;

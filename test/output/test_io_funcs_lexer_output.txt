@@ -1,18 +1,12 @@
 [TOKEN] TYPE_VOID            | void
-[DEBUG] Checking identifier: io_example
-[DEBUG] io_example is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | io_example
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: name
-[DEBUG] name is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | name
 [TOKEN] LEFT_BRACKET         | [
 [TOKEN] NUMBER_INT           | 20
@@ -30,12 +24,8 @@
 [TOKEN] STRING_LITERAL       | "%d %s"
 [TOKEN] COMMA                | ,
 [TOKEN] BITWISE_AND_OP       | &
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] COMMA                | ,
-[DEBUG] Checking identifier: name
-[DEBUG] name is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | name
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] SEMICOLON            | ;
@@ -43,12 +33,8 @@
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] STRING_LITERAL       | "You entered %d and %s\n"
 [TOKEN] COMMA                | ,
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] COMMA                | ,
-[DEBUG] Checking identifier: name
-[DEBUG] name is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | name
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] SEMICOLON            | ;

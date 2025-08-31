@@ -1,1 +1,6 @@
-void foo((int n)){}
+void foo(){
+    if(a<<b){
+
+    }
+    cout<<<<"HELLO"<<<<endl;
+}

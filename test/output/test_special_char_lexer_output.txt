@@ -1,43 +1,27 @@
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: main
-[DEBUG] main is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | main
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
-[DEBUG] Checking identifier: string
-[DEBUG] string is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | string
-[DEBUG] Checking identifier: s
-[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] STRING_LITERAL       | "sd@vd$%@^\n\n\\\feww"
 [TOKEN] SEMICOLON            | ;
-[DEBUG] Checking identifier: string
-[DEBUG] string is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | string
-[DEBUG] Checking identifier: s
-[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] STRING_LITERAL       | "sd@vd$%@^\n\n\\\" \\"
 [TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 4)
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] MULTIPLY_OP          | *
 [TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: b
-[DEBUG] b is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | b
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 3
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_FLOAT           | float
-[DEBUG] Checking identifier: f
-[DEBUG] f is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | f
 [TOKEN] LEXICAL_ERROR        | Invalid character '@' (line 6)
 [TOKEN] DIVIDE_OP            | /
@@ -47,15 +31,11 @@
 [TOKEN] NUMBER_FLOAT         | 97.0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] MINUS_OP             | -
 [TOKEN] NUMBER_INT           | 10
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: a
-[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] INCREMENT_OP         | ++
 [TOKEN] SEMICOLON            | ;
