@@ -112,6 +112,8 @@ void display_symbol_table() {
 %type <string_value> block_item_list block_item
 %type <string_value> lambda_expression lambda_introducer capture_list capture parameter_declaration_clause
 %type <string_value> any_identifier
+%type <string_value> qualified_name using_declaration using_directive type_alias_declaration
+%type <string_value> namespace_definition namespace_body namespace_body_list
 
 /* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
 /* %type <string_value> translation_unit external_declaration function_definition
@@ -141,6 +143,7 @@ void display_symbol_table() {
 primary_expression
     : IDENTIFIER
     | CHAR_LITERAL
+    | qualified_name   
     | NUMBER_HEX
     | NUMBER_FLOAT
     | NUMBER_INT
@@ -159,10 +162,16 @@ postfix_expression
     | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET
     | postfix_expression LEFT_PAREN RIGHT_PAREN
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN
-    | postfix_expression DOT IDENTIFIER
-    | postfix_expression ARROW_OP IDENTIFIER
+    | postfix_expression DOT any_identifier
+    | postfix_expression ARROW_OP any_identifier
     | postfix_expression INCREMENT_OP
     | postfix_expression DECREMENT_OP
+    | qualified_name LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD - for std::cout << etc */
+        $$ = strdup("qualified_function_call");
+    }
+    | qualified_name LEFT_PAREN RIGHT_PAREN {                             /* ADD */
+        $$ = strdup("qualified_function_call");
+    }
     | KEYWORD_MALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD */
         $$ = strdup("malloc_call");
     }
@@ -786,8 +795,78 @@ translation_unit
 external_declaration
 	: function_definition
 	| declaration
-    | class_specifier SEMICOLON            
+    | class_specifier SEMICOLON    
+    | namespace_definition                  
+    | using_declaration                     
+    | using_directive                       
+    | type_alias_declaration                  
 	;
+using_declaration
+    : KEYWORD_USING qualified_name SEMICOLON {
+        char *using_type = (char*)malloc(strlen($2) + 20);
+        sprintf(using_type, "using %s", $2);
+        add_symbol($2, using_type);
+        $$ = using_type;
+    }
+    ;
+
+using_directive
+    : KEYWORD_USING KEYWORD_NAMESPACE qualified_name SEMICOLON {
+        char *using_ns = (char*)malloc(strlen($3) + 30);
+        sprintf(using_ns, "using namespace %s", $3);
+        add_symbol($3, using_ns);
+        $$ = using_ns;
+    }
+    ;
+
+type_alias_declaration
+    : KEYWORD_USING IDENTIFIER ASSIGNMENT_OP type_name SEMICOLON {
+        /* Handle: using ll = long long; */
+        add_typedef($2, $4);
+        char *alias_type = (char*)malloc(strlen($2) + strlen($4) + 20);
+        sprintf(alias_type, "type alias %s = %s", $2, $4);
+        fprintf(output_file, "Type alias: %s -> %s\n", $2, $4);
+        $$ = alias_type;
+    }
+    ;
+
+qualified_name
+    : any_identifier {
+        $$ = $1;
+    }
+    | qualified_name SCOPE any_identifier {
+        $$ = (char*)malloc(strlen($1) + strlen($3) + 3);
+        sprintf($$, "%s::%s", $1, $3);
+    }
+    ;
+
+namespace_definition
+    : KEYWORD_NAMESPACE any_identifier LEFT_BRACE namespace_body RIGHT_BRACE {
+        add_symbol($2, "namespace");
+        $$ = strdup("namespace");
+    }
+    | KEYWORD_NAMESPACE LEFT_BRACE namespace_body RIGHT_BRACE {
+        $$ = strdup("anonymous_namespace");
+    }
+    ;
+
+namespace_body
+    : /* empty */ {
+        $$ = strdup("");
+    }
+    | namespace_body_list {
+        $$ = $1;
+    }
+    ;
+
+namespace_body_list
+    : external_declaration {
+        $$ = $1;
+    }
+    | namespace_body_list external_declaration {
+        $$ = $1;  /* Just pass through for now */
+    }
+    ;
 
 function_definition
 	: declaration_specifiers declarator declaration_list compound_statement {add_symbol($2,"function");}

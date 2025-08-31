@@ -1,3 +1,4 @@
+Type alias: ll -> long
 
 
 ---------------------------------------------------------------------------------
@@ -7,9 +8,8 @@ Symbol Table:
 ---------------------------------------------------------------------------------
 Symbol                         Type
 ---------------------------------------------------------------------------------
-y                              int
-z                              int
-b                              int
-c                              int
+std                            using namespace
+std::cout                      using std::cout
 x                              int
-foo                            int function
+func                           void function
+MyNamespace                    namespace

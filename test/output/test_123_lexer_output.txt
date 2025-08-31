@@ -1,65 +1,42 @@
-[TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: foo
-[DEBUG] foo is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | foo
-[TOKEN] LEFT_PAREN           | (
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] LEFT_BRACE           | {
-[TOKEN] KEYWORD_IF           | if
-[TOKEN] LEFT_PAREN           | (
-[DEBUG] Checking identifier: x
-[DEBUG] x is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | x
-[TOKEN] MODULO_OP            | %
-[TOKEN] NUMBER_INT           | 2
-[TOKEN] EQUALITY_OP          | ==
-[TOKEN] NUMBER_INT           | 0
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] LEFT_BRACE           | {
-[TOKEN] KEYWORD_IF           | if
-[TOKEN] LEFT_PAREN           | (
-[DEBUG] Checking identifier: x
-[DEBUG] x is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | x
-[TOKEN] MODULO_OP            | %
-[TOKEN] NUMBER_INT           | 3
-[TOKEN] EQUALITY_OP          | ==
-[TOKEN] NUMBER_INT           | 0
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] LEFT_BRACE           | {
-[TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: y
-[DEBUG] y is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | y
+[TOKEN] KEYWORD_USING        | using
+[TOKEN] KEYWORD_NAMESPACE    | namespace
+[DEBUG] Checking identifier: std
+[DEBUG] std is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | std
 [TOKEN] SEMICOLON            | ;
-[TOKEN] RIGHT_BRACE          | }
-[TOKEN] RIGHT_BRACE          | }
-[TOKEN] KEYWORD_ELSE         | else
-[TOKEN] LEFT_BRACE           | {
-[TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: z
-[DEBUG] z is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | z
+[TOKEN] KEYWORD_USING        | using
+[DEBUG] Checking identifier: std
+[DEBUG] std is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | std
+[TOKEN] SCOPE                | ::
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | cout
 [TOKEN] SEMICOLON            | ;
-[TOKEN] RIGHT_BRACE          | }
-[TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: b
-[DEBUG] b is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | b
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: c
-[DEBUG] c is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_INT             | int
-[DEBUG] Checking identifier: x
-[DEBUG] x is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | x
+[TOKEN] KEYWORD_USING        | using
+[DEBUG] Checking identifier: ll
+[DEBUG] ll is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | ll
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] NUMBER_INT           | 5
+[TOKEN] TYPE_LONG            | long
+[TOKEN] TYPE_LONG            | long
 [TOKEN] SEMICOLON            | ;
-[TOKEN] KEYWORD_RETURN       | return
-[TOKEN] NUMBER_INT           | 0
+[TOKEN] KEYWORD_NAMESPACE    | namespace
+[DEBUG] Checking identifier: MyNamespace
+[DEBUG] MyNamespace is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | MyNamespace
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | x
 [TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_VOID            | void
+[DEBUG] Checking identifier: func
+[DEBUG] func is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | func
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] RIGHT_BRACE          | }
 [TOKEN] RIGHT_BRACE          | }

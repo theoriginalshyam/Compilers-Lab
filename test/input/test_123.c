@@ -1,14 +1,8 @@
-int foo(){
-  if (x % 2 == 0) {
-    if (x % 3 == 0) {
-        int y;
-    }
-} else {
-    int z;
-}
+using namespace std;
+using std::cout;
+using ll = long long;
 
-int b;
-int c;
-int x = 5;
-return 0;
+namespace MyNamespace {
+    int x;
+    void func() { }
 }
