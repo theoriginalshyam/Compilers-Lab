@@ -1,55 +1,90 @@
 [TOKEN] KEYWORD_STRUCT       | struct
+[DEBUG] Checking identifier: Point
+[DEBUG] Point is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | Point
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | y
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+[DEBUG] Adding class name to table: Point
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_VOID            | void
+[DEBUG] Checking identifier: use_struct
+[DEBUG] use_struct is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | use_struct
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_STRUCT       | struct
-[TOKEN] IDENTIFIER           | Point
+[DEBUG] Checking identifier: Point
+[DEBUG] Point is a CLASS_NAME
+[TOKEN] CLASS_NAME           | Point
+[DEBUG] Checking identifier: p
+[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] DOT                  | .
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 10
 [TOKEN] COMMA                | ,
 [TOKEN] DOT                  | .
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | y
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 20
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_STRUCT       | struct
-[TOKEN] IDENTIFIER           | Point
+[DEBUG] Checking identifier: Point
+[DEBUG] Point is a CLASS_NAME
+[TOKEN] CLASS_NAME           | Point
 [TOKEN] MULTIPLY_OP          | *
+[DEBUG] Checking identifier: pp
+[DEBUG] pp is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pp
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] BITWISE_AND_OP       | &
+[DEBUG] Checking identifier: p
+[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: p
+[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] DOT                  | .
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] PLUS_ASSIGN_OP       | +=
 [TOKEN] NUMBER_INT           | 5
 [TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: pp
+[DEBUG] pp is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pp
 [TOKEN] ARROW_OP             | ->
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | y
 [TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: p
+[DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
 [TOKEN] DOT                  | .
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] MINUS_OP             | -
 [TOKEN] NUMBER_INT           | 2

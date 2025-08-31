@@ -3,13 +3,19 @@
 [TOKEN] KEYWORD_UNION        | union
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_FLOAT           | float
+[DEBUG] Checking identifier: f
+[DEBUG] f is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | f
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+[DEBUG] Checking identifier: data
+[DEBUG] data is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | data
 [TOKEN] SEMICOLON            | ;

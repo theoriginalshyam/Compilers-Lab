@@ -1,27 +1,43 @@
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: sum
+[DEBUG] sum is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | sum
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: a
+[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] COMMA                | ,
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: b
+[DEBUG] b is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | b
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_RETURN       | return
+[DEBUG] Checking identifier: a
+[DEBUG] a is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | a
 [TOKEN] PLUS_OP              | +
+[DEBUG] Checking identifier: b
+[DEBUG] b is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | b
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] TYPE_VOID            | void
+[DEBUG] Checking identifier: call_example
+[DEBUG] call_example is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | call_example
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: r
+[DEBUG] r is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | r
 [TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: sum
+[DEBUG] sum is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | sum
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] NUMBER_INT           | 3
@@ -30,10 +46,16 @@
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: s
+[DEBUG] s is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: sum
+[DEBUG] sum is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | sum
 [TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: sum
+[DEBUG] sum is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | sum
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] NUMBER_INT           | 1

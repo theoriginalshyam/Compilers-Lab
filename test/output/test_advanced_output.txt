@@ -1,3 +1,5 @@
+Typedef: uint -> unsigned int
+Warning: No variable declared for type enum
 
 
 ---------------------------------------------------------------------------------
@@ -15,3 +17,20 @@ display                        void function
 MyClass                        class
 Derived                        Derived constructor
 Derived                        class
+obj                            MyClass
+dobj                           Derived
+arr                            int*
+fp                             int*
+x                              unsigned int
+y                              int
+Color                          enum
+c                              Color
+Data                           union
+data                           union
+file                           ofstream
+counter                        int
+val                            int
+p1                             int*
+p2                             int**
+matrix                         array 2-D int
+main                           int function

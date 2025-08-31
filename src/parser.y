@@ -111,6 +111,7 @@ void display_symbol_table() {
 %type <string_value> translation_unit external_declaration function_definition
 %type <string_value> block_item_list block_item
 %type <string_value> lambda_expression lambda_introducer capture_list capture parameter_declaration_clause
+%type <string_value> any_identifier
 
 /* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
 /* %type <string_value> translation_unit external_declaration function_definition
@@ -386,21 +387,30 @@ declaration
         }
     }
     | constructor_style_declaration SEMICOLON    /* Keep this for direct initialization */
+    | CLASS_NAME IDENTIFIER SEMICOLON {  /* Add this rule */
+        add_symbol($2, $1);
+    }
+    | CLASS_NAME IDENTIFIER LEFT_PAREN RIGHT_PAREN SEMICOLON {  /* Add this rule */
+        add_symbol($2, $1);
+    }
+    | CLASS_NAME IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN SEMICOLON {  /* Add this rule */
+        add_symbol($2, $1);
+    }
     | error SEMICOLON
     ;
 
 constructor_style_declaration
-    : IDENTIFIER IDENTIFIER {
+    : any_identifier IDENTIFIER {
         /* Handles: MyClass obj; */
         add_symbol($2, $1);
         $$ = $2;
     }
-    | IDENTIFIER IDENTIFIER LEFT_PAREN RIGHT_PAREN {
+    | any_identifier IDENTIFIER LEFT_PAREN RIGHT_PAREN {
         /* Handles: MyClass obj(); */
         add_symbol($2, $1);
         $$ = $2;
     }
-    | IDENTIFIER IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
+    | any_identifier IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
         /* Handles: MyClass obj(args); */
         add_symbol($2, $1);
         $$ = $2;
@@ -744,7 +754,7 @@ selection_statement
 
 iteration_statement
     : KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-    : KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
+    | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
     | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
     | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
     | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           /* ADD THIS */

@@ -1,0 +1,1 @@
+Error on line 4: syntax error, unexpected CLASS_NAME, expecting IDENTIFIER or LEFT_BRACE

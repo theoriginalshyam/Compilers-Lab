@@ -46,7 +46,7 @@ compile-lexer: $(LEXER)
 	$(FLEX) -o $(LEXER_C) $<
 
 compile-parser: $(PARSER)
-	$(BISON) -d $< -o $(PARSER_C)
+	$(BISON) -d -Wno-other $< -o $(PARSER_C)
 
 compile: compile-parser compile-lexer
 	$(CC) $(CXXFLAGS) -I$(INCLUDE_DIR) $(PARSER_C) $(LEXER_C) -o $(PARSER_BIN) $(LEXLIB)

@@ -1,4 +1,6 @@
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: main
+[DEBUG] main is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | main
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] TYPE_VOID            | void

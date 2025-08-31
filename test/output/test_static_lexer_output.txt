@@ -1,25 +1,37 @@
 [TOKEN] KEYWORD_STATIC       | static
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: counter
+[DEBUG] counter is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | counter
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_VOID            | void
+[DEBUG] Checking identifier: f
+[DEBUG] f is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | f
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_STATIC       | static
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: local
+[DEBUG] local is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | local
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 5
 [TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: local
+[DEBUG] local is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | local
 [TOKEN] INCREMENT_OP         | ++
 [TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: counter
+[DEBUG] counter is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | counter
 [TOKEN] PLUS_ASSIGN_OP       | +=
+[DEBUG] Checking identifier: local
+[DEBUG] local is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | local
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }

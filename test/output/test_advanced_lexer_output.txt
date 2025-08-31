@@ -1,43 +1,67 @@
 [TOKEN] KEYWORD_CLASS        | class
+[DEBUG] Checking identifier: MyClass
+[DEBUG] MyClass is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | MyClass
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_PUBLIC       | public
 [TOKEN] COLON                | :
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: pubVar
+[DEBUG] pubVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pubVar
 [TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_PROTECTED    | protected
 [TOKEN] COLON                | :
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: protVar
+[DEBUG] protVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | protVar
 [TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_PRIVATE      | private
 [TOKEN] COLON                | :
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: privVar
+[DEBUG] privVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | privVar
 [TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_PUBLIC       | public
 [TOKEN] COLON                | :
+[DEBUG] Checking identifier: MyClass
+[DEBUG] MyClass is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | MyClass
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: v
+[DEBUG] v is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | v
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] COLON                | :
+[DEBUG] Checking identifier: pubVar
+[DEBUG] pubVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pubVar
 [TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: v
+[DEBUG] v is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | v
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] COMMA                | ,
+[DEBUG] Checking identifier: protVar
+[DEBUG] protVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | protVar
 [TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: v
+[DEBUG] v is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | v
 [TOKEN] PLUS_OP              | +
 [TOKEN] NUMBER_INT           | 1
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] COMMA                | ,
+[DEBUG] Checking identifier: privVar
+[DEBUG] privVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | privVar
 [TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: v
+[DEBUG] v is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | v
 [TOKEN] PLUS_OP              | +
 [TOKEN] NUMBER_INT           | 2
@@ -45,46 +69,473 @@
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] TYPE_VOID            | void
+[DEBUG] Checking identifier: display
+[DEBUG] display is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | display
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | cout
 [TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: pubVar
+[DEBUG] pubVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pubVar
 [TOKEN] LEFT_SHIFT_OP        | <<
 [TOKEN] STRING_LITERAL       | " "
 [TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: protVar
+[DEBUG] protVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | protVar
 [TOKEN] LEFT_SHIFT_OP        | <<
 [TOKEN] STRING_LITERAL       | " "
 [TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: privVar
+[DEBUG] privVar is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | privVar
 [TOKEN] LEFT_SHIFT_OP        | <<
 [TOKEN] STRING_LITERAL       | "\n"
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] RIGHT_BRACE          | }
+[DEBUG] Adding class name to table: MyClass
 [TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_CLASS        | class
+[DEBUG] Checking identifier: Derived
+[DEBUG] Derived is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | Derived
 [TOKEN] COLON                | :
 [TOKEN] KEYWORD_PUBLIC       | public
-[TOKEN] IDENTIFIER           | MyClass
+[DEBUG] Checking identifier: MyClass
+[DEBUG] MyClass is a CLASS_NAME
+[TOKEN] CLASS_NAME           | MyClass
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_PUBLIC       | public
 [TOKEN] COLON                | :
+[DEBUG] Checking identifier: Derived
+[DEBUG] Derived is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | Derived
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: v
+[DEBUG] v is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | v
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] COLON                | :
-[TOKEN] IDENTIFIER           | MyClass
+[DEBUG] Checking identifier: MyClass
+[DEBUG] MyClass is a CLASS_NAME
+[TOKEN] CLASS_NAME           | MyClass
 [TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: v
+[DEBUG] v is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | v
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] RIGHT_BRACE          | }
+[DEBUG] Adding class name to table: Derived
 [TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: main
+[DEBUG] main is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | main
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: argc
+[DEBUG] argc is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | argc
+[TOKEN] COMMA                | ,
+[TOKEN] TYPE_CHAR            | char
+[TOKEN] MULTIPLY_OP          | *
+[DEBUG] Checking identifier: argv
+[DEBUG] argv is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | argv
+[TOKEN] LEFT_BRACKET         | [
+[TOKEN] RIGHT_BRACKET        | ]
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[DEBUG] Checking identifier: MyClass
+[DEBUG] MyClass is a CLASS_NAME
+[TOKEN] CLASS_NAME           | MyClass
+[DEBUG] Checking identifier: obj
+[DEBUG] obj is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | obj
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 10
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: obj
+[DEBUG] obj is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | obj
+[TOKEN] DOT                  | .
+[DEBUG] Checking identifier: display
+[DEBUG] display is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | display
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: Derived
+[DEBUG] Derived is a CLASS_NAME
+[TOKEN] CLASS_NAME           | Derived
+[DEBUG] Checking identifier: dobj
+[DEBUG] dobj is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | dobj
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 20
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: dobj
+[DEBUG] dobj is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | dobj
+[TOKEN] DOT                  | .
+[DEBUG] Checking identifier: display
+[DEBUG] display is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | display
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | cout
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "Sum = "
+[TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: sum
+[DEBUG] sum is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | sum
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 1
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "\n"
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] MULTIPLY_OP          | *
+[DEBUG] Checking identifier: arr
+[DEBUG] arr is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | arr
+[TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: createArray
+[DEBUG] createArray is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | createArray
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 5
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_DELETE       | delete
+[TOKEN] LEFT_BRACKET         | [
+[TOKEN] RIGHT_BRACKET        | ]
+[DEBUG] Checking identifier: arr
+[DEBUG] arr is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | arr
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | cout
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "Square(4) = "
+[TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: square
+[DEBUG] square is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | square
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 4
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "\n"
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] MULTIPLY_OP          | *
+[DEBUG] Checking identifier: fp
+[DEBUG] fp is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | fp
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] TYPE_INT             | int
+[TOKEN] COMMA                | ,
+[TOKEN] TYPE_INT             | int
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: add
+[DEBUG] add is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | add
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | cout
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "Add(2,3) = "
+[TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: fp
+[DEBUG] fp is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | fp
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "\n"
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_IF           | if
+[TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: argc
+[DEBUG] argc is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | argc
+[TOKEN] GREATER_THAN         | >
+[TOKEN] NUMBER_INT           | 1
+[TOKEN] RIGHT_PAREN          | )
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | cout
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "Arg1: "
+[TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: argv
+[DEBUG] argv is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | argv
+[TOKEN] LEFT_BRACKET         | [
+[TOKEN] NUMBER_INT           | 1
+[TOKEN] RIGHT_BRACKET        | ]
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "\n"
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_TYPEDEF      | typedef
+[TOKEN] TYPE_UNSIGNED        | unsigned
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: uint
+[DEBUG] uint is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | uint
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: uint
+[DEBUG] uint is a TYPEDEF_NAME
+[TOKEN] TYPEDEF_NAME         | uint
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | x
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 100
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | y
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 50
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] BITWISE_AND_OP       | &
+[DEBUG] Checking identifier: ref
+[DEBUG] ref is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | ref
+[TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | y
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: ref
+[DEBUG] ref is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | ref
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 60
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: cout
+[DEBUG] cout is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | cout
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "y = "
+[TOKEN] LEFT_SHIFT_OP        | <<
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | y
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "\n"
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_ENUM         | enum
+[DEBUG] Checking identifier: Color
+[DEBUG] Color is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | Color
+[TOKEN] LEFT_BRACE           | {
+[DEBUG] Checking identifier: RED
+[DEBUG] RED is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | RED
+[TOKEN] COMMA                | ,
+[DEBUG] Checking identifier: GREEN
+[DEBUG] GREEN is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | GREEN
+[TOKEN] COMMA                | ,
+[DEBUG] Checking identifier: BLUE
+[DEBUG] BLUE is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | BLUE
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: Color
+[DEBUG] Color is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | Color
+[DEBUG] Checking identifier: c
+[DEBUG] c is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | c
+[TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: GREEN
+[DEBUG] GREEN is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | GREEN
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_UNION        | union
+[DEBUG] Checking identifier: Data
+[DEBUG] Data is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | Data
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: i
+[DEBUG] i is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | i
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_FLOAT           | float
+[DEBUG] Checking identifier: f
+[DEBUG] f is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | f
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_CHAR            | char
+[DEBUG] Checking identifier: str
+[DEBUG] str is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | str
+[TOKEN] LEFT_BRACKET         | [
+[TOKEN] NUMBER_INT           | 20
+[TOKEN] RIGHT_BRACKET        | ]
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+[DEBUG] Checking identifier: data
+[DEBUG] data is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | data
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: data
+[DEBUG] data is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | data
+[TOKEN] DOT                  | .
+[DEBUG] Checking identifier: i
+[DEBUG] i is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | i
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 42
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: ofstream
+[DEBUG] ofstream is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | ofstream
+[DEBUG] Checking identifier: file
+[DEBUG] file is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | file
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] STRING_LITERAL       | "test.txt"
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: file
+[DEBUG] file is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | file
+[TOKEN] LEFT_SHIFT_OP        | <<
+[TOKEN] STRING_LITERAL       | "Hello file"
+[TOKEN] SEMICOLON            | ;
+[DEBUG] Checking identifier: file
+[DEBUG] file is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | file
+[TOKEN] DOT                  | .
+[DEBUG] Checking identifier: close
+[DEBUG] close is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | close
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: counter
+[DEBUG] counter is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | counter
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 0
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_DO           | do
+[TOKEN] LEFT_BRACE           | {
+[DEBUG] Checking identifier: counter
+[DEBUG] counter is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | counter
+[TOKEN] INCREMENT_OP         | ++
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] KEYWORD_WHILE        | while
+[TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: counter
+[DEBUG] counter is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | counter
+[TOKEN] LESS_THAN            | <
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: val
+[DEBUG] val is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | val
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 5
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] MULTIPLY_OP          | *
+[DEBUG] Checking identifier: p1
+[DEBUG] p1 is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | p1
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] BITWISE_AND_OP       | &
+[DEBUG] Checking identifier: val
+[DEBUG] val is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | val
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[TOKEN] MULTIPLY_OP          | *
+[TOKEN] MULTIPLY_OP          | *
+[DEBUG] Checking identifier: p2
+[DEBUG] p2 is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | p2
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] BITWISE_AND_OP       | &
+[DEBUG] Checking identifier: p1
+[DEBUG] p1 is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | p1
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: matrix
+[DEBUG] matrix is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | matrix
+[TOKEN] LEFT_BRACKET         | [
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] RIGHT_BRACKET        | ]
+[TOKEN] LEFT_BRACKET         | [
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_BRACKET        | ]
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] NUMBER_INT           | 1
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] COMMA                | ,
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] NUMBER_INT           | 4
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 5
+[TOKEN] COMMA                | ,
+[TOKEN] NUMBER_INT           | 6
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] SEMICOLON            | ;
+[TOKEN] KEYWORD_RETURN       | return
+[TOKEN] NUMBER_INT           | 0
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }

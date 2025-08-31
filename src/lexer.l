@@ -150,14 +150,20 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {IDENTIFIER}    {
     yylval.string_value = strdup(yytext);
     
+    /* DEBUG: Print what we're checking */
+    printf("[DEBUG] Checking identifier: %s\n", yytext);
+    
     /* Priority order: typedef names, then class names, then regular identifiers */
     if (is_typedef_name(yytext)) {
+        printf("[DEBUG] %s is a TYPEDEF_NAME\n", yytext);
         print_token("TYPEDEF_NAME", yytext);
         return TYPEDEF_NAME;
     } else if (is_class_name(yytext)) {
+        printf("[DEBUG] %s is a CLASS_NAME\n", yytext);
         print_token("CLASS_NAME", yytext);
         return CLASS_NAME;
     } else {
+        printf("[DEBUG] %s is a regular IDENTIFIER\n", yytext);
         print_token("IDENTIFIER", yytext);
         return IDENTIFIER;
     }
@@ -283,8 +289,12 @@ int is_class_name(const char *name) {
 
 void add_class_name(const char *name) {
     /* Check if already exists */
-    if (is_class_name(name)) return;
+    if (is_class_name(name)) {
+        printf("[DEBUG] Class %s already exists in table\n", name);
+        return;
+    }
     
+    printf("[DEBUG] Adding class name to table: %s\n", name);
     class_entry_t *new_entry = (class_entry_t *)malloc(sizeof(class_entry_t));
     new_entry->name = strdup(name);
     new_entry->next = class_table;

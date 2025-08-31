@@ -1,18 +1,26 @@
 [TOKEN] TYPE_VOID            | void
+[DEBUG] Checking identifier: sw_demo
+[DEBUG] sw_demo is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | sw_demo
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_SWITCH       | switch
 [TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] KEYWORD_CASE         | case
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] COLON                | :
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] NUMBER_INT           | 100
@@ -22,8 +30,12 @@
 [TOKEN] KEYWORD_CASE         | case
 [TOKEN] NUMBER_INT           | 2
 [TOKEN] COLON                | :
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] ASSIGNMENT_OP        | =
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] PLUS_OP              | +
 [TOKEN] NUMBER_INT           | 1
@@ -32,6 +44,8 @@
 [TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_DEFAULT      | default
 [TOKEN] COLON                | :
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] MINUS_OP             | -
