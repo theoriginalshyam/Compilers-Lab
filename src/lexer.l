@@ -51,10 +51,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "//".*                       {}
 
 "..."            { print_token("ELLIPSIS", yytext); yylval.string_value = strdup(yytext); return ELLIPSIS; }
-
-"argc"           { print_token("ARGC", yytext); yylval.string_value = strdup(yytext); return ARGC; }
-"argv"           { print_token("ARGV", yytext); yylval.string_value = strdup(yytext); return ARGV; }
-
 "if"            { print_token("KEYWORD_IF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_IF; }
 "else"          { print_token("KEYWORD_ELSE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_ELSE; }
 "for"           { print_token("KEYWORD_FOR", yytext); yylval.string_value = strdup(yytext); return KEYWORD_FOR; }
