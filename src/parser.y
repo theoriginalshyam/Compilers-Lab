@@ -528,18 +528,22 @@ parameter_declaration_clause
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+    : struct_or_union any_identifier LEFT_BRACE struct_declaration_list RIGHT_BRACE {
         add_symbol($2, $1);
         if (strcmp($1, "struct") == 0) {
             add_class_name($2);    /* ADD THIS LINE - structs are also classes in C++ */
         }
+        $$ = $1;  /* Return the struct/union type */
     }
-    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
-    | struct_or_union IDENTIFIER {
+    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        $$ = $1;  /* Anonymous struct/union */
+    }
+    | struct_or_union any_identifier {
         add_symbol($2, $1);
         if (strcmp($1, "struct") == 0) {
             add_class_name($2);    /* ADD THIS LINE */
         }
+        $$ = $1;  /* Return the struct/union type */
     }
     ;
 

@@ -30,6 +30,7 @@
 [DEBUG] Checking identifier: p
 [DEBUG] p is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | p
+[DEBUG] Class Point already exists in table
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] LEFT_BRACE           | {
 [TOKEN] DOT                  | .
@@ -52,6 +53,7 @@
 [DEBUG] Point is a CLASS_NAME
 [TOKEN] CLASS_NAME           | Point
 [TOKEN] MULTIPLY_OP          | *
+[DEBUG] Class Point already exists in table
 [DEBUG] Checking identifier: pp
 [DEBUG] pp is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | pp
