@@ -1,3 +1,14 @@
+[TOKEN] KEYWORD_NAMESPACE    | namespace
+[DEBUG] Checking identifier: tanay
+[DEBUG] tanay is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | tanay
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | x
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
 [TOKEN] TYPE_INT             | int
 [DEBUG] Checking identifier: main
 [DEBUG] main is a regular IDENTIFIER
@@ -5,121 +16,10 @@
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s1
-[DEBUG] s1 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | s1
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING_LITERAL       | "Hello, World!"
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s2
-[DEBUG] s2 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | s2
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING_LITERAL       | "String with escape \\n tab \\t and quote \" inside"
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s3
-[DEBUG] s3 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | s3
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING_LITERAL       | ""
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s4
-[DEBUG] s4 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | s4
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] STRING_LITERAL       | "Unclosed string;"
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s5
-[DEBUG] s5 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | s5
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched string '"Bad escape ' (line 7)
-[TOKEN] LEXICAL_ERROR        | Invalid character '\' (line 7)
-[DEBUG] Checking identifier: q
-[DEBUG] q is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | q
-[DEBUG] Checking identifier: still
-[DEBUG] still is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | still
-[DEBUG] Checking identifier: here
-[DEBUG] here is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | here
-[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 7)
-[TOKEN] TYPE_CHAR            | char
-[TOKEN] MULTIPLY_OP          | *
-[DEBUG] Checking identifier: s6
-[DEBUG] s6 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | s6
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched string '"String with newline' (line 8)
-[DEBUG] Checking identifier: inside
-[DEBUG] inside is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | inside
-[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 9)
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c1
-[DEBUG] c1 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c1
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR_LITERAL         | 'A'
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c2
-[DEBUG] c2 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c2
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR_LITERAL         | '\n'
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c4
-[DEBUG] c4 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c4
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR_LITERAL         | '\0'
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c5
-[DEBUG] c5 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c5
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched character ''' (line 15)
-[TOKEN] LEXICAL_ERROR        | Unmatched character '';      // empty char literal' (line 15)
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c6
-[DEBUG] c6 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c6
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched character ''AB'' (line 16)
-[TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c7
-[DEBUG] c7 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c7
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched character ''\q' (line 17)
-[TOKEN] LEXICAL_ERROR        | Unmatched character '';    // invalid escape' (line 17)
-[TOKEN] TYPE_CHAR            | char
-[DEBUG] Checking identifier: c8
-[DEBUG] c8 is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | c8
-[TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched character ''Too long'' (line 18)
-[TOKEN] SEMICOLON            | ;
-[TOKEN] IO_PRINTF            | printf
-[TOKEN] LEFT_PAREN           | (
-[TOKEN] STRING_LITERAL       | "Test strings and chars.\n"
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] SEMICOLON            | ;
-[TOKEN] KEYWORD_RETURN       | return
-[TOKEN] NUMBER_INT           | 0
+[TOKEN] KEYWORD_USING        | using
+[TOKEN] KEYWORD_NAMESPACE    | namespace
+[DEBUG] Checking identifier: tanay
+[DEBUG] tanay is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | tanay
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }

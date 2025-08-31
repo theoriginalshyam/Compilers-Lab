@@ -1,11 +1,5 @@
-Type alias: ll -> long
 
 +------------------------------+----------------------+
 | Symbol                       | Type                 |
 +------------------------------+----------------------+
-| std                          | using namespace      |
-| std::cout                    | using std::cout      |
-| x                            | int                  |
-| func                         | void function        |
-| MyNamespace                  | namespace            |
 +------------------------------+----------------------+

@@ -1,3 +1,1 @@
-Error on line 7: syntax error, unexpected TYPE_CHAR, expecting COMMA or SEMICOLON
-Error on line 16: syntax error, unexpected TYPE_CHAR
-Error on line 18: syntax error, unexpected TYPE_CHAR
+Error on line 6: syntax error, unexpected KEYWORD_USING

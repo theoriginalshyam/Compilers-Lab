@@ -117,7 +117,7 @@ void display_symbol_table() {
 %type <string_value> any_identifier
 %type <string_value> qualified_name using_declaration using_directive type_alias_declaration
 %type <string_value> namespace_definition namespace_body namespace_body_list
-
+%type <string_value> parameter_declarator parameter_direct_declarator
 /* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
 /* %type <string_value> translation_unit external_declaration function_definition
 %type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
@@ -672,12 +672,78 @@ parameter_list
 	| parameter_list COMMA parameter_declaration
 	;
 
-parameter_declaration
-	: declaration_specifiers declarator
-	| declaration_specifiers abstract_declarator
-	| declaration_specifiers
-	;
+/* Add a new rule specifically for parameter declarators */
+parameter_declarator
+    : pointer parameter_direct_declarator {
+        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
+        sprintf($$, "%s%s", $1, $2);
+    }
+    | parameter_direct_declarator { 
+        $$ = strdup($1); 
+    }
+    | BITWISE_AND_OP parameter_direct_declarator { /* reference parameter */
+        $$ = (char*) malloc(strlen($2) + 2);
+        sprintf($$, "&%s", $2);
+    }
+    ;
 
+/* More restrictive direct declarator for parameters */
+parameter_direct_declarator
+    : IDENTIFIER { 
+        $$ = strdup($1); 
+    }
+    | parameter_direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
+        char* result = (char*)malloc(strlen($1) + 10);
+        sprintf(result, "%s[]", $1);
+        $$ = result; 
+    }  
+    | parameter_direct_declarator LEFT_BRACKET RIGHT_BRACKET { 
+        char* result = (char*)malloc(strlen($1) + 10);
+        sprintf(result, "%s[]", $1);
+        $$ = result; 
+    } 
+    | parameter_direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { 
+        /* Function parameter - like: int (*func)(int, int) */
+        $$ = $1; 
+    }
+    | parameter_direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { 
+        $$ = $1; 
+    }
+    | parameter_direct_declarator LEFT_PAREN RIGHT_PAREN { 
+        $$ = $1; 
+    }
+    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN { 
+        /* Function pointer parameter: (*func) */
+        $$ = (char*) malloc(strlen($3) + 5);
+        sprintf($$, "(*%s)", $3);
+    }
+    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN parameter_type_list RIGHT_PAREN {
+        /* Full function pointer: (*func)(int, int) */
+        $$ = (char*) malloc(strlen($3) + 10);
+        sprintf($$, "(*%s)", $3);
+    }
+    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN RIGHT_PAREN {
+        /* Function pointer with no params: (*func)() */
+        $$ = (char*) malloc(strlen($3) + 10);
+        sprintf($$, "(*%s)", $3);
+    }
+    /* NOTE: We deliberately DON'T include LEFT_PAREN parameter_declarator RIGHT_PAREN 
+       to prevent double parentheses around simple parameters */
+    ;
+
+parameter_declaration
+    : declaration_specifiers parameter_declarator {
+        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
+        sprintf($$, "%s %s", $1, $2);
+    }
+    | declaration_specifiers abstract_declarator {
+        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
+        sprintf($$, "%s %s", $1, $2);
+    }
+    | declaration_specifiers {
+        $$ = strdup($1);
+    }
+    ;
 identifier_list
 	: IDENTIFIER
 	| identifier_list COMMA IDENTIFIER
@@ -729,6 +795,9 @@ statement
 	| iteration_statement
 	| jump_statement
     | error SEMICOLON
+    | using_declaration          
+    | using_directive          
+    | type_alias_declaration    
 	;
 
 labeled_statement
@@ -745,6 +814,9 @@ block_item_list
 block_item
     : declaration
     | statement
+    | using_declaration         
+    | using_directive          
+    | type_alias_declaration
     ;
 
 compound_statement
