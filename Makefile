@@ -1,6 +1,6 @@
 # Compiler and flags
 CC = g++
-CXXFLAGS = -std=c++17 -Wall
+CXXFLAGS = -std=c++17 -w
 BISON = bison
 FLEX = flex
 

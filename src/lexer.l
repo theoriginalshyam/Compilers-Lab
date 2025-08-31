@@ -6,10 +6,31 @@
 
 #include "parser.tab.h"
 
+/* Typedef symbol table */
+typedef struct typedef_entry {
+    char *name;
+    char *underlying_type;
+    struct typedef_entry *next;
+} typedef_entry_t;
+
+static typedef_entry_t *typedef_table = NULL;
+
+/* Class name symbol table */
+typedef struct class_entry {
+    char *name;
+    struct class_entry *next;
+} class_entry_t;
+
+static class_entry_t *class_table = NULL;
+
+/* Function declarations */
+int is_typedef_name(const char *name);
+void add_typedef(const char *name, const char *type);
+int is_class_name(const char *name);
+void add_class_name(const char *name);
+
 int num_line = 1;
-
 FILE *output_file, *error_file;
-
 void print_token(const char* token, const char* lexeme);
 void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
@@ -120,13 +141,27 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); yylval.string_value = strdup(yytext); return NUMBER_FLOAT; }
 {INT}            { print_token("NUMBER_INT", yytext); yylval.string_value = strdup(yytext); return NUMBER_INT; }
 
-{IDENTIFIER}             { print_token("IDENTIFIER", yytext); yylval.string_value = strdup(yytext); return IDENTIFIER; }
-
 {CHAR_LITERAL}           { print_token("CHAR_LITERAL", yytext); yylval.string_value = strdup(yytext); return CHAR_LITERAL; }
 {UNMATCHED_CHAR} { print_error("Unmatched character", yytext, num_line); }
 
 {STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
+
+{IDENTIFIER}    {
+    yylval.string_value = strdup(yytext);
+    
+    /* Priority order: typedef names, then class names, then regular identifiers */
+    if (is_typedef_name(yytext)) {
+        print_token("TYPEDEF_NAME", yytext);
+        return TYPEDEF_NAME;
+    } else if (is_class_name(yytext)) {
+        print_token("CLASS_NAME", yytext);
+        return CLASS_NAME;
+    } else {
+        print_token("IDENTIFIER", yytext);
+        return IDENTIFIER;
+    }
+}
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); yylval.string_value = strdup(yytext); return DECREMENT_OP; }
@@ -184,10 +219,9 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "?"             { print_token("QUESTION_MARK", yytext); yylval.string_value = strdup(yytext); return QUESTION_MARK; }
 
 {NEWLINE}        { ++num_line; }
-{WHITESPACE}             { /* ignore */ }
+{WHITESPACE}     { /* ignore */ }
 
-
-.                                     { print_error("Invalid character", yytext, num_line); }
+.               { print_error("Invalid character", yytext, num_line); }
 
 %%
 
@@ -204,10 +238,63 @@ void print_error(const char* message, const char* lexeme, int line) {
     print_token("LEXICAL_ERROR", buf);
 }
 
+/* Typedef functions */
+int is_typedef_name(const char *name) {
+    typedef_entry_t *current = typedef_table;
+    while (current) {
+        if (strcmp(current->name, name) == 0) {
+            return 1;
+        }
+        current = current->next;
+    }
+    return 0;
+}
+
+void add_typedef(const char *name, const char *underlying_type) {
+    typedef_entry_t *new_entry = (typedef_entry_t *)malloc(sizeof(typedef_entry_t));
+    new_entry->name = strdup(name);
+    new_entry->underlying_type = strdup(underlying_type);
+    new_entry->next = typedef_table;
+    typedef_table = new_entry;
+}
+
+const char* get_typedef_underlying_type(const char *typedef_name) {
+    typedef_entry_t *current = typedef_table;
+    while (current) {
+        if (strcmp(current->name, typedef_name) == 0) {
+            return current->underlying_type;
+        }
+        current = current->next;
+    }
+    return NULL;
+}
+
+/* Class name functions */
+int is_class_name(const char *name) {
+    class_entry_t *current = class_table;
+    while (current) {
+        if (strcmp(current->name, name) == 0) {
+            return 1;
+        }
+        current = current->next;
+    }
+    return 0;
+}
+
+void add_class_name(const char *name) {
+    /* Check if already exists */
+    if (is_class_name(name)) return;
+    
+    class_entry_t *new_entry = (class_entry_t *)malloc(sizeof(class_entry_t));
+    new_entry->name = strdup(name);
+    new_entry->next = class_table;
+    class_table = new_entry;
+}
+
 void count_newlines(const char *s) {
     for (; *s; ++s) if (*s == '\n') ++num_line;
 }
 
 int yywrap(){
-	return(1);
+    return(1);
 }

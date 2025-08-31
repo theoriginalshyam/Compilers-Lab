@@ -12,6 +12,12 @@ int parse_errors = 0;
 extern int yylex(void);
 extern int yyparse(void);
 extern int yylineno;
+
+// Forward declarations for functions defined in lexer.l
+extern void add_typedef(const char *name, const char *type);
+extern const char* get_typedef_underlying_type(const char *typedef_name);
+extern void add_class_name(const char *name);
+
 #define MAX_SYMBOLS 10000
 
 // Symbol table entry
@@ -64,12 +70,13 @@ void display_symbol_table() {
 %token KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
 %token KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_CONST KEYWORD_VOLATILE KEYWORD_STRUCT KEYWORD_UNION
 %token KEYWORD_TYPEDEF KEYWORD_SIZEOF
-
+%token <string_value> TYPEDEF_NAME
+%token <string_value> CLASS_NAME
 %token IO_PRINTF IO_SCANF IO_FOPEN IO_FCLOSE IO_FREAD IO_FWRITE IO_FPRINTF IO_FSCANF
 
-%token TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED TYPE_AUTO
+%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED TYPE_AUTO
 
-%token NUMBER_HEX NUMBER_OCT NUMBER_FLOAT NUMBER_INT
+%token <string_value> NUMBER_HEX NUMBER_OCT NUMBER_FLOAT NUMBER_INT
 
 %token UNMATCHED_CHAR UNMATCHED_STRING
 
@@ -103,6 +110,7 @@ void display_symbol_table() {
 %type <string_value> selection_statement iteration_statement jump_statement
 %type <string_value> translation_unit external_declaration function_definition
 %type <string_value> block_item_list block_item
+%type <string_value> lambda_expression lambda_introducer capture_list capture parameter_declaration_clause
 
 /* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
 /* %type <string_value> translation_unit external_declaration function_definition
@@ -123,6 +131,7 @@ void display_symbol_table() {
 %type <string_value> class_specifier class_member_list class_member access_specifier
 %type <string_value> member_declaration constructor_declaration
 %type <string_value> constructor_initializer_list_opt constructor_initializer_list constructor_initializer
+%type <string_value> constructor_style_declaration
 
 %start translation_unit
 
@@ -140,6 +149,7 @@ primary_expression
     | KEYWORD_FALSE
     | KEYWORD_NULL
     | KEYWORD_NULLPTR
+    | lambda_expression                   
     | LEFT_PAREN expression RIGHT_PAREN
     ;
 
@@ -326,34 +336,75 @@ declaration
         fprintf(output_file, "Warning: No variable declared for type %s\n", $1);
     }
     | declaration_specifiers init_declarator_list SEMICOLON {
-        char *var = strtok($2, ", "); 
-        while (var) {
-		int cnt=0;
-			while(var[0]=='['){
-				var+=1;
-				++cnt;
-			}
-			if(cnt>0){
-                char temp[8]="array";
-                sprintf(temp + strlen(temp), " %d-D ", cnt);
-                char *st=(char *)malloc(strlen(temp)+strlen($1)+1);
-                strcpy(st,temp);
-                strcat(st,$1);
-                $1=st;
+        /* Check if this is a typedef declaration */
+        if (strstr($1, "typedef") != NULL) {
+            /* Handle typedef declarations */
+            char *base_type = strdup($1);
+            char *typedef_pos = strstr(base_type, "typedef");
+            if (typedef_pos == base_type) {
+                memmove(base_type, base_type + 8, strlen(base_type) - 7);
             }
-            int count = 0;
-            while (var[0] == '*') {
-                count++;
-                var += 1;
-                strcat($1, "*");
+            
+            char *var = strtok($2, ", "); 
+            while (var) {
+                char *clean_name = strdup(var);
+                while (clean_name[0] == '*' || clean_name[0] == '[') {
+                    clean_name++;
+                }
+                add_typedef(clean_name, base_type);
+                fprintf(output_file, "Typedef: %s -> %s\n", clean_name, base_type);
+                var = strtok(NULL, ", ");
             }
-            if (count == 0) {
-                add_symbol(var, $1);  
+        } else {
+            /* Regular variable declaration - handles both built-in and user-defined types */
+            char *var = strtok($2, ", "); 
+            while (var) {
+                int cnt=0;
+                while(var[0]=='['){
+                    var+=1;
+                    ++cnt;
+                }
+                if(cnt>0){
+                    char temp[16]="array";
+                    sprintf(temp + strlen(temp), " %d-D ", cnt);
+                    char *st=(char *)malloc(strlen(temp)+strlen($1)+1);
+                    strcpy(st,temp);
+                    strcat(st,$1);
+                    $1=st;
+                }
+                int count = 0;
+                while (var[0] == '*') {
+                    count++;
+                    var += 1;
+                    strcat($1, "*");
+                }
+                if (count == 0) {
+                    add_symbol(var, $1);  
+                }
+                var = strtok(NULL, ", ");
             }
-            var = strtok(NULL, ", ");
         }
     }
+    | constructor_style_declaration SEMICOLON    /* Keep this for direct initialization */
     | error SEMICOLON
+    ;
+
+constructor_style_declaration
+    : IDENTIFIER IDENTIFIER {
+        /* Handles: MyClass obj; */
+        add_symbol($2, $1);
+        $$ = $2;
+    }
+    | IDENTIFIER IDENTIFIER LEFT_PAREN RIGHT_PAREN {
+        /* Handles: MyClass obj(); */
+        add_symbol($2, $1);
+        $$ = $2;
+    }
+    | IDENTIFIER IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
+        /* Handles: MyClass obj(args); */
+        add_symbol($2, $1);
+        $$ = $2;
+    }
     ;
 
 declaration_specifiers
@@ -374,39 +425,111 @@ init_declarator_list
 	;
 
 init_declarator
-	: declarator { $$ = $1; }  
-	| declarator ASSIGNMENT_OP initializer { $$ = $1; }     
-	;
+    : declarator { $$ = $1; }  
+    | declarator ASSIGNMENT_OP initializer { $$ = $1; }
+    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { $$ = $1; }  /* constructor with args */
+    | declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }                          /* default constructor */
+    ;
 
 storage_class_specifier
-	: KEYWORD_TYPEDEF
-	| KEYWORD_EXTERN
-	| KEYWORD_STATIC
-	;
+    : KEYWORD_TYPEDEF   { $$ = strdup("typedef"); }
+    | KEYWORD_EXTERN    { $$ = strdup("extern"); }
+    | KEYWORD_STATIC    { $$ = strdup("static"); }
+    ;
 
 type_specifier
-    : TYPE_VOID
-    | TYPE_AUTO
-    | TYPE_BOOL
-    | TYPE_CHAR
-    | TYPE_DOUBLE
-    | TYPE_FLOAT
-    | TYPE_INT
-    | TYPE_LONG
-    | TYPE_SHORT
-    | TYPE_UNSIGNED
+    : TYPE_VOID       { $$ = strdup("void"); }
+    | TYPE_AUTO       { $$ = strdup("auto"); }
+    | TYPE_BOOL       { $$ = strdup("bool"); }
+    | TYPE_CHAR       { $$ = strdup("char"); }
+    | TYPE_DOUBLE     { $$ = strdup("double"); }
+    | TYPE_FLOAT      { $$ = strdup("float"); }
+    | TYPE_INT        { $$ = strdup("int"); }
+    | TYPE_LONG       { $$ = strdup("long"); }
+    | TYPE_SHORT      { $$ = strdup("short"); }
+    | TYPE_UNSIGNED   { $$ = strdup("unsigned"); }
     | struct_or_union_specifier
     | class_specifier
     | enum_specifier
+    | TYPEDEF_NAME  {
+        /* Resolve typedef to its underlying type */
+        const char *underlying = get_typedef_underlying_type($1);
+        if (underlying) {
+            $$ = strdup(underlying);
+        } else {
+            $$ = strdup($1);  /* Fallback */
+        }
+    }
+    | CLASS_NAME    { $$ = strdup($1); }    /* ADD THIS LINE */
+    ;
+
+lambda_expression
+    : lambda_introducer compound_statement {
+        $$ = strdup("lambda_expression");
+    }
+    | lambda_introducer parameter_declaration_clause compound_statement {
+        $$ = strdup("lambda_expression");
+    }
+    | lambda_introducer parameter_declaration_clause ARROW_OP type_specifier compound_statement {
+        $$ = strdup("lambda_expression");
+    }
+    ;
+
+lambda_introducer
+    : LEFT_BRACKET RIGHT_BRACKET {
+        $$ = strdup("lambda_capture");
+    }
+    | LEFT_BRACKET capture_list RIGHT_BRACKET {
+        $$ = strdup("lambda_capture");
+    }
+    ;
+
+capture_list
+    : capture {
+        $$ = $1;
+    }
+    | capture_list COMMA capture {
+        $$ = $1;
+    }
+    ;
+
+capture
+    : IDENTIFIER {
+        $$ = strdup("capture_by_copy");
+    }
+    | BITWISE_AND_OP IDENTIFIER {
+        $$ = strdup("capture_by_reference");
+    }
+    | ASSIGNMENT_OP {
+        $$ = strdup("capture_by_copy_default");
+    }
+    | BITWISE_AND_OP {
+        $$ = strdup("capture_by_reference_default");
+    }
+    ;
+
+parameter_declaration_clause
+    : LEFT_PAREN RIGHT_PAREN {
+        $$ = strdup("empty_params");
+    }
+    | LEFT_PAREN parameter_list RIGHT_PAREN {
+        $$ = $2;
+    }
     ;
 
 struct_or_union_specifier
     : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
-        add_symbol($2, $1); 
+        add_symbol($2, $1);
+        if (strcmp($1, "struct") == 0) {
+            add_class_name($2);    /* ADD THIS LINE - structs are also classes in C++ */
+        }
     }
     | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
     | struct_or_union IDENTIFIER {
-        add_symbol($2, $1); 
+        add_symbol($2, $1);
+        if (strcmp($1, "struct") == 0) {
+            add_class_name($2);    /* ADD THIS LINE */
+        }
     }
     ;
 
@@ -465,8 +588,8 @@ enumerator
 	;
 
 type_qualifier
-	: KEYWORD_CONST
-	| KEYWORD_VOLATILE
+	: KEYWORD_CONST  { $$ = strdup("const"); }
+	| KEYWORD_VOLATILE { $$ = strdup("volatile"); }
 	;
 
 declarator
@@ -621,7 +744,7 @@ selection_statement
 
 iteration_statement
     : KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-    | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
+    : KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
     | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
     | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
     | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           /* ADD THIS */
@@ -657,22 +780,27 @@ function_definition
 class_specifier
     : KEYWORD_CLASS IDENTIFIER LEFT_BRACE class_member_list RIGHT_BRACE {
         add_symbol($2, "class");
+        add_class_name($2);    
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER LEFT_BRACE RIGHT_BRACE {
         add_symbol($2, "class");
+        add_class_name($2);    /* ADD THIS LINE */
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE class_member_list RIGHT_BRACE {
         add_symbol($2, "class");
+        add_class_name($2);    /* ADD THIS LINE */
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE RIGHT_BRACE {
         add_symbol($2, "class");
+        add_class_name($2);    /* ADD THIS LINE */
         $$ = strdup("class");
     }
     | KEYWORD_CLASS IDENTIFIER {
         add_symbol($2, "class");
+        add_class_name($2);    /* ADD THIS LINE */
         $$ = strdup("class");
     }
     ;
