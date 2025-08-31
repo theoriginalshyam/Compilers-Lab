@@ -265,28 +265,60 @@ constant_expression
     ;
 
 declaration
-    : declaration_specifiers SEMICOLON
-    | declaration_specifiers init_declarator_list SEMICOLON
+    : declaration_specifiers SEMICOLON { 
+        fprintf(output_file, "Warning: No variable declared for type %s\n", $1);
+    }
+    | declaration_specifiers init_declarator_list SEMICOLON {
+        char *var = strtok($2, ", "); 
+        while (var) {
+		int cnt=0;
+			while(var[0]=='['){
+				var+=1;
+				++cnt;
+			}
+			if(cnt>0){
+                char temp[8]="array";
+                sprintf(temp + strlen(temp), " %d-D ", cnt);
+                char *st=(char *)malloc(strlen(temp)+strlen($1)+1);
+                strcpy(st,temp);
+                strcat(st,$1);
+                $1=st;
+            }
+            int count = 0;
+            while (var[0] == '*') {
+                count++;
+                var += 1;
+                strcat($1, "*");
+            }
+            if (count == 0) {
+                add_symbol(var, $1);  
+            }
+            var = strtok(NULL, ", ");
+        }
+    }
     | error SEMICOLON
     ;
 
 declaration_specifiers
-	: storage_class_specifier
-	| storage_class_specifier declaration_specifiers
-	| type_specifier
-	| type_specifier declaration_specifiers
-	| type_qualifier
-	| type_qualifier declaration_specifiers
+	: storage_class_specifier {$$=$1;}
+	| storage_class_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
+	| type_specifier {$$=$1;}
+	| type_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
+	| type_qualifier {$$=$1;}
+	| type_qualifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
 	;
 
 init_declarator_list
-	: init_declarator
-	| init_declarator_list COMMA init_declarator
+	: init_declarator { $$ = strdup($1); }
+	| init_declarator_list COMMA init_declarator {
+        $$ = (char*) malloc(strlen($1) + strlen($3) + 3);
+        sprintf($$, "%s, %s", $1, $3);
+    }
 	;
 
 init_declarator
-	: declarator
-	| declarator ASSIGNMENT_OP initializer
+	: declarator { $$ = $1; }  
+	| declarator ASSIGNMENT_OP initializer { $$ = $1; }     
 	;
 
 storage_class_specifier
@@ -312,14 +344,18 @@ type_specifier
     ;
 
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE
+    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        add_symbol($2, $1); 
+    }
     | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
-    | struct_or_union IDENTIFIER
+    | struct_or_union IDENTIFIER {
+        add_symbol($2, $1); 
+    }
     ;
 
 struct_or_union
-    : KEYWORD_STRUCT
-    | KEYWORD_UNION
+    : KEYWORD_STRUCT { $$ = strdup("struct"); }
+    | KEYWORD_UNION { $$ = strdup("union"); }
     ;
 
 struct_declaration_list
@@ -350,9 +386,13 @@ struct_declarator
 	;
 
 enum_specifier
-	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
+	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE {
+        add_symbol($2, "enum");  
+    }
 	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
-	| KEYWORD_ENUM IDENTIFIER
+	| KEYWORD_ENUM IDENTIFIER {
+        add_symbol($2, "enum");  
+    }
 	;
 
 enumerator_list
@@ -371,26 +411,38 @@ type_qualifier
 	;
 
 declarator
-	: pointer direct_declarator
-	| direct_declarator
+	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 2 );sprintf($$, "%s,%s", $1, $2);}
+	| direct_declarator { $$ = strdup($1); }
 	;
 
 direct_declarator
-	: IDENTIFIER
-	| LEFT_PAREN declarator RIGHT_PAREN
-	| direct_declarator LEFT_BRACE constant_expression RIGHT_BRACE
-	| direct_declarator LEFT_BRACE RIGHT_BRACE
-	| direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN
-	| direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN
-	| direct_declarator LEFT_PAREN RIGHT_PAREN
+	: IDENTIFIER { $$ = strdup($1); }  
+	| LEFT_PAREN declarator RIGHT_PAREN { $$ = $2; } 
+	| direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
+        char* result = (char*)malloc(strlen($1) + 2);
+		char *p="[";
+		strcpy(result,p);
+		strcat(result,$1);
+        $$ = result; 
+    }  
+	| direct_declarator LEFT_BRACKET RIGHT_BRACKET { 
+        char* result = (char*)malloc(strlen($1) + 2);
+		char *p="[";
+		strcpy(result,p);
+		strcat(result,$1);
+        $$ = result; 
+    } 
+	| direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { $$ = $1; }
+	| direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { $$ = $1; }
+	| direct_declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }
 	;
 
 pointer
-	: MULTIPLY_OP
-	| MULTIPLY_OP type_qualifier_list
-	| MULTIPLY_OP pointer
-	| MULTIPLY_OP type_qualifier_list pointer
-	;
+	: MULTIPLY_OP { $$="*";}
+	| MULTIPLY_OP type_qualifier_list { $$ = "*";}
+	| MULTIPLY_OP pointer { $$ = (char*) malloc(strlen($2) + 2); sprintf($$, "*%s", $2);  }
+	| MULTIPLY_OP type_qualifier_list pointer {$$ = "*";}
+	; 
 
 type_qualifier_list
 	: type_qualifier
@@ -522,10 +574,10 @@ external_declaration
 	;
 
 function_definition
-	: declaration_specifiers declarator declaration_list compound_statement
-	| declaration_specifiers declarator compound_statement
-	| declarator declaration_list compound_statement
-	| declarator compound_statement
+	: declaration_specifiers declarator declaration_list compound_statement {add_symbol($2,"function");}
+	| declaration_specifiers declarator compound_statement {$$ = (char*) malloc(strlen($1) + strlen("function") + 1);sprintf($$, "%s function", $1); add_symbol($2,$$ );}
+	| declarator declaration_list compound_statement {add_symbol($1,"function");}
+	| declarator compound_statement {add_symbol($1,"function");}
 	;
 
 %%
