@@ -23,12 +23,8 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
 
   echo "Processing: $base_name"
 
-  # Call parser with filenames (so parser can open/write them),
-  # but capture stdout (lexer printf) into lexout and stderr into err.
-  # Use '>' to overwrite previous runs.
   "${BIN}" "$input_file" "$out" "$err" "$lexout" "$inter" "$asmout" > "$lexout" 2>> "$err" || {
       echo "Parser returned non-zero for $input_file (see ${err})"
-      # continue to next file
   }
 
   echo "Generated:"
@@ -40,7 +36,6 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
   echo
 done
 
-# If no files matched, list a helpful message
 if compgen -G "${TEST_IN_DIR}/*.c" > /dev/null; then
   echo "Done."
 else
