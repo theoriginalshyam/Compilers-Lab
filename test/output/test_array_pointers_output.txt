@@ -12,4 +12,5 @@ str                            array 1-D char
 c                              char
 p                              int*
 pp                             int**
+s                              char*
 arr_ptr                        void function

@@ -102,6 +102,7 @@ void display_symbol_table() {
 %type <string_value> labeled_statement compound_statement declaration_list statement_list expression_statement
 %type <string_value> selection_statement iteration_statement jump_statement
 %type <string_value> translation_unit external_declaration function_definition
+%type <string_value> block_item_list block_item
 
 /* ===== Nonterminal semantic types (string by default; not heavily used) ===== */
 /* %type <string_value> translation_unit external_declaration function_definition
@@ -135,6 +136,12 @@ primary_expression
     | NUMBER_INT
     | NUMBER_OCT
     | STRING_LITERAL
+    | KEYWORD_TRUE
+    | KEYWORD_FALSE
+    | KEYWORD_NULL
+    | KEYWORD_NULLPTR
+    | ARGC
+    | ARGV
     | LEFT_PAREN expression RIGHT_PAREN
     ;
 
@@ -147,6 +154,42 @@ postfix_expression
     | postfix_expression ARROW_OP IDENTIFIER
     | postfix_expression INCREMENT_OP
     | postfix_expression DECREMENT_OP
+    | KEYWORD_MALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD */
+        $$ = strdup("malloc_call");
+    }
+    | KEYWORD_CALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {    /* ADD */
+        $$ = strdup("calloc_call");
+    }
+    | KEYWORD_REALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   /* ADD */
+        $$ = strdup("realloc_call");
+    }
+    | KEYWORD_FREE LEFT_PAREN argument_expression_list RIGHT_PAREN {      /* ADD */
+        $$ = strdup("free_call");
+    }
+    | IO_PRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+        $$ = strdup("printf_call");
+    }
+    | IO_SCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {          /* ADD */
+        $$ = strdup("scanf_call");
+    }
+    | IO_FPRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {        /* ADD */
+        $$ = strdup("fprintf_call");
+    }
+    | IO_FSCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+        $$ = strdup("fscanf_call");
+    }
+    | IO_FOPEN LEFT_PAREN argument_expression_list RIGHT_PAREN {          /* ADD */
+        $$ = strdup("fopen_call");
+    }
+    | IO_FCLOSE LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+        $$ = strdup("fclose_call");
+    }
+    | IO_FREAD LEFT_PAREN argument_expression_list RIGHT_PAREN {          /* ADD */
+        $$ = strdup("fread_call");
+    }
+    | IO_FWRITE LEFT_PAREN argument_expression_list RIGHT_PAREN {         /* ADD */
+        $$ = strdup("fwrite_call");
+    }
     ;
 
 argument_expression_list
@@ -536,12 +579,20 @@ labeled_statement
 	| KEYWORD_DEFAULT COLON statement
 	;
 
+block_item_list
+    : block_item
+    | block_item_list block_item
+    ;
+
+block_item
+    : declaration
+    | statement
+    ;
+
 compound_statement
-	: LEFT_BRACE RIGHT_BRACE
-	| LEFT_BRACE statement_list RIGHT_BRACE
-	| LEFT_BRACE declaration_list RIGHT_BRACE
-	| LEFT_BRACE declaration_list statement_list RIGHT_BRACE
-	;
+    : LEFT_BRACE RIGHT_BRACE
+    | LEFT_BRACE block_item_list RIGHT_BRACE
+    ;
 
 declaration_list
 	: declaration
