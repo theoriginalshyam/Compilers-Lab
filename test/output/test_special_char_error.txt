@@ -1,0 +1,4 @@
+Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON

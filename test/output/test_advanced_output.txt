@@ -1,0 +1,17 @@
+
+
+---------------------------------------------------------------------------------
+
+Symbol Table:
+
+---------------------------------------------------------------------------------
+Symbol                         Type
+---------------------------------------------------------------------------------
+pubVar                         int
+protVar                        int
+privVar                        int
+MyClass                        MyClass constructor
+display                        void function
+MyClass                        class
+Derived                        Derived constructor
+Derived                        class

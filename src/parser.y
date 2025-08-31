@@ -118,6 +118,10 @@ void display_symbol_table() {
 %type <string_value> additive_expression multiplicative_expression cast_expression
 %type <string_value> unary_expression postfix_expression primary_expression argument_expression_list argument_expression_list_opt
 %type <string_value> initializer initializer_list */
+%type <string_value> base_class_list base_class
+%type <string_value> class_specifier class_member_list class_member access_specifier
+%type <string_value> member_declaration constructor_declaration
+%type <string_value> constructor_initializer_list_opt constructor_initializer_list constructor_initializer
 
 %start translation_unit
 
@@ -338,8 +342,8 @@ type_specifier
     | TYPE_LONG
     | TYPE_SHORT
     | TYPE_UNSIGNED
-    | TYPE_VOID
     | struct_or_union_specifier
+    | class_specifier
     | enum_specifier
     ;
 
@@ -571,6 +575,7 @@ translation_unit
 external_declaration
 	: function_definition
 	| declaration
+    | class_specifier SEMICOLON            
 	;
 
 function_definition
@@ -579,6 +584,158 @@ function_definition
 	| declarator declaration_list compound_statement {add_symbol($1,"function");}
 	| declarator compound_statement {add_symbol($1,"function");}
 	;
+
+class_specifier
+    : KEYWORD_CLASS IDENTIFIER LEFT_BRACE class_member_list RIGHT_BRACE {
+        add_symbol($2, "class");
+        $$ = strdup("class");
+    }
+    | KEYWORD_CLASS IDENTIFIER LEFT_BRACE RIGHT_BRACE {
+        add_symbol($2, "class");
+        $$ = strdup("class");
+    }
+    | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE class_member_list RIGHT_BRACE {
+        add_symbol($2, "class");
+        $$ = strdup("class");
+    }
+    | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE RIGHT_BRACE {
+        add_symbol($2, "class");
+        $$ = strdup("class");
+    }
+    | KEYWORD_CLASS IDENTIFIER {
+        add_symbol($2, "class");
+        $$ = strdup("class");
+    }
+    ;
+
+class_member_list
+    : class_member {
+        $$ = $1;
+    }
+    | class_member_list class_member {
+        $$ = $1;  // Just pass through for now
+    }
+    ;
+
+class_member
+    : access_specifier COLON {
+        $$ = strdup("access_specifier");
+    }
+    | member_declaration {
+        $$ = $1;  // Just accepts the member, doesn't track access level
+    }
+    | declaration {
+        $$ = $1;  // Just accepts the member, doesn't track access level  
+    }
+    ;
+
+access_specifier
+    : KEYWORD_PUBLIC {
+        $$ = strdup("public");
+    }
+    | KEYWORD_PRIVATE {
+        $$ = strdup("private");
+    }
+    | KEYWORD_PROTECTED {
+        $$ = strdup("protected");
+    }
+    ;
+
+member_declaration
+    : declaration {
+        $$ = $1;
+    }
+    | function_definition {
+        $$ = $1;
+    }
+    | constructor_declaration {
+        $$ = $1;
+    }
+    ;
+
+constructor_declaration
+    : IDENTIFIER LEFT_PAREN parameter_type_list RIGHT_PAREN constructor_initializer_list_opt compound_statement {
+        char *constructor_type = (char*)malloc(strlen($1) + 20);
+        sprintf(constructor_type, "%s constructor", $1);
+        add_symbol($1, constructor_type);
+        $$ = constructor_type;
+    }
+    | IDENTIFIER LEFT_PAREN RIGHT_PAREN constructor_initializer_list_opt compound_statement {
+        char *constructor_type = (char*)malloc(strlen($1) + 20);
+        sprintf(constructor_type, "%s constructor", $1);
+        add_symbol($1, constructor_type);
+        $$ = constructor_type;
+    }
+    ;
+
+constructor_initializer_list_opt
+    : /* empty */ {
+        $$ = strdup("");
+    }
+    | COLON constructor_initializer_list {
+        $$ = $2;
+    }
+    ;
+
+constructor_initializer_list
+    : constructor_initializer {
+        $$ = $1;
+    }
+    | constructor_initializer_list COMMA constructor_initializer {
+        $$ = $1;  // Just pass through for now
+    }
+    ;
+
+constructor_initializer
+    : IDENTIFIER LEFT_PAREN expression RIGHT_PAREN {
+        $$ = strdup("member_initializer");
+    }
+    | IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
+        $$ = strdup("member_initializer");
+    }
+    | IDENTIFIER LEFT_PAREN RIGHT_PAREN {
+        $$ = strdup("member_initializer");
+    }
+    ;
+
+base_class_list
+    : base_class
+    | base_class_list COMMA base_class
+    ;
+
+base_class
+    : access_specifier IDENTIFIER
+    | IDENTIFIER
+    ;
+
+
+
+destructor_declaration
+    : LOGICAL_NOT_OP IDENTIFIER LEFT_PAREN RIGHT_PAREN compound_statement {
+        char *destructor_type = (char*)malloc(strlen($2) + 20);
+        sprintf(destructor_type, "%s destructor", $2);
+        add_symbol($2, destructor_type);
+    }
+    ;
+
+namespace_definition
+    : KEYWORD_NAMESPACE IDENTIFIER LEFT_BRACE translation_unit RIGHT_BRACE {
+        add_symbol($2, "namespace");
+    }
+    | KEYWORD_NAMESPACE LEFT_BRACE translation_unit RIGHT_BRACE
+    ;
+
+using_declaration
+    : KEYWORD_USING IDENTIFIER SEMICOLON {
+        add_symbol($2, "using declaration");
+    }
+    | KEYWORD_USING KEYWORD_NAMESPACE IDENTIFIER SEMICOLON {
+        add_symbol($3, "using namespace");
+    }
+    ;
+
+
+
 
 %%
 

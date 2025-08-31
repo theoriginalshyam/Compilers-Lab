@@ -1,0 +1,3 @@
+Error: syntax error, unexpected TYPE_CHAR, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected TYPE_CHAR
+Error: syntax error, unexpected TYPE_CHAR

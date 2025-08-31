@@ -1,0 +1,3 @@
+Error: syntax error, unexpected TYPE_INT
+Error: syntax error, unexpected RIGHT_PAREN, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected KEYWORD_RETURN
