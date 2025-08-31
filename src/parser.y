@@ -421,8 +421,9 @@ struct_declaration_list
     ;
 
 struct_declaration
-	: specifier_qualifier_list struct_declarator_list SEMICOLON
-	;
+    : specifier_qualifier_list struct_declarator_list SEMICOLON
+    | specifier_qualifier_list SEMICOLON                          /* ADD THIS LINE */
+    ;
 
 specifier_qualifier_list
 	: type_specifier specifier_qualifier_list
@@ -434,6 +435,7 @@ specifier_qualifier_list
 struct_declarator_list
 	: struct_declarator
 	| struct_declarator_list COMMA struct_declarator
+    | /* empty */     
 	;
 
 struct_declarator

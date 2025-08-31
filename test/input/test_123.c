@@ -1,1 +1,6 @@
-cout<<"HELLO WORLD"<<endl;
+struct {
+    union {
+        int x;
+        float f;
+    }; 
+} data;
