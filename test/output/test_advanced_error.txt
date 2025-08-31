@@ -1,1 +1,0 @@
-Error on line 59: syntax error, unexpected ASSIGNMENT_OP, expecting SEMICOLON

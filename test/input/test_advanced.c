@@ -56,7 +56,6 @@ int main(int argc, char* argv[]) {
 
     // enum
     enum Color { RED, GREEN, BLUE };
-    Color c = GREEN;
 
     // union
     union Data { int i; float f; char str[20]; } data;

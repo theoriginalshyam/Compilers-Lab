@@ -20,7 +20,6 @@ Warning: No variable declared for type enum
 | y                            | int                  |
 | &ref                         | int                  |
 | Color                        | enum                 |
-| c                            | Color                |
 | Data                         | union                |
 | data                         | union                |
 | file                         | ofstream             |
