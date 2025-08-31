@@ -769,20 +769,20 @@ static const yytype_int16 yyrline[] =
      473,   477,   480,   483,   489,   492,   498,   501,   507,   510,
      513,   516,   522,   525,   531,   537,   538,   547,   548,   552,
      553,   557,   558,   562,   563,   564,   565,   569,   570,   571,
-     575,   576,   577,   581,   584,   585,   591,   592,   596,   597,
-     601,   602,   606,   607,   608,   615,   616,   617,   624,   631,
-     632,   633,   637,   638,   639,   640,   644,   645,   649,   650,
-     654,   655,   659,   660,   661,   665,   666,   670,   671,   675,
-     676,   677,   681,   682,   683,   684,   685,   686,   687,   688,
-     689,   693,   694,   695,   699,   700,   701,   702,   703,   704,
-     708,   709,   710,   711,   712,   713,   714,   718,   719,   720,
-     724,   725,   729,   730,   734,   735,   739,   740,   749,   750,
-     754,   755,   756,   760,   761,   762,   763,   764,   765,   769,
-     770,   771,   772,   773,   777,   778,   782,   783,   784,   788,
-     789,   790,   791,   795,   800,   805,   810,   815,   823,   826,
-     832,   835,   838,   844,   847,   850,   856,   859,   862,   868,
-     874,   883,   886,   892,   895,   901,   904,   907,   913,   914,
-     918,   919,   923,   924
+     575,   576,   577,   581,   584,   585,   592,   593,   597,   598,
+     602,   603,   607,   608,   609,   616,   617,   618,   625,   632,
+     633,   634,   638,   639,   640,   641,   645,   646,   650,   651,
+     655,   656,   660,   661,   662,   666,   667,   671,   672,   676,
+     677,   678,   682,   683,   684,   685,   686,   687,   688,   689,
+     690,   694,   695,   696,   700,   701,   702,   703,   704,   705,
+     709,   710,   711,   712,   713,   714,   715,   719,   720,   721,
+     725,   726,   730,   731,   735,   736,   740,   741,   750,   751,
+     755,   756,   757,   761,   762,   763,   764,   765,   766,   770,
+     771,   772,   773,   774,   778,   779,   783,   784,   785,   789,
+     790,   791,   792,   796,   801,   806,   811,   816,   824,   827,
+     833,   836,   839,   845,   848,   851,   857,   860,   863,   869,
+     875,   884,   887,   893,   896,   902,   905,   908,   914,   915,
+     919,   920,   924,   925
 };
 #endif
 
@@ -3307,57 +3307,58 @@ yyreduce:
 #line 585 "src/parser.y"
                                   {
         add_symbol((yyvsp[0].string_value), "enum");  
+        add_class_name((yyvsp[0].string_value));  
     }
-#line 3312 "src/parser.tab.c"
+#line 3313 "src/parser.tab.c"
     break;
 
   case 180: /* type_qualifier: KEYWORD_CONST  */
-#line 601 "src/parser.y"
+#line 602 "src/parser.y"
                          { (yyval.string_value) = strdup("const"); }
-#line 3318 "src/parser.tab.c"
+#line 3319 "src/parser.tab.c"
     break;
 
   case 181: /* type_qualifier: KEYWORD_VOLATILE  */
-#line 602 "src/parser.y"
+#line 603 "src/parser.y"
                            { (yyval.string_value) = strdup("volatile"); }
-#line 3324 "src/parser.tab.c"
+#line 3325 "src/parser.tab.c"
     break;
 
   case 182: /* declarator: pointer direct_declarator  */
-#line 606 "src/parser.y"
+#line 607 "src/parser.y"
                                      {(yyval.string_value) = (char*) malloc(strlen((yyvsp[-1].string_value))+strlen((yyvsp[0].string_value)) + 2 );sprintf((yyval.string_value), "%s,%s", (yyvsp[-1].string_value), (yyvsp[0].string_value));}
-#line 3330 "src/parser.tab.c"
+#line 3331 "src/parser.tab.c"
     break;
 
   case 183: /* declarator: direct_declarator  */
-#line 607 "src/parser.y"
+#line 608 "src/parser.y"
                             { (yyval.string_value) = strdup((yyvsp[0].string_value)); }
-#line 3336 "src/parser.tab.c"
+#line 3337 "src/parser.tab.c"
     break;
 
   case 184: /* declarator: BITWISE_AND_OP direct_declarator  */
-#line 608 "src/parser.y"
+#line 609 "src/parser.y"
                                        { /* reference declarator */
         (yyval.string_value) = (char*) malloc(strlen((yyvsp[0].string_value)) + 2);
         sprintf((yyval.string_value), "&%s", (yyvsp[0].string_value));
     }
-#line 3345 "src/parser.tab.c"
+#line 3346 "src/parser.tab.c"
     break;
 
   case 185: /* direct_declarator: IDENTIFIER  */
-#line 615 "src/parser.y"
+#line 616 "src/parser.y"
                      { (yyval.string_value) = strdup((yyvsp[0].string_value)); }
-#line 3351 "src/parser.tab.c"
+#line 3352 "src/parser.tab.c"
     break;
 
   case 186: /* direct_declarator: LEFT_PAREN declarator RIGHT_PAREN  */
-#line 616 "src/parser.y"
+#line 617 "src/parser.y"
                                             { (yyval.string_value) = (yyvsp[-1].string_value); }
-#line 3357 "src/parser.tab.c"
+#line 3358 "src/parser.tab.c"
     break;
 
   case 187: /* direct_declarator: direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET  */
-#line 617 "src/parser.y"
+#line 618 "src/parser.y"
                                                                            { 
         char* result = (char*)malloc(strlen((yyvsp[-3].string_value)) + 2);
 		char *p="[";
@@ -3365,11 +3366,11 @@ yyreduce:
 		strcat(result,(yyvsp[-3].string_value));
         (yyval.string_value) = result; 
     }
-#line 3369 "src/parser.tab.c"
+#line 3370 "src/parser.tab.c"
     break;
 
   case 188: /* direct_declarator: direct_declarator LEFT_BRACKET RIGHT_BRACKET  */
-#line 624 "src/parser.y"
+#line 625 "src/parser.y"
                                                        { 
         char* result = (char*)malloc(strlen((yyvsp[-2].string_value)) + 2);
 		char *p="[";
@@ -3377,293 +3378,293 @@ yyreduce:
 		strcat(result,(yyvsp[-2].string_value));
         (yyval.string_value) = result; 
     }
-#line 3381 "src/parser.tab.c"
+#line 3382 "src/parser.tab.c"
     break;
 
   case 189: /* direct_declarator: direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN  */
-#line 631 "src/parser.y"
+#line 632 "src/parser.y"
                                                                        { (yyval.string_value) = (yyvsp[-3].string_value); }
-#line 3387 "src/parser.tab.c"
+#line 3388 "src/parser.tab.c"
     break;
 
   case 190: /* direct_declarator: direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN  */
-#line 632 "src/parser.y"
+#line 633 "src/parser.y"
                                                                    { (yyval.string_value) = (yyvsp[-3].string_value); }
-#line 3393 "src/parser.tab.c"
+#line 3394 "src/parser.tab.c"
     break;
 
   case 191: /* direct_declarator: direct_declarator LEFT_PAREN RIGHT_PAREN  */
-#line 633 "src/parser.y"
+#line 634 "src/parser.y"
                                                    { (yyval.string_value) = (yyvsp[-2].string_value); }
-#line 3399 "src/parser.tab.c"
+#line 3400 "src/parser.tab.c"
     break;
 
   case 192: /* pointer: MULTIPLY_OP  */
-#line 637 "src/parser.y"
+#line 638 "src/parser.y"
                       { (yyval.string_value)="*";}
-#line 3405 "src/parser.tab.c"
+#line 3406 "src/parser.tab.c"
     break;
 
   case 193: /* pointer: MULTIPLY_OP type_qualifier_list  */
-#line 638 "src/parser.y"
+#line 639 "src/parser.y"
                                           { (yyval.string_value) = "*";}
-#line 3411 "src/parser.tab.c"
+#line 3412 "src/parser.tab.c"
     break;
 
   case 194: /* pointer: MULTIPLY_OP pointer  */
-#line 639 "src/parser.y"
+#line 640 "src/parser.y"
                               { (yyval.string_value) = (char*) malloc(strlen((yyvsp[0].string_value)) + 2); sprintf((yyval.string_value), "*%s", (yyvsp[0].string_value));  }
-#line 3417 "src/parser.tab.c"
+#line 3418 "src/parser.tab.c"
     break;
 
   case 195: /* pointer: MULTIPLY_OP type_qualifier_list pointer  */
-#line 640 "src/parser.y"
+#line 641 "src/parser.y"
                                                   {(yyval.string_value) = "*";}
-#line 3423 "src/parser.tab.c"
+#line 3424 "src/parser.tab.c"
     break;
 
   case 269: /* function_definition: declaration_specifiers declarator declaration_list compound_statement  */
-#line 788 "src/parser.y"
+#line 789 "src/parser.y"
                                                                                 {add_symbol((yyvsp[-2].string_value),"function");}
-#line 3429 "src/parser.tab.c"
+#line 3430 "src/parser.tab.c"
     break;
 
   case 270: /* function_definition: declaration_specifiers declarator compound_statement  */
-#line 789 "src/parser.y"
+#line 790 "src/parser.y"
                                                                {(yyval.string_value) = (char*) malloc(strlen((yyvsp[-2].string_value)) + strlen("function") + 1);sprintf((yyval.string_value), "%s function", (yyvsp[-2].string_value)); add_symbol((yyvsp[-1].string_value),(yyval.string_value) );}
-#line 3435 "src/parser.tab.c"
+#line 3436 "src/parser.tab.c"
     break;
 
   case 271: /* function_definition: declarator declaration_list compound_statement  */
-#line 790 "src/parser.y"
+#line 791 "src/parser.y"
                                                          {add_symbol((yyvsp[-2].string_value),"function");}
-#line 3441 "src/parser.tab.c"
+#line 3442 "src/parser.tab.c"
     break;
 
   case 272: /* function_definition: declarator compound_statement  */
-#line 791 "src/parser.y"
+#line 792 "src/parser.y"
                                         {add_symbol((yyvsp[-1].string_value),"function");}
-#line 3447 "src/parser.tab.c"
+#line 3448 "src/parser.tab.c"
     break;
 
   case 273: /* class_specifier: KEYWORD_CLASS IDENTIFIER LEFT_BRACE class_member_list RIGHT_BRACE  */
-#line 795 "src/parser.y"
+#line 796 "src/parser.y"
                                                                         {
         add_symbol((yyvsp[-3].string_value), "class");
         add_class_name((yyvsp[-3].string_value));    
         (yyval.string_value) = strdup("class");
     }
-#line 3457 "src/parser.tab.c"
+#line 3458 "src/parser.tab.c"
     break;
 
   case 274: /* class_specifier: KEYWORD_CLASS IDENTIFIER LEFT_BRACE RIGHT_BRACE  */
-#line 800 "src/parser.y"
+#line 801 "src/parser.y"
                                                       {
         add_symbol((yyvsp[-2].string_value), "class");
         add_class_name((yyvsp[-2].string_value));    /* ADD THIS LINE */
         (yyval.string_value) = strdup("class");
     }
-#line 3467 "src/parser.tab.c"
+#line 3468 "src/parser.tab.c"
     break;
 
   case 275: /* class_specifier: KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE class_member_list RIGHT_BRACE  */
-#line 805 "src/parser.y"
+#line 806 "src/parser.y"
                                                                                               {
         add_symbol((yyvsp[-5].string_value), "class");
         add_class_name((yyvsp[-5].string_value));    /* ADD THIS LINE */
         (yyval.string_value) = strdup("class");
     }
-#line 3477 "src/parser.tab.c"
+#line 3478 "src/parser.tab.c"
     break;
 
   case 276: /* class_specifier: KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE RIGHT_BRACE  */
-#line 810 "src/parser.y"
+#line 811 "src/parser.y"
                                                                             {
         add_symbol((yyvsp[-4].string_value), "class");
         add_class_name((yyvsp[-4].string_value));    /* ADD THIS LINE */
         (yyval.string_value) = strdup("class");
     }
-#line 3487 "src/parser.tab.c"
+#line 3488 "src/parser.tab.c"
     break;
 
   case 277: /* class_specifier: KEYWORD_CLASS IDENTIFIER  */
-#line 815 "src/parser.y"
+#line 816 "src/parser.y"
                                {
         add_symbol((yyvsp[0].string_value), "class");
         add_class_name((yyvsp[0].string_value));    /* ADD THIS LINE */
         (yyval.string_value) = strdup("class");
     }
-#line 3497 "src/parser.tab.c"
+#line 3498 "src/parser.tab.c"
     break;
 
   case 278: /* class_member_list: class_member  */
-#line 823 "src/parser.y"
+#line 824 "src/parser.y"
                    {
         (yyval.string_value) = (yyvsp[0].string_value);
     }
-#line 3505 "src/parser.tab.c"
+#line 3506 "src/parser.tab.c"
     break;
 
   case 279: /* class_member_list: class_member_list class_member  */
-#line 826 "src/parser.y"
+#line 827 "src/parser.y"
                                      {
         (yyval.string_value) = (yyvsp[-1].string_value);  // Just pass through for now
     }
-#line 3513 "src/parser.tab.c"
+#line 3514 "src/parser.tab.c"
     break;
 
   case 280: /* class_member: access_specifier COLON  */
-#line 832 "src/parser.y"
+#line 833 "src/parser.y"
                              {
         (yyval.string_value) = strdup("access_specifier");
     }
-#line 3521 "src/parser.tab.c"
+#line 3522 "src/parser.tab.c"
     break;
 
   case 281: /* class_member: member_declaration  */
-#line 835 "src/parser.y"
+#line 836 "src/parser.y"
                          {
         (yyval.string_value) = (yyvsp[0].string_value);  // Just accepts the member, doesn't track access level
     }
-#line 3529 "src/parser.tab.c"
+#line 3530 "src/parser.tab.c"
     break;
 
   case 282: /* class_member: declaration  */
-#line 838 "src/parser.y"
+#line 839 "src/parser.y"
                   {
         (yyval.string_value) = (yyvsp[0].string_value);  // Just accepts the member, doesn't track access level  
     }
-#line 3537 "src/parser.tab.c"
+#line 3538 "src/parser.tab.c"
     break;
 
   case 283: /* access_specifier: KEYWORD_PUBLIC  */
-#line 844 "src/parser.y"
+#line 845 "src/parser.y"
                      {
         (yyval.string_value) = strdup("public");
     }
-#line 3545 "src/parser.tab.c"
+#line 3546 "src/parser.tab.c"
     break;
 
   case 284: /* access_specifier: KEYWORD_PRIVATE  */
-#line 847 "src/parser.y"
+#line 848 "src/parser.y"
                       {
         (yyval.string_value) = strdup("private");
     }
-#line 3553 "src/parser.tab.c"
+#line 3554 "src/parser.tab.c"
     break;
 
   case 285: /* access_specifier: KEYWORD_PROTECTED  */
-#line 850 "src/parser.y"
+#line 851 "src/parser.y"
                         {
         (yyval.string_value) = strdup("protected");
     }
-#line 3561 "src/parser.tab.c"
+#line 3562 "src/parser.tab.c"
     break;
 
   case 286: /* member_declaration: declaration  */
-#line 856 "src/parser.y"
+#line 857 "src/parser.y"
                   {
         (yyval.string_value) = (yyvsp[0].string_value);
     }
-#line 3569 "src/parser.tab.c"
+#line 3570 "src/parser.tab.c"
     break;
 
   case 287: /* member_declaration: function_definition  */
-#line 859 "src/parser.y"
+#line 860 "src/parser.y"
                           {
         (yyval.string_value) = (yyvsp[0].string_value);
     }
-#line 3577 "src/parser.tab.c"
+#line 3578 "src/parser.tab.c"
     break;
 
   case 288: /* member_declaration: constructor_declaration  */
-#line 862 "src/parser.y"
+#line 863 "src/parser.y"
                               {
         (yyval.string_value) = (yyvsp[0].string_value);
     }
-#line 3585 "src/parser.tab.c"
+#line 3586 "src/parser.tab.c"
     break;
 
   case 289: /* constructor_declaration: IDENTIFIER LEFT_PAREN parameter_type_list RIGHT_PAREN constructor_initializer_list_opt compound_statement  */
-#line 868 "src/parser.y"
+#line 869 "src/parser.y"
                                                                                                                 {
         char *constructor_type = (char*)malloc(strlen((yyvsp[-5].string_value)) + 20);
         sprintf(constructor_type, "%s constructor", (yyvsp[-5].string_value));
         add_symbol((yyvsp[-5].string_value), constructor_type);
         (yyval.string_value) = constructor_type;
     }
-#line 3596 "src/parser.tab.c"
+#line 3597 "src/parser.tab.c"
     break;
 
   case 290: /* constructor_declaration: IDENTIFIER LEFT_PAREN RIGHT_PAREN constructor_initializer_list_opt compound_statement  */
-#line 874 "src/parser.y"
+#line 875 "src/parser.y"
                                                                                             {
         char *constructor_type = (char*)malloc(strlen((yyvsp[-4].string_value)) + 20);
         sprintf(constructor_type, "%s constructor", (yyvsp[-4].string_value));
         add_symbol((yyvsp[-4].string_value), constructor_type);
         (yyval.string_value) = constructor_type;
     }
-#line 3607 "src/parser.tab.c"
+#line 3608 "src/parser.tab.c"
     break;
 
   case 291: /* constructor_initializer_list_opt: %empty  */
-#line 883 "src/parser.y"
+#line 884 "src/parser.y"
                   {
         (yyval.string_value) = strdup("");
     }
-#line 3615 "src/parser.tab.c"
+#line 3616 "src/parser.tab.c"
     break;
 
   case 292: /* constructor_initializer_list_opt: COLON constructor_initializer_list  */
-#line 886 "src/parser.y"
+#line 887 "src/parser.y"
                                          {
         (yyval.string_value) = (yyvsp[0].string_value);
     }
-#line 3623 "src/parser.tab.c"
+#line 3624 "src/parser.tab.c"
     break;
 
   case 293: /* constructor_initializer_list: constructor_initializer  */
-#line 892 "src/parser.y"
+#line 893 "src/parser.y"
                               {
         (yyval.string_value) = (yyvsp[0].string_value);
     }
-#line 3631 "src/parser.tab.c"
+#line 3632 "src/parser.tab.c"
     break;
 
   case 294: /* constructor_initializer_list: constructor_initializer_list COMMA constructor_initializer  */
-#line 895 "src/parser.y"
+#line 896 "src/parser.y"
                                                                  {
         (yyval.string_value) = (yyvsp[-2].string_value);  // Just pass through for now
     }
-#line 3639 "src/parser.tab.c"
+#line 3640 "src/parser.tab.c"
     break;
 
   case 295: /* constructor_initializer: any_identifier LEFT_PAREN expression RIGHT_PAREN  */
-#line 901 "src/parser.y"
+#line 902 "src/parser.y"
                                                        {
         (yyval.string_value) = strdup("member_initializer");
     }
-#line 3647 "src/parser.tab.c"
+#line 3648 "src/parser.tab.c"
     break;
 
   case 296: /* constructor_initializer: any_identifier LEFT_PAREN argument_expression_list RIGHT_PAREN  */
-#line 904 "src/parser.y"
+#line 905 "src/parser.y"
                                                                      {
         (yyval.string_value) = strdup("member_initializer");
     }
-#line 3655 "src/parser.tab.c"
+#line 3656 "src/parser.tab.c"
     break;
 
   case 297: /* constructor_initializer: any_identifier LEFT_PAREN RIGHT_PAREN  */
-#line 907 "src/parser.y"
+#line 908 "src/parser.y"
                                             {
         (yyval.string_value) = strdup("member_initializer");
     }
-#line 3663 "src/parser.tab.c"
+#line 3664 "src/parser.tab.c"
     break;
 
 
-#line 3667 "src/parser.tab.c"
+#line 3668 "src/parser.tab.c"
 
       default: break;
     }
@@ -3887,7 +3888,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 956 "src/parser.y"
+#line 957 "src/parser.y"
 
 
 /* ===== Helpers & driver ===== */

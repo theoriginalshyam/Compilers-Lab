@@ -584,6 +584,7 @@ enum_specifier
 	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
 	| KEYWORD_ENUM IDENTIFIER {
         add_symbol($2, "enum");  
+        add_class_name($2);  
     }
 	;
 

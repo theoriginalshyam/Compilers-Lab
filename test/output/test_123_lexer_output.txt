@@ -1,21 +1,65 @@
-[TOKEN] KEYWORD_STRUCT       | struct
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: foo
+[DEBUG] foo is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | foo
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
-[TOKEN] KEYWORD_UNION        | union
+[TOKEN] KEYWORD_IF           | if
+[TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | x
+[TOKEN] MODULO_OP            | %
+[TOKEN] NUMBER_INT           | 2
+[TOKEN] EQUALITY_OP          | ==
+[TOKEN] NUMBER_INT           | 0
+[TOKEN] RIGHT_PAREN          | )
 [TOKEN] LEFT_BRACE           | {
+[TOKEN] KEYWORD_IF           | if
+[TOKEN] LEFT_PAREN           | (
+[DEBUG] Checking identifier: x
+[DEBUG] x is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | x
+[TOKEN] MODULO_OP            | %
+[TOKEN] NUMBER_INT           | 3
+[TOKEN] EQUALITY_OP          | ==
+[TOKEN] NUMBER_INT           | 0
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: y
+[DEBUG] y is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | y
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] KEYWORD_ELSE         | else
+[TOKEN] LEFT_BRACE           | {
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: z
+[DEBUG] z is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | z
+[TOKEN] SEMICOLON            | ;
+[TOKEN] RIGHT_BRACE          | }
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: b
+[DEBUG] b is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | b
+[TOKEN] SEMICOLON            | ;
+[TOKEN] TYPE_INT             | int
+[DEBUG] Checking identifier: c
+[DEBUG] c is a regular IDENTIFIER
+[TOKEN] IDENTIFIER           | c
+[TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [DEBUG] Checking identifier: x
 [DEBUG] x is a regular IDENTIFIER
 [TOKEN] IDENTIFIER           | x
+[TOKEN] ASSIGNMENT_OP        | =
+[TOKEN] NUMBER_INT           | 5
 [TOKEN] SEMICOLON            | ;
-[TOKEN] TYPE_FLOAT           | float
-[DEBUG] Checking identifier: f
-[DEBUG] f is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | f
-[TOKEN] SEMICOLON            | ;
-[TOKEN] RIGHT_BRACE          | }
+[TOKEN] KEYWORD_RETURN       | return
+[TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
-[DEBUG] Checking identifier: data
-[DEBUG] data is a regular IDENTIFIER
-[TOKEN] IDENTIFIER           | data
-[TOKEN] SEMICOLON            | ;
