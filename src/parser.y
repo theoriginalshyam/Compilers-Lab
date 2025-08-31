@@ -38,17 +38,20 @@ void add_symbol( char *name,char *type) {
     }
 }
 
-// TODO: change this
 void display_symbol_table() {
-	fprintf(output_file, "\n\n---------------------------------------------------------------------------------\n");
-    fprintf(output_file, "\nSymbol Table:\n");
-    fprintf(output_file, "\n---------------------------------------------------------------------------------\n");
-	fprintf(output_file, "%-30s %s", "Symbol", "Type");
-    fprintf(output_file, "\n---------------------------------------------------------------------------------\n");
+    fprintf(output_file, "\n+------------------------------+----------------------+\n");
+    fprintf(output_file, "| %-28s | %-20s |\n", "Symbol", "Type");
+    fprintf(output_file, "+------------------------------+----------------------+\n");
+
     for (int i = 0; i < symbol_count; i++) {
-		fprintf(output_file, "%-30s %s\n", symbol_table[i].name, symbol_table[i].type);
+        fprintf(output_file, "| %-28s | %-20s |\n",
+                symbol_table[i].name,
+                symbol_table[i].type);
     }
+
+    fprintf(output_file, "+------------------------------+----------------------+\n");
 }
+
 
 %}
 
