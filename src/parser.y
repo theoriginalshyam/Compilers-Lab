@@ -557,9 +557,13 @@ initializer
 	;
 
 initializer_list
-	: initializer
-	| initializer_list COMMA initializer
-	;
+    : initializer
+    | initializer_list COMMA initializer
+    | DOT IDENTIFIER ASSIGNMENT_OP initializer                    /* designated initializer */
+    | initializer_list COMMA DOT IDENTIFIER ASSIGNMENT_OP initializer  /* in list */
+    | LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer  /* array designated */
+    | initializer_list COMMA LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer
+    ;
 
 statement
 	: labeled_statement

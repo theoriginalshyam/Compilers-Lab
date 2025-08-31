@@ -13,4 +13,4 @@
 [TOKEN] MULTIPLY_OP          | *
 [TOKEN] IDENTIFIER           | bad
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched string '"This string never ends...' (line 10)
+[TOKEN] LEXICAL_ERROR        | Unmatched string '"This string never ends...' (line 10)

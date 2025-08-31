@@ -12,7 +12,7 @@
 [TOKEN] IDENTIFIER           | s
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] STRING_LITERAL       | "sd@vd$%@^\n\n\\\" \\"
-[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 4)
+[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 4)
 [TOKEN] TYPE_INT             | int
 [TOKEN] IDENTIFIER           | a
 [TOKEN] MULTIPLY_OP          | *

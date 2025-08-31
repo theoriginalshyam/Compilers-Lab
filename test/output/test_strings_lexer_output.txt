@@ -35,14 +35,14 @@
 [TOKEN] IDENTIFIER           | q
 [TOKEN] IDENTIFIER           | still
 [TOKEN] IDENTIFIER           | here
-[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 7)
+[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 7)
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] MULTIPLY_OP          | *
 [TOKEN] IDENTIFIER           | s6
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Unmatched string '"String with newline' (line 8)
+[TOKEN] LEXICAL_ERROR        | Unmatched string '"String with newline' (line 8)
 [TOKEN] IDENTIFIER           | inside
-[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 9)
+[TOKEN] LEXICAL_ERROR        | Unmatched string '";' (line 9)
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c1
 [TOKEN] ASSIGNMENT_OP        | =
@@ -62,7 +62,7 @@
 [TOKEN] IDENTIFIER           | c5
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] LEXICAL_ERROR        | Unmatched character ''' (line 15)
-[TOKEN] LEXICAL_ERROR        | Unmatched character '';      // empty char literal' (line 15)
+[TOKEN] LEXICAL_ERROR        | Unmatched character '';      // empty char literal' (line 15)
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c6
 [TOKEN] ASSIGNMENT_OP        | =
@@ -72,7 +72,7 @@
 [TOKEN] IDENTIFIER           | c7
 [TOKEN] ASSIGNMENT_OP        | =
 [TOKEN] LEXICAL_ERROR        | Unmatched character ''\q' (line 17)
-[TOKEN] LEXICAL_ERROR        | Unmatched character '';    // invalid escape' (line 17)
+[TOKEN] LEXICAL_ERROR        | Unmatched character '';    // invalid escape' (line 17)
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c8
 [TOKEN] ASSIGNMENT_OP        | =
