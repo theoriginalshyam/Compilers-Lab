@@ -605,6 +605,10 @@ type_qualifier
 declarator
 	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 2 );sprintf($$, "%s,%s", $1, $2);}
 	| direct_declarator { $$ = strdup($1); }
+    | BITWISE_AND_OP direct_declarator { /* reference declarator */
+        $$ = (char*) malloc(strlen($2) + 2);
+        sprintf($$, "&%s", $2);
+    }
 	;
 
 direct_declarator

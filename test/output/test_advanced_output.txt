@@ -23,6 +23,7 @@ arr                            int*
 fp                             int*
 x                              unsigned int
 y                              int
+&ref                           int
 Color                          enum
 c                              Color
 Data                           union

@@ -1,2 +1,1 @@
-Error on line 53: syntax error, unexpected BITWISE_AND_OP, expecting IDENTIFIER or MULTIPLY_OP or SEMICOLON or LEFT_PAREN
 Error on line 59: syntax error, unexpected ASSIGNMENT_OP, expecting SEMICOLON
