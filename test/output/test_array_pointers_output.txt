@@ -9,6 +9,7 @@ Symbol                         Type
 ---------------------------------------------------------------------------------
 arr                            array 1-D int
 str                            array 1-D char
+s                              char*
 c                              char
 p                              int*
 pp                             int**

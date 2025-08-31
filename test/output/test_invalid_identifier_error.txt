@@ -1,0 +1,1 @@
+Error on line 2: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON

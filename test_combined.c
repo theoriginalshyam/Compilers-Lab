@@ -6,7 +6,7 @@ int compute(int n) {
         if (i % 2 == 0) continue;
         arr[0] += i;
     }
-    return arr[0];
+    return 0;
 }
 
 int main() {

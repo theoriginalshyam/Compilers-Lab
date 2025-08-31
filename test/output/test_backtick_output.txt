@@ -8,3 +8,5 @@ Symbol Table:
 Symbol                         Type
 ---------------------------------------------------------------------------------
 b                              int
+c                              int
+main                           int function

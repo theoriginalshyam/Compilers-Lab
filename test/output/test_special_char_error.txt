@@ -1,4 +1,4 @@
-Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
-Error: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON
-Error: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON
-Error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON
+Error on line 3: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error on line 6: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON
+Error on line 7: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON
+Error on line 8: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON

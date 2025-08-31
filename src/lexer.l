@@ -1,3 +1,4 @@
+%option yylineno
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -185,7 +186,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {NEWLINE}        { ++num_line; }
 {WHITESPACE}             { /* ignore */ }
 
-{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { print_error("Invalid identifier", yytext, num_line); }
+
 .                                     { print_error("Invalid character", yytext, num_line); }
 
 %%

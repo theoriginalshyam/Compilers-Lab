@@ -1,2 +1,1 @@
-Error: syntax error, unexpected KEYWORD_USING
-Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error on line 1: syntax error, unexpected KEYWORD_USING

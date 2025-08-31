@@ -1,13 +1,5 @@
 int main() {
-    float f = 23.2;
-    int a = 5;
-    int a = 5, b = 10, c;
-    a += 3;
-    b = b - a * 2 / (a % 3);
-    c = ++a + b--;
-    long x = 0x1Fa + 075 + 3.14e2;
-    if (a == b || a != 0 && b >= c) {
-        c ^= a << 2;
-    }
+    int 1a = 7;
+    float f = 2.3.5;
     return 0;
 }

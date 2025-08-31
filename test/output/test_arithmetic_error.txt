@@ -1,0 +1,2 @@
+Error on line 2: syntax error, unexpected NUMBER_INT, expecting IDENTIFIER or MULTIPLY_OP or SEMICOLON or LEFT_PAREN
+Error on line 3: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON

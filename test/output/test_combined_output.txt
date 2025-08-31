@@ -11,4 +11,6 @@ Symbol                         Type
 Node                           struct
 Node                           struct
 arr                            array 1-D int
+i                              int
 compute                        int function
+main                           int function

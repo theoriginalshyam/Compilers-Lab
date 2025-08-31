@@ -11,7 +11,7 @@ int parse_errors = 0;
 
 extern int yylex(void);
 extern int yyparse(void);
-
+extern int yylineno;
 #define MAX_SYMBOLS 10000
 
 // Symbol table entry
@@ -614,11 +614,13 @@ selection_statement
 	;
 
 iteration_statement
-	: KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-	| KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
-	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
-	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
-	;
+    : KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
+    | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
+    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
+    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
+    | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           /* ADD THIS */
+    | KEYWORD_FOR LEFT_PAREN declaration expression_statement expression RIGHT_PAREN statement /* ADD THIS */
+    ;
 
 jump_statement
 	: KEYWORD_GOTO IDENTIFIER SEMICOLON
@@ -802,7 +804,8 @@ using_declaration
 
 /* ===== Helpers & driver ===== */
 void yyerror(const char *message) {
-    fprintf(error_file, "Error: %s\n", message);
+    fprintf(error_file, "Error on line %d: %s\n", yylineno, message);
+    parse_errors++;
 }
 
 int main(int argc, char* argv[]) {

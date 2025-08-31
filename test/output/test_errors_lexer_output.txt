@@ -6,7 +6,8 @@
 [TOKEN] TYPE_INT             | int
 [TOKEN] IDENTIFIER           | x
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Invalid identifier '5bc' (line 3)
+[TOKEN] NUMBER_INT           | 5
+[TOKEN] IDENTIFIER           | bc
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [TOKEN] IDENTIFIER           | y
@@ -16,12 +17,16 @@
 [TOKEN] TYPE_INT             | int
 [TOKEN] IDENTIFIER           | z
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Invalid identifier '232.23.23' (line 5)
+[TOKEN] NUMBER_FLOAT         | 232.23
+[TOKEN] NUMBER_FLOAT         | .23
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [TOKEN] IDENTIFIER           | k
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] LEXICAL_ERROR        | Invalid identifier '234..23445..5' (line 6)
+[TOKEN] NUMBER_FLOAT         | 234.
+[TOKEN] NUMBER_FLOAT         | .23445
+[TOKEN] DOT                  | .
+[TOKEN] NUMBER_FLOAT         | .5
 [TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_INT             | int
 [TOKEN] IDENTIFIER           | qwe
