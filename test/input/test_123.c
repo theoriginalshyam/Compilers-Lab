@@ -1,6 +1,4 @@
-void foo(){
-    if(a<<<b){
-    
-    }
-    cout<<<<"HELLO"<<<<endl;
+int main(){
+enum Color{RED, GREEN, BLUE};
+Color c = RED;
 }

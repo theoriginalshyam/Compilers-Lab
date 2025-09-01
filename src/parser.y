@@ -385,6 +385,9 @@ declaration
     | CLASS_NAME IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN SEMICOLON { 
         add_symbol($2, $1);
     }
+    | CLASS_NAME IDENTIFIER ASSIGNMENT_OP initializer SEMICOLON {  
+    add_symbol($2, $1);
+    }
     | error SEMICOLON
     ;
 
@@ -569,6 +572,7 @@ struct_declarator
 enum_specifier
 	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE {
         add_symbol($2, "enum");  
+        add_class_name($2);  
     }
 	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
 	| KEYWORD_ENUM IDENTIFIER {

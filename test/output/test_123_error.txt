@@ -1,1 +1,0 @@
-Error on line 2: syntax error, unexpected LESS_THAN

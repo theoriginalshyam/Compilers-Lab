@@ -1,6 +1,9 @@
+Warning: No variable declared for type enum
 
 +------------------------------+----------------------+
 | Symbol                       | Type                 |
 +------------------------------+----------------------+
-| foo                          | void function        |
+| Color                        | enum                 |
+| c                            | Color                |
+| main                         | int function         |
 +------------------------------+----------------------+
