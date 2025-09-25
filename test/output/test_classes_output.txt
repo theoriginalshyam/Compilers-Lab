@@ -7,7 +7,7 @@
 | base                         | base constructor     |
 | printing                     | void function        |
 | base                         | class                |
-| ss                           | char*                |
+| ss                           | char                 |
 | tp                           | int                  |
 | derived                      | derived constructor  |
 | printing_der                 | void function        |

@@ -26,7 +26,7 @@ typedef struct {
 
 Symbol symbol_table[MAX_SYMBOLS];
 int symbol_count = 0;
-
+char *current_declaration_type = NULL;
 void add_symbol( char *name,char *type) {
     if (symbol_count < MAX_SYMBOLS) {
         symbol_table[symbol_count].name = name;
@@ -49,6 +49,71 @@ void display_symbol_table() {
     fprintf(output_file, "+------------------------------+----------------------+\n");
 }
 
+char* extract_variable_name(char* declarator_str) {
+    if (!declarator_str) return NULL;
+    
+    char *result = strdup(declarator_str);
+    char *original = result;
+    
+    // Skip leading modifiers
+    while (*result == '*' || *result == '&' || *result == '[') {
+        result++;
+    }
+    
+    // Handle comma-separated names like "*,var" -> "var"
+    char *comma_pos = strchr(result, ',');
+    if (comma_pos) {
+        result = comma_pos + 1;
+        // Skip any leading whitespace or modifiers after comma
+        while (*result == ' ' || *result == '*' || *result == '&' || *result == '[') {
+            result++;
+        }
+    }
+    
+    // Handle function calls like "var(args)" -> "var"
+    char *paren_pos = strchr(result, '(');
+    if (paren_pos) {
+        *paren_pos = '\0';
+    }
+    
+    // Create clean result
+    char *clean_result = strdup(result);
+    free(original);
+    return clean_result;
+}
+
+
+// Helper function to process declarator and add to symbol table
+void process_declarator(char *declarator_str, char *base_type) {
+    if (!declarator_str || !base_type) return;
+    
+    char *var_name = extract_variable_name(declarator_str);
+    if (var_name && strlen(var_name) > 0) {
+        // Handle array types
+        if (declarator_str[0] == '[') {
+            int cnt = 0;
+            char *temp = declarator_str;
+            while (temp && temp[0] == '[') {
+                temp = strchr(temp + 1, '[');
+                cnt++;
+            }
+            char *array_type = (char *)malloc(strlen(base_type) + 20);
+            sprintf(array_type, "array %d-D %s", cnt, base_type);
+            add_symbol(var_name, array_type);
+        }
+        // Handle pointer types  
+        else if (strchr(declarator_str, '*')) {
+            char *ptr_type = (char *)malloc(strlen(base_type) + 10);
+            strcpy(ptr_type, base_type);
+            strcat(ptr_type, "*");
+            add_symbol(var_name, ptr_type);
+        }
+        // Handle regular types
+        else {
+            add_symbol(var_name, base_type);
+        }
+    }
+}
 
 %}
 
@@ -70,6 +135,7 @@ void display_symbol_table() {
 %token KEYWORD_TYPEDEF KEYWORD_SIZEOF
 %token <string_value> TYPEDEF_NAME
 %token <string_value> CLASS_NAME
+%token <string_value> TYPE_NAME  /* New unified token for all user-defined types */
 %token IO_PRINTF IO_SCANF IO_FOPEN IO_FCLOSE IO_FREAD IO_FWRITE IO_FPRINTF IO_FSCANF
 
 %token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED TYPE_AUTO
@@ -324,72 +390,79 @@ constant_expression
     : conditional_expression
     ;
 
-declaration
-    : declaration_specifiers SEMICOLON { 
-        fprintf(output_file, "Warning: No variable declared for type %s\n", $1);
-    }
-    | declaration_specifiers init_declarator_list SEMICOLON {
+declaration 
+    : declaration_specifiers SEMICOLON 
+      { 
+        fprintf(output_file, "Warning: No variable declared for type %s\n", $1); 
+      }
+    | declaration_specifiers init_declarator_list SEMICOLON 
+      { 
+        current_declaration_type = $1;  // Set the current type
+        
         if (strstr($1, "typedef") != NULL) {
+            // Handle typedef declarations
             char *base_type = strdup($1);
             char *typedef_pos = strstr(base_type, "typedef");
             if (typedef_pos == base_type) {
                 memmove(base_type, base_type + 8, strlen(base_type) - 7);
             }
-            
-            char *var = strtok($2, ", "); 
+            char *var = strtok($2, ", ");
             while (var) {
-                char *clean_name = strdup(var);
-                while (clean_name[0] == '*' || clean_name[0] == '[') {
-                    clean_name++;
+                char *clean_name = extract_variable_name(var);
+                if (clean_name) {
+                    add_typedef(clean_name, base_type);
+                    fprintf(output_file, "Typedef: %s -> %s\n", clean_name, base_type);
                 }
-                add_typedef(clean_name, base_type);
-                fprintf(output_file, "Typedef: %s -> %s\n", clean_name, base_type);
                 var = strtok(NULL, ", ");
             }
         } else {
-            char *var = strtok($2, ", "); 
+            // Handle regular variable declarations
+            char *var_list = strdup($2);
+            char *var = strtok(var_list, ", ");
             while (var) {
-                int cnt=0;
-                while(var[0]=='['){
-                    var+=1;
-                    ++cnt;
-                }
-                if(cnt>0){
-                    char temp[16]="array";
-                    sprintf(temp + strlen(temp), " %d-D ", cnt);
-                    char *st=(char *)malloc(strlen(temp)+strlen($1)+1);
-                    strcpy(st,temp);
-                    strcat(st,$1);
-                    $1=st;
-                }
-                int count = 0;
-                while (var[0] == '*') {
-                    count++;
-                    var += 1;
-                    strcat($1, "*");
-                }
-                if (count == 0) {
-                    add_symbol(var, $1);  
+                char *clean_name = extract_variable_name(var);
+                if (clean_name && strlen(clean_name) > 0) {
+                    char *var_type = strdup($1);
+                    
+                    // Handle array declarations
+                    if (strchr(var, '[')) {
+                        int cnt = 0;
+                        char *temp = var;
+                        while ((temp = strchr(temp, '['))) {
+                            cnt++;
+                            temp++;
+                        }
+                        char *array_type = (char*)malloc(strlen($1) + 20);
+                        sprintf(array_type, "array %d-D %s", cnt, $1);
+                        var_type = array_type;
+                    }
+                    // Handle pointer declarations  
+                    else if (strchr(var, '*')) {
+                        int ptr_count = 0;
+                        for (int i = 0; var[i]; i++) {
+                            if (var[i] == '*') ptr_count++;
+                        }
+                        char *ptr_type = (char*)malloc(strlen($1) + ptr_count + 2);
+                        strcpy(ptr_type, $1);
+                        for (int i = 0; i < ptr_count; i++) {
+                            strcat(ptr_type, "*");
+                        }
+                        var_type = ptr_type;
+                    }
+                    
+                    add_symbol(clean_name, var_type);
                 }
                 var = strtok(NULL, ", ");
             }
         }
-    }
-    | constructor_style_declaration SEMICOLON   
-    | CLASS_NAME IDENTIFIER SEMICOLON {
-        add_symbol($2, $1);
-    }
-    | CLASS_NAME IDENTIFIER LEFT_PAREN RIGHT_PAREN SEMICOLON { 
-        add_symbol($2, $1);
-    }
-    | CLASS_NAME IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN SEMICOLON { 
-        add_symbol($2, $1);
-    }
-    | CLASS_NAME IDENTIFIER ASSIGNMENT_OP initializer SEMICOLON {  
-    add_symbol($2, $1);
-    }
-    | error SEMICOLON
+        
+        current_declaration_type = NULL;  // Reset after processing
+      }
+    | constructor_style_declaration SEMICOLON
+    | error SEMICOLON 
     ;
+
+
 
 constructor_style_declaration
     : any_identifier IDENTIFIER {
@@ -424,10 +497,30 @@ init_declarator_list
 	;
 
 init_declarator
-    : declarator { $$ = $1; }  
-    | declarator ASSIGNMENT_OP initializer { $$ = $1; }
-    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { $$ = $1; }  
-    | declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }                
+    : declarator { 
+        if (current_declaration_type) {
+            process_declarator($1, current_declaration_type);
+        }
+        $$ = $1; 
+    }  
+    | declarator ASSIGNMENT_OP initializer { 
+        if (current_declaration_type) {
+            process_declarator($1, current_declaration_type);
+        }
+        $$ = $1; 
+    }
+    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { 
+        if (current_declaration_type) {
+            process_declarator($1, current_declaration_type);
+        }
+        $$ = $1; 
+    }  
+    | declarator LEFT_PAREN RIGHT_PAREN { 
+        if (current_declaration_type) {
+            process_declarator($1, current_declaration_type);
+        }
+        $$ = $1; 
+    }
     ;
 
 storage_class_specifier
@@ -436,29 +529,31 @@ storage_class_specifier
     | KEYWORD_STATIC    { $$ = strdup("static"); }
     ;
 
-type_specifier
-    : TYPE_VOID       { $$ = strdup("void"); }
-    | TYPE_AUTO       { $$ = strdup("auto"); }
-    | TYPE_BOOL       { $$ = strdup("bool"); }
-    | TYPE_CHAR       { $$ = strdup("char"); }
-    | TYPE_DOUBLE     { $$ = strdup("double"); }
-    | TYPE_FLOAT      { $$ = strdup("float"); }
-    | TYPE_INT        { $$ = strdup("int"); }
-    | TYPE_LONG       { $$ = strdup("long"); }
-    | TYPE_SHORT      { $$ = strdup("short"); }
-    | TYPE_UNSIGNED   { $$ = strdup("unsigned"); }
-    | struct_or_union_specifier
+type_specifier 
+    : TYPE_VOID { $$ = strdup("void"); }
+    | TYPE_AUTO { $$ = strdup("auto"); }
+    | TYPE_BOOL { $$ = strdup("bool"); }
+    | TYPE_CHAR { $$ = strdup("char"); }
+    | TYPE_DOUBLE { $$ = strdup("double"); }
+    | TYPE_FLOAT { $$ = strdup("float"); }
+    | TYPE_INT { $$ = strdup("int"); }
+    | TYPE_LONG { $$ = strdup("long"); }
+    | TYPE_SHORT { $$ = strdup("short"); }
+    | TYPE_UNSIGNED { $$ = strdup("unsigned"); }
+    | struct_or_union_specifier { $$ = $1; }  // This will now be "struct Point"
     | class_specifier
     | enum_specifier
-    | TYPEDEF_NAME  {
+    | TYPE_NAME { 
         const char *underlying = get_typedef_underlying_type($1);
         if (underlying) {
             $$ = strdup(underlying);
         } else {
-            $$ = strdup($1);  
+            // Check if it's a struct/class type
+            char* full_type = (char*)malloc(strlen($1) + 20);
+            sprintf(full_type, "struct %s", $1);  // Assume struct if not typedef
+            $$ = full_type;
         }
-    }
-    | CLASS_NAME    { $$ = strdup($1); }   
+      }
     ;
 
 lambda_expression
@@ -515,25 +610,27 @@ parameter_declaration_clause
     }
     ;
 
-struct_or_union_specifier
-    : struct_or_union any_identifier LEFT_BRACE struct_declaration_list RIGHT_BRACE {
-        add_symbol($2, $1);
-        if (strcmp($1, "struct") == 0) {
-            add_class_name($2);   
-        }
-        $$ = $1;  
-    }
-    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE {
-        $$ = $1;  
-    }
-    | struct_or_union any_identifier {
-        add_symbol($2, $1);
-        if (strcmp($1, "struct") == 0) {
-            add_class_name($2);    
-        }
+struct_or_union_specifier 
+    : struct_or_union any_identifier LEFT_BRACE struct_declaration_list RIGHT_BRACE 
+      { 
+        char* struct_type = (char*)malloc(strlen($1) + strlen($2) + 2);
+        sprintf(struct_type, "%s %s", $1, $2);
+        add_symbol($2, $1);  // Only add once here
+        add_class_name($2);
+        $$ = struct_type;    // Return "struct Point" not just "struct"
+      }
+    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE 
+      { 
         $$ = $1; 
-    }
+      }
+    | struct_or_union any_identifier 
+      { 
+        char* struct_type = (char*)malloc(strlen($1) + strlen($2) + 2);
+        sprintf(struct_type, "%s %s", $1, $2);
+        $$ = struct_type;    // Return full type name
+      }
     ;
+
 
 struct_or_union
     : KEYWORD_STRUCT { $$ = strdup("struct"); }
@@ -570,16 +667,20 @@ struct_declarator
 	;
 
 enum_specifier
-	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE {
+    : KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE {
+        add_symbol($2, "enum");  
+        add_class_name($2);  // Ensure enum names are recognized as types
+        $$ = strdup("enum");
+    }
+    | KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE {
+        $$ = strdup("enum");
+    }
+    | KEYWORD_ENUM IDENTIFIER {
         add_symbol($2, "enum");  
         add_class_name($2);  
+        $$ = strdup("enum");
     }
-	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
-	| KEYWORD_ENUM IDENTIFIER {
-        add_symbol($2, "enum");  
-        add_class_name($2);  
-    }
-	;
+    ;
 
 enumerator_list
 	: enumerator
@@ -1043,7 +1144,7 @@ base_class_list
 
 any_identifier
     : IDENTIFIER
-    | CLASS_NAME
+    | TYPE_NAME   /* Add this line */
     ;
 
 base_class

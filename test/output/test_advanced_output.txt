@@ -12,21 +12,19 @@ Warning: No variable declared for type enum
 | MyClass                      | class                |
 | Derived                      | Derived constructor  |
 | Derived                      | class                |
-| obj                          | MyClass              |
-| dobj                         | Derived              |
-| arr                          | int*                 |
-| fp                           | int*                 |
+| arr                          | int                  |
+| fp                           | int                  |
 | x                            | unsigned int         |
 | y                            | int                  |
-| &ref                         | int                  |
+| ref                          | int                  |
 | Color                        | enum                 |
 | Data                         | union                |
-| data                         | union                |
+| data                         | union Data           |
 | file                         | ofstream             |
 | counter                      | int                  |
 | val                          | int                  |
-| p1                           | int*                 |
-| p2                           | int**                |
+| p1                           | int                  |
+| p2                           | int                  |
 | matrix                       | array 2-D int        |
 | main                         | int function         |
 +------------------------------+----------------------+

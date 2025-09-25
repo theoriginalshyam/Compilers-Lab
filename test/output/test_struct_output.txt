@@ -1,12 +1,10 @@
-Warning: No variable declared for type struct
+Warning: No variable declared for type struct Point
 
 +------------------------------+----------------------+
 | Symbol                       | Type                 |
 +------------------------------+----------------------+
 | Point                        | struct               |
-| Point                        | struct               |
-| p                            | struct               |
-| Point                        | struct*              |
-| pp                           | struct*              |
+| p                            | struct Point         |
+| pp                           | struct Point         |
 | use_struct                   | void function        |
 +------------------------------+----------------------+

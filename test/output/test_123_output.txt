@@ -4,6 +4,6 @@ Warning: No variable declared for type enum
 | Symbol                       | Type                 |
 +------------------------------+----------------------+
 | Color                        | enum                 |
-| c                            | Color                |
+| c                            | struct Color         |
 | main                         | int function         |
 +------------------------------+----------------------+

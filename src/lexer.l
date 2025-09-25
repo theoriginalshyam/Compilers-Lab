@@ -147,15 +147,10 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {IDENTIFIER}    {
     yylval.string_value = strdup(yytext);
     
-
-    
-    /* Priority order: typedef names, then class names, then regular identifiers */
-    if (is_typedef_name(yytext)) {
-        print_token("TYPEDEF_NAME", yytext);
-        return TYPEDEF_NAME;
-    } else if (is_class_name(yytext)) {
-        print_token("CLASS_NAME", yytext);
-        return CLASS_NAME;
+    /* ALL type names (typedef, class, enum) should return the SAME token */
+    if (is_typedef_name(yytext) || is_class_name(yytext)) {
+        print_token("TYPE_NAME", yytext);  /* New unified token */
+        return TYPE_NAME;
     } else {
         print_token("IDENTIFIER", yytext);
         return IDENTIFIER;
