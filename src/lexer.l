@@ -1,3 +1,4 @@
+%option yylineno
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,9 +7,7 @@
 #include "parser.tab.h"
 
 int num_line = 1;
-
 FILE *output_file, *error_file;
-
 void print_token(const char* token, const char* lexeme);
 void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
@@ -37,10 +36,9 @@ HEX_FLOAT   0[xX]({HEX_DIGIT}+(\.{HEX_DIGIT}*)?|\.{HEX_DIGIT}+)[pP][+-]?{DEC_INT
 FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
 INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
 
-CHAR_LITERAL            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
-UNMATCHED_CHAR  '(\\[abfnrtv0\?\'\"\\]|[^\\'\n]){2,}'|\'(\\.|[^\\'\n])*
-
 ESCAPE          \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
+CHAR_LITERAL            \'({ESCAPE}|[^\\"\n])*\'
+UNMATCHED_CHAR  \'({ESCAPE}|[^\\'\n])*
 STRING_LITERAL          \"({ESCAPE}|[^\\"\n])*\"
 UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 
@@ -51,10 +49,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "//".*                       {}
 
 "..."            { print_token("ELLIPSIS", yytext); yylval.string_value = strdup(yytext); return ELLIPSIS; }
-
-"argc"           { print_token("ARGC", yytext); yylval.string_value = strdup(yytext); return ARGC; }
-"argv"           { print_token("ARGV", yytext); yylval.string_value = strdup(yytext); return ARGV; }
-
 "if"            { print_token("KEYWORD_IF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_IF; }
 "else"          { print_token("KEYWORD_ELSE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_ELSE; }
 "for"           { print_token("KEYWORD_FOR", yytext); yylval.string_value = strdup(yytext); return KEYWORD_FOR; }
@@ -98,15 +92,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_TYPEDEF; }
 "sizeof"        { print_token("KEYWORD_SIZEOF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_SIZEOF; }
 
-"printf"        { print_token("IO_PRINTF", yytext); yylval.string_value = strdup(yytext); return IO_PRINTF; }
-"scanf"         { print_token("IO_SCANF", yytext); yylval.string_value = strdup(yytext); return IO_SCANF; }
-"fopen"          { print_token("IO_FOPEN", yytext); yylval.string_value = strdup(yytext); return IO_FOPEN; }
-"fclose"         { print_token("IO_FCLOSE", yytext); yylval.string_value = strdup(yytext); return IO_FCLOSE; }
-"fread"          { print_token("IO_FREAD", yytext); yylval.string_value = strdup(yytext); return IO_FREAD; }
-"fwrite"         { print_token("IO_FWRITE", yytext); yylval.string_value = strdup(yytext); return IO_FWRITE; }
-"fprintf"        { print_token("IO_FPRINTF", yytext); yylval.string_value = strdup(yytext); return IO_FPRINTF; }
-"fscanf"         { print_token("IO_FSCANF", yytext); yylval.string_value = strdup(yytext); return IO_FSCANF; }
-
 "int"            { print_token("TYPE_INT", yytext); yylval.string_value = strdup(yytext); return TYPE_INT; }
 "char"           { print_token("TYPE_CHAR", yytext); yylval.string_value = strdup(yytext); return TYPE_CHAR; }
 "bool"           { print_token("TYPE_BOOL", yytext); yylval.string_value = strdup(yytext); return TYPE_BOOL; }
@@ -123,13 +108,13 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); yylval.string_value = strdup(yytext); return NUMBER_FLOAT; }
 {INT}            { print_token("NUMBER_INT", yytext); yylval.string_value = strdup(yytext); return NUMBER_INT; }
 
-{IDENTIFIER}             { print_token("IDENTIFIER", yytext); yylval.string_value = strdup(yytext); return IDENTIFIER; }
-
 {CHAR_LITERAL}           { print_token("CHAR_LITERAL", yytext); yylval.string_value = strdup(yytext); return CHAR_LITERAL; }
 {UNMATCHED_CHAR} { print_error("Unmatched character", yytext, num_line); }
 
 {STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
+
+{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.string_value = strdup(yytext); return IDENTIFIER; }
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); yylval.string_value = strdup(yytext); return DECREMENT_OP; }
@@ -187,10 +172,9 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "?"             { print_token("QUESTION_MARK", yytext); yylval.string_value = strdup(yytext); return QUESTION_MARK; }
 
 {NEWLINE}        { ++num_line; }
-{WHITESPACE}             { /* ignore */ }
+{WHITESPACE}     { /* ignore */ }
 
-{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { print_error("Invalid identifier", yytext, num_line); }
-.                                     { print_error("Invalid character", yytext, num_line); }
+.               { print_error("Invalid character", yytext, num_line); }
 
 %%
 
@@ -199,12 +183,7 @@ void print_token(const char* token, const char* lexeme) {
 }
 
 void print_error(const char* message, const char* lexeme, int line) {
-    char buf[256];
-    if (lexeme)
-        snprintf(buf, sizeof(buf), "%s '%s' (line %d)", message, lexeme, line);
-    else
-        snprintf(buf, sizeof(buf), "%s (line %d)", message, line);
-    print_token("LEXICAL_ERROR", buf);
+    fprintf(error_file, "Lexical error at line %d: %s", line, message);
 }
 
 void count_newlines(const char *s) {
@@ -212,5 +191,5 @@ void count_newlines(const char *s) {
 }
 
 int yywrap(){
-	return(1);
+    return(1);
 }

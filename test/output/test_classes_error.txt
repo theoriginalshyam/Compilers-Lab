@@ -1,0 +1,3 @@
+Error: syntax error, unexpected KEYWORD_CLASS
+Error: syntax error, unexpected KEYWORD_PUBLIC
+Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
