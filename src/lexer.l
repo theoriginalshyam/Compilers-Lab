@@ -56,10 +56,9 @@ HEX_FLOAT   0[xX]({HEX_DIGIT}+(\.{HEX_DIGIT}*)?|\.{HEX_DIGIT}+)[pP][+-]?{DEC_INT
 FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
 INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
 
-CHAR_LITERAL            '(\\[abfnrtv0\?\'\"\\]|[^\\'\n])'
-UNMATCHED_CHAR  '(\\[abfnrtv0\?\'\"\\]|[^\\'\n]){2,}'|\'(\\.|[^\\'\n])*
-
 ESCAPE          \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
+CHAR_LITERAL            \'({ESCAPE}|[^\\"\n])*\'
+UNMATCHED_CHAR  \'({ESCAPE}|[^\\'\n])*
 STRING_LITERAL          \"({ESCAPE}|[^\\"\n])*\"
 UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 
@@ -112,15 +111,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "union"         { print_token("KEYWORD_UNION", yytext); yylval.string_value = strdup(yytext); return KEYWORD_UNION; }
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_TYPEDEF; }
 "sizeof"        { print_token("KEYWORD_SIZEOF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_SIZEOF; }
-
-"printf"        { print_token("IO_PRINTF", yytext); yylval.string_value = strdup(yytext); return IO_PRINTF; }
-"scanf"         { print_token("IO_SCANF", yytext); yylval.string_value = strdup(yytext); return IO_SCANF; }
-"fopen"          { print_token("IO_FOPEN", yytext); yylval.string_value = strdup(yytext); return IO_FOPEN; }
-"fclose"         { print_token("IO_FCLOSE", yytext); yylval.string_value = strdup(yytext); return IO_FCLOSE; }
-"fread"          { print_token("IO_FREAD", yytext); yylval.string_value = strdup(yytext); return IO_FREAD; }
-"fwrite"         { print_token("IO_FWRITE", yytext); yylval.string_value = strdup(yytext); return IO_FWRITE; }
-"fprintf"        { print_token("IO_FPRINTF", yytext); yylval.string_value = strdup(yytext); return IO_FPRINTF; }
-"fscanf"         { print_token("IO_FSCANF", yytext); yylval.string_value = strdup(yytext); return IO_FSCANF; }
 
 "int"            { print_token("TYPE_INT", yytext); yylval.string_value = strdup(yytext); return TYPE_INT; }
 "char"           { print_token("TYPE_CHAR", yytext); yylval.string_value = strdup(yytext); return TYPE_CHAR; }
@@ -215,7 +205,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {NEWLINE}        { ++num_line; }
 {WHITESPACE}     { /* ignore */ }
 
-{DIGIT}+({LETTER}|\.)+({LETTER}|\.|{DIGIT})*  { fprintf(error_file, "Lexical Error: Invalid identifier '%s' \n", yytext); }
 .               { print_error("Invalid character", yytext, num_line); }
 
 %%
@@ -225,12 +214,7 @@ void print_token(const char* token, const char* lexeme) {
 }
 
 void print_error(const char* message, const char* lexeme, int line) {
-    char buf[256];
-    if (lexeme)
-        snprintf(buf, sizeof(buf), "%s '%s' (line %d)", message, lexeme, line);
-    else
-        snprintf(buf, sizeof(buf), "%s (line %d)", message, line);
-    print_token("LEXICAL_ERROR", buf);
+    fprintf(error_file, "Lexical error at line %d: %s", line, message);
 }
 
 int is_typedef_name(const char *name) {

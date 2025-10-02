@@ -1,5 +1,0 @@
-Error on line 3: syntax error, unexpected ASSIGNMENT_OP, expecting SEMICOLON
-Error on line 4: syntax error, unexpected ASSIGNMENT_OP, expecting SEMICOLON
-Error on line 6: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON
-Error on line 7: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON
-Error on line 8: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON

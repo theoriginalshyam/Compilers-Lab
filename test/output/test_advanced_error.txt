@@ -1,2 +1,0 @@
-Error on line 23: syntax error, unexpected NUMBER_INT
-Error on line 27: syntax error, unexpected NUMBER_INT

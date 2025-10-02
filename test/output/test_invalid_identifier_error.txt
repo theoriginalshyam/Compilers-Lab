@@ -1,1 +1,0 @@
-Lexical Error: Invalid identifier '1foo' 

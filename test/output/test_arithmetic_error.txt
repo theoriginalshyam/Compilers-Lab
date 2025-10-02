@@ -1,4 +1,0 @@
-Lexical Error: Invalid identifier '1a' 
-Error on line 2: syntax error, unexpected ASSIGNMENT_OP
-Lexical Error: Invalid identifier '2.3.5' 
-Error on line 3: syntax error, unexpected SEMICOLON
