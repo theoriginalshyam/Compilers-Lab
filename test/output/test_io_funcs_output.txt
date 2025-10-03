@@ -8,5 +8,5 @@ Symbol Table:
 Symbol                         Type
 ---------------------------------------------------------------------------------
 a                              int
-name                           array 1-D char
+name                           char[]
 io_example                     void function

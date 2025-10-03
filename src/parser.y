@@ -281,23 +281,15 @@ declaration
 				var += 1;
 				++cnt;
 			}
-            char* st;
-			if(cnt > 0){
-                char temp[8] = "array";
-                sprintf(temp + strlen(temp), " %d-D ", cnt);
-                st = (char*)malloc(strlen(temp) + strlen($1) + 1);
-                strcpy(st, temp);
-                strcat(st, $1);
-            } else {
-                st = (char*)malloc(strlen($1) + 1);
-                strcpy(st, $1);
-            }
-            char* stst = (char*)malloc(strlen(st) + count + 1);
-            strcpy(stst, st);
+            char* st = (char*)malloc(strlen($1) + count + 2 * cnt + 1);
+            strcpy(st, $1);
             for (int i = 0; i < count; i++) {
-                strcat(stst, "*");
+                strcat(st, "*");
             }
-            add_symbol(var, stst);
+            for (int i = 0; i < cnt; i++) {
+                strcat(st, "[]");
+            }
+            add_symbol(var, st);
             var = strtok(NULL, ", ");
         }
     }

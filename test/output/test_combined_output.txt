@@ -10,5 +10,5 @@ Symbol                         Type
 ---------------------------------------------------------------------------------
 Node                           struct
 Node                           struct
-arr                            array 1-D int
+arr                            int[]
 compute                        int function

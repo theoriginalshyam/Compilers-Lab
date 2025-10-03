@@ -8,5 +8,5 @@ Symbol Table:
 Symbol                         Type
 ---------------------------------------------------------------------------------
 y                              int
-qwe                            array 1-D int
+qwe                            int[]
 main                           int function

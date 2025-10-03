@@ -22,4 +22,4 @@ counter                        int
 val                            int
 p1                             int*
 p2                             int**
-matrix                         array 2-D int
+matrix                         int[][]
