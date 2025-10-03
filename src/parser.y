@@ -62,12 +62,12 @@ void display_symbol_table() {
 %token <string_value> KEYWORD_NEW KEYWORD_DELETE KEYWORD_MALLOC KEYWORD_CALLOC KEYWORD_REALLOC KEYWORD_FREE
 %token <string_value> KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
 %token <string_value> KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
-%token <string_value> KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_CONST KEYWORD_VOLATILE KEYWORD_STRUCT KEYWORD_UNION
+%token <string_value> KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_STRUCT KEYWORD_UNION
 %token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF
 
 %token <string_value> IO_PRINTF IO_SCANF IO_FOPEN IO_FCLOSE IO_FREAD IO_FWRITE IO_FPRINTF IO_FSCANF
 
-%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED TYPE_AUTO
+%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED
 
 %token <string_value> NUMBER_HEX NUMBER_OCT NUMBER_FLOAT NUMBER_INT
 
@@ -95,8 +95,8 @@ void display_symbol_table() {
 %type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
 %type <string_value> storage_class_specifier type_specifier struct_or_union_specifier struct_or_union
 %type <string_value> struct_declaration_list struct_declaration specifier_qualifier_list struct_declarator_list
-%type <string_value> struct_declarator enum_specifier enumerator_list enumerator type_qualifier
-%type <string_value> declarator direct_declarator pointer type_qualifier_list parameter_type_list
+%type <string_value> struct_declarator enum_specifier enumerator_list enumerator
+%type <string_value> declarator direct_declarator pointer parameter_type_list
 %type <string_value> parameter_list parameter_declaration identifier_list type_name abstract_declarator
 %type <string_value> direct_abstract_declarator initializer initializer_list statement
 %type <string_value> labeled_statement compound_statement declaration_list statement_list expression_statement
@@ -301,8 +301,6 @@ declaration_specifiers
 	| storage_class_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
 	| type_specifier {$$=$1;}
 	| type_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
-	| type_qualifier {$$=$1;}
-	| type_qualifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
 	;
 
 init_declarator_list
@@ -326,7 +324,6 @@ storage_class_specifier
 
 type_specifier
     : TYPE_VOID
-    | TYPE_AUTO
     | TYPE_BOOL
     | TYPE_CHAR
     | TYPE_DOUBLE
@@ -335,7 +332,6 @@ type_specifier
     | TYPE_LONG
     | TYPE_SHORT
     | TYPE_UNSIGNED
-    | TYPE_VOID
     | struct_or_union_specifier
     | enum_specifier
     ;
@@ -367,8 +363,6 @@ struct_declaration
 specifier_qualifier_list
 	: type_specifier specifier_qualifier_list
 	| type_specifier
-	| type_qualifier specifier_qualifier_list
-	| type_qualifier
 	;
 
 struct_declarator_list
@@ -402,11 +396,6 @@ enumerator
 	| IDENTIFIER ASSIGNMENT_OP constant_expression
 	;
 
-type_qualifier
-	: KEYWORD_CONST
-	| KEYWORD_VOLATILE
-	;
-
 declarator
 	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 1 );sprintf($$, "%s%s", $1, $2);}
 	| direct_declarator { $$ = strdup($1); }
@@ -436,14 +425,7 @@ direct_declarator
 
 pointer
 	: MULTIPLY_OP { $$="*";}
-	| MULTIPLY_OP type_qualifier_list { $$ = "*";}
 	| MULTIPLY_OP pointer { $$ = (char*) malloc(strlen($2) + 2); sprintf($$, "*%s", $2);  }
-	| MULTIPLY_OP type_qualifier_list pointer {$$ = "*";}
-	; 
-
-type_qualifier_list
-	: type_qualifier
-	| type_qualifier_list type_qualifier
 	;
 
 parameter_type_list

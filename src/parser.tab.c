@@ -186,148 +186,143 @@ enum yysymbol_kind_t
   YYSYMBOL_KEYWORD_FALSE = 40,             /* KEYWORD_FALSE  */
   YYSYMBOL_KEYWORD_STATIC = 41,            /* KEYWORD_STATIC  */
   YYSYMBOL_KEYWORD_EXTERN = 42,            /* KEYWORD_EXTERN  */
-  YYSYMBOL_KEYWORD_CONST = 43,             /* KEYWORD_CONST  */
-  YYSYMBOL_KEYWORD_VOLATILE = 44,          /* KEYWORD_VOLATILE  */
-  YYSYMBOL_KEYWORD_STRUCT = 45,            /* KEYWORD_STRUCT  */
-  YYSYMBOL_KEYWORD_UNION = 46,             /* KEYWORD_UNION  */
-  YYSYMBOL_KEYWORD_TYPEDEF = 47,           /* KEYWORD_TYPEDEF  */
-  YYSYMBOL_KEYWORD_SIZEOF = 48,            /* KEYWORD_SIZEOF  */
-  YYSYMBOL_IO_PRINTF = 49,                 /* IO_PRINTF  */
-  YYSYMBOL_IO_SCANF = 50,                  /* IO_SCANF  */
-  YYSYMBOL_IO_FOPEN = 51,                  /* IO_FOPEN  */
-  YYSYMBOL_IO_FCLOSE = 52,                 /* IO_FCLOSE  */
-  YYSYMBOL_IO_FREAD = 53,                  /* IO_FREAD  */
-  YYSYMBOL_IO_FWRITE = 54,                 /* IO_FWRITE  */
-  YYSYMBOL_IO_FPRINTF = 55,                /* IO_FPRINTF  */
-  YYSYMBOL_IO_FSCANF = 56,                 /* IO_FSCANF  */
-  YYSYMBOL_TYPE_INT = 57,                  /* TYPE_INT  */
-  YYSYMBOL_TYPE_CHAR = 58,                 /* TYPE_CHAR  */
-  YYSYMBOL_TYPE_BOOL = 59,                 /* TYPE_BOOL  */
-  YYSYMBOL_TYPE_SHORT = 60,                /* TYPE_SHORT  */
-  YYSYMBOL_TYPE_LONG = 61,                 /* TYPE_LONG  */
-  YYSYMBOL_TYPE_FLOAT = 62,                /* TYPE_FLOAT  */
-  YYSYMBOL_TYPE_DOUBLE = 63,               /* TYPE_DOUBLE  */
-  YYSYMBOL_TYPE_VOID = 64,                 /* TYPE_VOID  */
-  YYSYMBOL_TYPE_UNSIGNED = 65,             /* TYPE_UNSIGNED  */
-  YYSYMBOL_TYPE_AUTO = 66,                 /* TYPE_AUTO  */
-  YYSYMBOL_NUMBER_HEX = 67,                /* NUMBER_HEX  */
-  YYSYMBOL_NUMBER_OCT = 68,                /* NUMBER_OCT  */
-  YYSYMBOL_NUMBER_FLOAT = 69,              /* NUMBER_FLOAT  */
-  YYSYMBOL_NUMBER_INT = 70,                /* NUMBER_INT  */
-  YYSYMBOL_UNMATCHED_CHAR = 71,            /* UNMATCHED_CHAR  */
-  YYSYMBOL_UNMATCHED_STRING = 72,          /* UNMATCHED_STRING  */
-  YYSYMBOL_INCREMENT_OP = 73,              /* INCREMENT_OP  */
-  YYSYMBOL_DECREMENT_OP = 74,              /* DECREMENT_OP  */
-  YYSYMBOL_EQUALITY_OP = 75,               /* EQUALITY_OP  */
-  YYSYMBOL_INEQUALITY_OP = 76,             /* INEQUALITY_OP  */
-  YYSYMBOL_LESS_EQUAL_OP = 77,             /* LESS_EQUAL_OP  */
-  YYSYMBOL_GREATER_EQUAL_OP = 78,          /* GREATER_EQUAL_OP  */
-  YYSYMBOL_ASSIGNMENT_OP = 79,             /* ASSIGNMENT_OP  */
-  YYSYMBOL_PLUS_ASSIGN_OP = 80,            /* PLUS_ASSIGN_OP  */
-  YYSYMBOL_MINUS_ASSIGN_OP = 81,           /* MINUS_ASSIGN_OP  */
-  YYSYMBOL_MUL_ASSIGN_OP = 82,             /* MUL_ASSIGN_OP  */
-  YYSYMBOL_DIV_ASSIGN_OP = 83,             /* DIV_ASSIGN_OP  */
-  YYSYMBOL_MOD_ASSIGN_OP = 84,             /* MOD_ASSIGN_OP  */
-  YYSYMBOL_AND_ASSIGN_OP = 85,             /* AND_ASSIGN_OP  */
-  YYSYMBOL_OR_ASSIGN_OP = 86,              /* OR_ASSIGN_OP  */
-  YYSYMBOL_XOR_ASSIGN_OP = 87,             /* XOR_ASSIGN_OP  */
-  YYSYMBOL_LEFT_SHIFT_ASSIGN_OP = 88,      /* LEFT_SHIFT_ASSIGN_OP  */
-  YYSYMBOL_RIGHT_SHIFT_ASSIGN_OP = 89,     /* RIGHT_SHIFT_ASSIGN_OP  */
-  YYSYMBOL_LEFT_SHIFT_OP = 90,             /* LEFT_SHIFT_OP  */
-  YYSYMBOL_RIGHT_SHIFT_OP = 91,            /* RIGHT_SHIFT_OP  */
-  YYSYMBOL_LOGICAL_AND_OP = 92,            /* LOGICAL_AND_OP  */
-  YYSYMBOL_LOGICAL_OR_OP = 93,             /* LOGICAL_OR_OP  */
-  YYSYMBOL_LOGICAL_NOT_OP = 94,            /* LOGICAL_NOT_OP  */
-  YYSYMBOL_BITWISE_AND_OP = 95,            /* BITWISE_AND_OP  */
-  YYSYMBOL_BITWISE_OR_OP = 96,             /* BITWISE_OR_OP  */
-  YYSYMBOL_BITWISE_XOR_OP = 97,            /* BITWISE_XOR_OP  */
-  YYSYMBOL_BITWISE_COMPLEMENT = 98,        /* BITWISE_COMPLEMENT  */
-  YYSYMBOL_LESS_THAN = 99,                 /* LESS_THAN  */
-  YYSYMBOL_GREATER_THAN = 100,             /* GREATER_THAN  */
-  YYSYMBOL_PLUS_OP = 101,                  /* PLUS_OP  */
-  YYSYMBOL_MINUS_OP = 102,                 /* MINUS_OP  */
-  YYSYMBOL_MULTIPLY_OP = 103,              /* MULTIPLY_OP  */
-  YYSYMBOL_DIVIDE_OP = 104,                /* DIVIDE_OP  */
-  YYSYMBOL_MODULO_OP = 105,                /* MODULO_OP  */
-  YYSYMBOL_COMMA = 106,                    /* COMMA  */
-  YYSYMBOL_SEMICOLON = 107,                /* SEMICOLON  */
-  YYSYMBOL_LEFT_PAREN = 108,               /* LEFT_PAREN  */
-  YYSYMBOL_RIGHT_PAREN = 109,              /* RIGHT_PAREN  */
-  YYSYMBOL_LEFT_BRACE = 110,               /* LEFT_BRACE  */
-  YYSYMBOL_RIGHT_BRACE = 111,              /* RIGHT_BRACE  */
-  YYSYMBOL_LEFT_BRACKET = 112,             /* LEFT_BRACKET  */
-  YYSYMBOL_RIGHT_BRACKET = 113,            /* RIGHT_BRACKET  */
-  YYSYMBOL_DOT = 114,                      /* DOT  */
-  YYSYMBOL_ARROW_OP = 115,                 /* ARROW_OP  */
-  YYSYMBOL_SCOPE = 116,                    /* SCOPE  */
-  YYSYMBOL_COLON = 117,                    /* COLON  */
-  YYSYMBOL_QUESTION_MARK = 118,            /* QUESTION_MARK  */
-  YYSYMBOL_WHITESPACE = 119,               /* WHITESPACE  */
-  YYSYMBOL_TOKEN_UNKNOWN = 120,            /* TOKEN_UNKNOWN  */
-  YYSYMBOL_YYACCEPT = 121,                 /* $accept  */
-  YYSYMBOL_primary_expression = 122,       /* primary_expression  */
-  YYSYMBOL_postfix_expression = 123,       /* postfix_expression  */
-  YYSYMBOL_argument_expression_list = 124, /* argument_expression_list  */
-  YYSYMBOL_unary_expression = 125,         /* unary_expression  */
-  YYSYMBOL_unary_operator = 126,           /* unary_operator  */
-  YYSYMBOL_cast_expression = 127,          /* cast_expression  */
-  YYSYMBOL_multiplicative_expression = 128, /* multiplicative_expression  */
-  YYSYMBOL_additive_expression = 129,      /* additive_expression  */
-  YYSYMBOL_shift_expression = 130,         /* shift_expression  */
-  YYSYMBOL_relational_expression = 131,    /* relational_expression  */
-  YYSYMBOL_equality_expression = 132,      /* equality_expression  */
-  YYSYMBOL_and_expression = 133,           /* and_expression  */
-  YYSYMBOL_exclusive_or_expression = 134,  /* exclusive_or_expression  */
-  YYSYMBOL_inclusive_or_expression = 135,  /* inclusive_or_expression  */
-  YYSYMBOL_logical_and_expression = 136,   /* logical_and_expression  */
-  YYSYMBOL_logical_or_expression = 137,    /* logical_or_expression  */
-  YYSYMBOL_conditional_expression = 138,   /* conditional_expression  */
-  YYSYMBOL_assignment_expression = 139,    /* assignment_expression  */
-  YYSYMBOL_assignment_operator = 140,      /* assignment_operator  */
-  YYSYMBOL_expression = 141,               /* expression  */
-  YYSYMBOL_constant_expression = 142,      /* constant_expression  */
-  YYSYMBOL_declaration = 143,              /* declaration  */
-  YYSYMBOL_declaration_specifiers = 144,   /* declaration_specifiers  */
-  YYSYMBOL_init_declarator_list = 145,     /* init_declarator_list  */
-  YYSYMBOL_init_declarator = 146,          /* init_declarator  */
-  YYSYMBOL_storage_class_specifier = 147,  /* storage_class_specifier  */
-  YYSYMBOL_type_specifier = 148,           /* type_specifier  */
-  YYSYMBOL_struct_or_union_specifier = 149, /* struct_or_union_specifier  */
-  YYSYMBOL_struct_or_union = 150,          /* struct_or_union  */
-  YYSYMBOL_struct_declaration_list = 151,  /* struct_declaration_list  */
-  YYSYMBOL_struct_declaration = 152,       /* struct_declaration  */
-  YYSYMBOL_specifier_qualifier_list = 153, /* specifier_qualifier_list  */
-  YYSYMBOL_struct_declarator_list = 154,   /* struct_declarator_list  */
-  YYSYMBOL_struct_declarator = 155,        /* struct_declarator  */
-  YYSYMBOL_enum_specifier = 156,           /* enum_specifier  */
-  YYSYMBOL_enumerator_list = 157,          /* enumerator_list  */
-  YYSYMBOL_enumerator = 158,               /* enumerator  */
-  YYSYMBOL_type_qualifier = 159,           /* type_qualifier  */
-  YYSYMBOL_declarator = 160,               /* declarator  */
-  YYSYMBOL_direct_declarator = 161,        /* direct_declarator  */
-  YYSYMBOL_pointer = 162,                  /* pointer  */
-  YYSYMBOL_type_qualifier_list = 163,      /* type_qualifier_list  */
-  YYSYMBOL_parameter_type_list = 164,      /* parameter_type_list  */
-  YYSYMBOL_parameter_list = 165,           /* parameter_list  */
-  YYSYMBOL_parameter_declaration = 166,    /* parameter_declaration  */
-  YYSYMBOL_identifier_list = 167,          /* identifier_list  */
-  YYSYMBOL_type_name = 168,                /* type_name  */
-  YYSYMBOL_abstract_declarator = 169,      /* abstract_declarator  */
-  YYSYMBOL_direct_abstract_declarator = 170, /* direct_abstract_declarator  */
-  YYSYMBOL_initializer = 171,              /* initializer  */
-  YYSYMBOL_initializer_list = 172,         /* initializer_list  */
-  YYSYMBOL_statement = 173,                /* statement  */
-  YYSYMBOL_labeled_statement = 174,        /* labeled_statement  */
-  YYSYMBOL_compound_statement = 175,       /* compound_statement  */
-  YYSYMBOL_declaration_list = 176,         /* declaration_list  */
-  YYSYMBOL_statement_list = 177,           /* statement_list  */
-  YYSYMBOL_expression_statement = 178,     /* expression_statement  */
-  YYSYMBOL_selection_statement = 179,      /* selection_statement  */
-  YYSYMBOL_iteration_statement = 180,      /* iteration_statement  */
-  YYSYMBOL_jump_statement = 181,           /* jump_statement  */
-  YYSYMBOL_translation_unit = 182,         /* translation_unit  */
-  YYSYMBOL_external_declaration = 183,     /* external_declaration  */
-  YYSYMBOL_function_definition = 184       /* function_definition  */
+  YYSYMBOL_KEYWORD_STRUCT = 43,            /* KEYWORD_STRUCT  */
+  YYSYMBOL_KEYWORD_UNION = 44,             /* KEYWORD_UNION  */
+  YYSYMBOL_KEYWORD_TYPEDEF = 45,           /* KEYWORD_TYPEDEF  */
+  YYSYMBOL_KEYWORD_SIZEOF = 46,            /* KEYWORD_SIZEOF  */
+  YYSYMBOL_IO_PRINTF = 47,                 /* IO_PRINTF  */
+  YYSYMBOL_IO_SCANF = 48,                  /* IO_SCANF  */
+  YYSYMBOL_IO_FOPEN = 49,                  /* IO_FOPEN  */
+  YYSYMBOL_IO_FCLOSE = 50,                 /* IO_FCLOSE  */
+  YYSYMBOL_IO_FREAD = 51,                  /* IO_FREAD  */
+  YYSYMBOL_IO_FWRITE = 52,                 /* IO_FWRITE  */
+  YYSYMBOL_IO_FPRINTF = 53,                /* IO_FPRINTF  */
+  YYSYMBOL_IO_FSCANF = 54,                 /* IO_FSCANF  */
+  YYSYMBOL_TYPE_INT = 55,                  /* TYPE_INT  */
+  YYSYMBOL_TYPE_CHAR = 56,                 /* TYPE_CHAR  */
+  YYSYMBOL_TYPE_BOOL = 57,                 /* TYPE_BOOL  */
+  YYSYMBOL_TYPE_SHORT = 58,                /* TYPE_SHORT  */
+  YYSYMBOL_TYPE_LONG = 59,                 /* TYPE_LONG  */
+  YYSYMBOL_TYPE_FLOAT = 60,                /* TYPE_FLOAT  */
+  YYSYMBOL_TYPE_DOUBLE = 61,               /* TYPE_DOUBLE  */
+  YYSYMBOL_TYPE_VOID = 62,                 /* TYPE_VOID  */
+  YYSYMBOL_TYPE_UNSIGNED = 63,             /* TYPE_UNSIGNED  */
+  YYSYMBOL_NUMBER_HEX = 64,                /* NUMBER_HEX  */
+  YYSYMBOL_NUMBER_OCT = 65,                /* NUMBER_OCT  */
+  YYSYMBOL_NUMBER_FLOAT = 66,              /* NUMBER_FLOAT  */
+  YYSYMBOL_NUMBER_INT = 67,                /* NUMBER_INT  */
+  YYSYMBOL_UNMATCHED_CHAR = 68,            /* UNMATCHED_CHAR  */
+  YYSYMBOL_UNMATCHED_STRING = 69,          /* UNMATCHED_STRING  */
+  YYSYMBOL_INCREMENT_OP = 70,              /* INCREMENT_OP  */
+  YYSYMBOL_DECREMENT_OP = 71,              /* DECREMENT_OP  */
+  YYSYMBOL_EQUALITY_OP = 72,               /* EQUALITY_OP  */
+  YYSYMBOL_INEQUALITY_OP = 73,             /* INEQUALITY_OP  */
+  YYSYMBOL_LESS_EQUAL_OP = 74,             /* LESS_EQUAL_OP  */
+  YYSYMBOL_GREATER_EQUAL_OP = 75,          /* GREATER_EQUAL_OP  */
+  YYSYMBOL_ASSIGNMENT_OP = 76,             /* ASSIGNMENT_OP  */
+  YYSYMBOL_PLUS_ASSIGN_OP = 77,            /* PLUS_ASSIGN_OP  */
+  YYSYMBOL_MINUS_ASSIGN_OP = 78,           /* MINUS_ASSIGN_OP  */
+  YYSYMBOL_MUL_ASSIGN_OP = 79,             /* MUL_ASSIGN_OP  */
+  YYSYMBOL_DIV_ASSIGN_OP = 80,             /* DIV_ASSIGN_OP  */
+  YYSYMBOL_MOD_ASSIGN_OP = 81,             /* MOD_ASSIGN_OP  */
+  YYSYMBOL_AND_ASSIGN_OP = 82,             /* AND_ASSIGN_OP  */
+  YYSYMBOL_OR_ASSIGN_OP = 83,              /* OR_ASSIGN_OP  */
+  YYSYMBOL_XOR_ASSIGN_OP = 84,             /* XOR_ASSIGN_OP  */
+  YYSYMBOL_LEFT_SHIFT_ASSIGN_OP = 85,      /* LEFT_SHIFT_ASSIGN_OP  */
+  YYSYMBOL_RIGHT_SHIFT_ASSIGN_OP = 86,     /* RIGHT_SHIFT_ASSIGN_OP  */
+  YYSYMBOL_LEFT_SHIFT_OP = 87,             /* LEFT_SHIFT_OP  */
+  YYSYMBOL_RIGHT_SHIFT_OP = 88,            /* RIGHT_SHIFT_OP  */
+  YYSYMBOL_LOGICAL_AND_OP = 89,            /* LOGICAL_AND_OP  */
+  YYSYMBOL_LOGICAL_OR_OP = 90,             /* LOGICAL_OR_OP  */
+  YYSYMBOL_LOGICAL_NOT_OP = 91,            /* LOGICAL_NOT_OP  */
+  YYSYMBOL_BITWISE_AND_OP = 92,            /* BITWISE_AND_OP  */
+  YYSYMBOL_BITWISE_OR_OP = 93,             /* BITWISE_OR_OP  */
+  YYSYMBOL_BITWISE_XOR_OP = 94,            /* BITWISE_XOR_OP  */
+  YYSYMBOL_BITWISE_COMPLEMENT = 95,        /* BITWISE_COMPLEMENT  */
+  YYSYMBOL_LESS_THAN = 96,                 /* LESS_THAN  */
+  YYSYMBOL_GREATER_THAN = 97,              /* GREATER_THAN  */
+  YYSYMBOL_PLUS_OP = 98,                   /* PLUS_OP  */
+  YYSYMBOL_MINUS_OP = 99,                  /* MINUS_OP  */
+  YYSYMBOL_MULTIPLY_OP = 100,              /* MULTIPLY_OP  */
+  YYSYMBOL_DIVIDE_OP = 101,                /* DIVIDE_OP  */
+  YYSYMBOL_MODULO_OP = 102,                /* MODULO_OP  */
+  YYSYMBOL_COMMA = 103,                    /* COMMA  */
+  YYSYMBOL_SEMICOLON = 104,                /* SEMICOLON  */
+  YYSYMBOL_LEFT_PAREN = 105,               /* LEFT_PAREN  */
+  YYSYMBOL_RIGHT_PAREN = 106,              /* RIGHT_PAREN  */
+  YYSYMBOL_LEFT_BRACE = 107,               /* LEFT_BRACE  */
+  YYSYMBOL_RIGHT_BRACE = 108,              /* RIGHT_BRACE  */
+  YYSYMBOL_LEFT_BRACKET = 109,             /* LEFT_BRACKET  */
+  YYSYMBOL_RIGHT_BRACKET = 110,            /* RIGHT_BRACKET  */
+  YYSYMBOL_DOT = 111,                      /* DOT  */
+  YYSYMBOL_ARROW_OP = 112,                 /* ARROW_OP  */
+  YYSYMBOL_SCOPE = 113,                    /* SCOPE  */
+  YYSYMBOL_COLON = 114,                    /* COLON  */
+  YYSYMBOL_QUESTION_MARK = 115,            /* QUESTION_MARK  */
+  YYSYMBOL_WHITESPACE = 116,               /* WHITESPACE  */
+  YYSYMBOL_TOKEN_UNKNOWN = 117,            /* TOKEN_UNKNOWN  */
+  YYSYMBOL_YYACCEPT = 118,                 /* $accept  */
+  YYSYMBOL_primary_expression = 119,       /* primary_expression  */
+  YYSYMBOL_postfix_expression = 120,       /* postfix_expression  */
+  YYSYMBOL_argument_expression_list = 121, /* argument_expression_list  */
+  YYSYMBOL_unary_expression = 122,         /* unary_expression  */
+  YYSYMBOL_unary_operator = 123,           /* unary_operator  */
+  YYSYMBOL_cast_expression = 124,          /* cast_expression  */
+  YYSYMBOL_multiplicative_expression = 125, /* multiplicative_expression  */
+  YYSYMBOL_additive_expression = 126,      /* additive_expression  */
+  YYSYMBOL_shift_expression = 127,         /* shift_expression  */
+  YYSYMBOL_relational_expression = 128,    /* relational_expression  */
+  YYSYMBOL_equality_expression = 129,      /* equality_expression  */
+  YYSYMBOL_and_expression = 130,           /* and_expression  */
+  YYSYMBOL_exclusive_or_expression = 131,  /* exclusive_or_expression  */
+  YYSYMBOL_inclusive_or_expression = 132,  /* inclusive_or_expression  */
+  YYSYMBOL_logical_and_expression = 133,   /* logical_and_expression  */
+  YYSYMBOL_logical_or_expression = 134,    /* logical_or_expression  */
+  YYSYMBOL_conditional_expression = 135,   /* conditional_expression  */
+  YYSYMBOL_assignment_expression = 136,    /* assignment_expression  */
+  YYSYMBOL_assignment_operator = 137,      /* assignment_operator  */
+  YYSYMBOL_expression = 138,               /* expression  */
+  YYSYMBOL_constant_expression = 139,      /* constant_expression  */
+  YYSYMBOL_declaration = 140,              /* declaration  */
+  YYSYMBOL_declaration_specifiers = 141,   /* declaration_specifiers  */
+  YYSYMBOL_init_declarator_list = 142,     /* init_declarator_list  */
+  YYSYMBOL_init_declarator = 143,          /* init_declarator  */
+  YYSYMBOL_storage_class_specifier = 144,  /* storage_class_specifier  */
+  YYSYMBOL_type_specifier = 145,           /* type_specifier  */
+  YYSYMBOL_struct_or_union_specifier = 146, /* struct_or_union_specifier  */
+  YYSYMBOL_struct_or_union = 147,          /* struct_or_union  */
+  YYSYMBOL_struct_declaration_list = 148,  /* struct_declaration_list  */
+  YYSYMBOL_struct_declaration = 149,       /* struct_declaration  */
+  YYSYMBOL_specifier_qualifier_list = 150, /* specifier_qualifier_list  */
+  YYSYMBOL_struct_declarator_list = 151,   /* struct_declarator_list  */
+  YYSYMBOL_struct_declarator = 152,        /* struct_declarator  */
+  YYSYMBOL_enum_specifier = 153,           /* enum_specifier  */
+  YYSYMBOL_enumerator_list = 154,          /* enumerator_list  */
+  YYSYMBOL_enumerator = 155,               /* enumerator  */
+  YYSYMBOL_declarator = 156,               /* declarator  */
+  YYSYMBOL_direct_declarator = 157,        /* direct_declarator  */
+  YYSYMBOL_pointer = 158,                  /* pointer  */
+  YYSYMBOL_parameter_type_list = 159,      /* parameter_type_list  */
+  YYSYMBOL_parameter_list = 160,           /* parameter_list  */
+  YYSYMBOL_parameter_declaration = 161,    /* parameter_declaration  */
+  YYSYMBOL_identifier_list = 162,          /* identifier_list  */
+  YYSYMBOL_type_name = 163,                /* type_name  */
+  YYSYMBOL_abstract_declarator = 164,      /* abstract_declarator  */
+  YYSYMBOL_direct_abstract_declarator = 165, /* direct_abstract_declarator  */
+  YYSYMBOL_initializer = 166,              /* initializer  */
+  YYSYMBOL_initializer_list = 167,         /* initializer_list  */
+  YYSYMBOL_statement = 168,                /* statement  */
+  YYSYMBOL_labeled_statement = 169,        /* labeled_statement  */
+  YYSYMBOL_compound_statement = 170,       /* compound_statement  */
+  YYSYMBOL_declaration_list = 171,         /* declaration_list  */
+  YYSYMBOL_statement_list = 172,           /* statement_list  */
+  YYSYMBOL_expression_statement = 173,     /* expression_statement  */
+  YYSYMBOL_selection_statement = 174,      /* selection_statement  */
+  YYSYMBOL_iteration_statement = 175,      /* iteration_statement  */
+  YYSYMBOL_jump_statement = 176,           /* jump_statement  */
+  YYSYMBOL_translation_unit = 177,         /* translation_unit  */
+  YYSYMBOL_external_declaration = 178,     /* external_declaration  */
+  YYSYMBOL_function_definition = 179       /* function_definition  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -653,21 +648,21 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  61
+#define YYFINAL  54
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   1609
+#define YYLAST   1454
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  121
+#define YYNTOKENS  118
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  64
+#define YYNNTS  62
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  217
+#define YYNRULES  205
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  358
+#define YYNSTATES  347
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   375
+#define YYMAXUTOK   372
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -718,7 +713,7 @@ static const yytype_int8 yytranslate[] =
       85,    86,    87,    88,    89,    90,    91,    92,    93,    94,
       95,    96,    97,    98,    99,   100,   101,   102,   103,   104,
      105,   106,   107,   108,   109,   110,   111,   112,   113,   114,
-     115,   116,   117,   118,   119,   120
+     115,   116,   117
 };
 
 #if YYDEBUG
@@ -733,20 +728,19 @@ static const yytype_int16 yyrline[] =
      205,   206,   210,   211,   215,   216,   220,   221,   225,   226,
      230,   231,   235,   236,   240,   241,   245,   246,   247,   248,
      249,   250,   251,   252,   253,   254,   255,   259,   260,   264,
-     268,   271,   296,   300,   301,   302,   303,   304,   305,   309,
-     310,   317,   318,   322,   323,   324,   328,   329,   330,   331,
-     332,   333,   334,   335,   336,   337,   338,   339,   340,   344,
-     347,   348,   354,   355,   359,   360,   364,   368,   369,   370,
-     371,   375,   376,   380,   381,   382,   386,   389,   390,   396,
-     397,   401,   402,   406,   407,   411,   412,   416,   417,   418,
-     425,   432,   433,   434,   438,   439,   440,   441,   445,   446,
-     450,   451,   455,   456,   460,   461,   462,   466,   467,   471,
-     472,   476,   477,   478,   482,   483,   484,   485,   486,   487,
-     488,   489,   490,   494,   495,   496,   500,   501,   505,   506,
-     507,   508,   509,   510,   511,   515,   516,   517,   521,   522,
-     523,   524,   528,   529,   533,   534,   538,   539,   543,   544,
-     545,   549,   550,   551,   552,   556,   557,   558,   559,   560,
-     564,   565,   569,   570,   574,   575,   576,   577
+     268,   271,   296,   300,   301,   302,   303,   307,   308,   315,
+     316,   320,   321,   322,   326,   327,   328,   329,   330,   331,
+     332,   333,   334,   335,   336,   340,   343,   344,   350,   351,
+     355,   356,   360,   364,   365,   369,   370,   374,   375,   376,
+     380,   383,   384,   390,   391,   395,   396,   400,   401,   405,
+     406,   407,   414,   421,   422,   423,   427,   428,   432,   433,
+     437,   438,   442,   443,   444,   448,   449,   453,   454,   458,
+     459,   460,   464,   465,   466,   467,   468,   469,   470,   471,
+     472,   476,   477,   478,   482,   483,   487,   488,   489,   490,
+     491,   492,   493,   497,   498,   499,   503,   504,   505,   506,
+     510,   511,   515,   516,   520,   521,   525,   526,   527,   531,
+     532,   533,   534,   538,   539,   540,   541,   542,   546,   547,
+     551,   552,   556,   557,   558,   559
 };
 #endif
 
@@ -773,17 +767,16 @@ static const char *const yytname[] =
   "KEYWORD_USING", "KEYWORD_NAMESPACE", "KEYWORD_VIRTUAL",
   "KEYWORD_OVERRIDE", "KEYWORD_FINAL", "KEYWORD_LAMBDA", "KEYWORD_NULLPTR",
   "KEYWORD_NULL", "KEYWORD_TRUE", "KEYWORD_FALSE", "KEYWORD_STATIC",
-  "KEYWORD_EXTERN", "KEYWORD_CONST", "KEYWORD_VOLATILE", "KEYWORD_STRUCT",
-  "KEYWORD_UNION", "KEYWORD_TYPEDEF", "KEYWORD_SIZEOF", "IO_PRINTF",
-  "IO_SCANF", "IO_FOPEN", "IO_FCLOSE", "IO_FREAD", "IO_FWRITE",
-  "IO_FPRINTF", "IO_FSCANF", "TYPE_INT", "TYPE_CHAR", "TYPE_BOOL",
-  "TYPE_SHORT", "TYPE_LONG", "TYPE_FLOAT", "TYPE_DOUBLE", "TYPE_VOID",
-  "TYPE_UNSIGNED", "TYPE_AUTO", "NUMBER_HEX", "NUMBER_OCT", "NUMBER_FLOAT",
-  "NUMBER_INT", "UNMATCHED_CHAR", "UNMATCHED_STRING", "INCREMENT_OP",
-  "DECREMENT_OP", "EQUALITY_OP", "INEQUALITY_OP", "LESS_EQUAL_OP",
-  "GREATER_EQUAL_OP", "ASSIGNMENT_OP", "PLUS_ASSIGN_OP", "MINUS_ASSIGN_OP",
-  "MUL_ASSIGN_OP", "DIV_ASSIGN_OP", "MOD_ASSIGN_OP", "AND_ASSIGN_OP",
-  "OR_ASSIGN_OP", "XOR_ASSIGN_OP", "LEFT_SHIFT_ASSIGN_OP",
+  "KEYWORD_EXTERN", "KEYWORD_STRUCT", "KEYWORD_UNION", "KEYWORD_TYPEDEF",
+  "KEYWORD_SIZEOF", "IO_PRINTF", "IO_SCANF", "IO_FOPEN", "IO_FCLOSE",
+  "IO_FREAD", "IO_FWRITE", "IO_FPRINTF", "IO_FSCANF", "TYPE_INT",
+  "TYPE_CHAR", "TYPE_BOOL", "TYPE_SHORT", "TYPE_LONG", "TYPE_FLOAT",
+  "TYPE_DOUBLE", "TYPE_VOID", "TYPE_UNSIGNED", "NUMBER_HEX", "NUMBER_OCT",
+  "NUMBER_FLOAT", "NUMBER_INT", "UNMATCHED_CHAR", "UNMATCHED_STRING",
+  "INCREMENT_OP", "DECREMENT_OP", "EQUALITY_OP", "INEQUALITY_OP",
+  "LESS_EQUAL_OP", "GREATER_EQUAL_OP", "ASSIGNMENT_OP", "PLUS_ASSIGN_OP",
+  "MINUS_ASSIGN_OP", "MUL_ASSIGN_OP", "DIV_ASSIGN_OP", "MOD_ASSIGN_OP",
+  "AND_ASSIGN_OP", "OR_ASSIGN_OP", "XOR_ASSIGN_OP", "LEFT_SHIFT_ASSIGN_OP",
   "RIGHT_SHIFT_ASSIGN_OP", "LEFT_SHIFT_OP", "RIGHT_SHIFT_OP",
   "LOGICAL_AND_OP", "LOGICAL_OR_OP", "LOGICAL_NOT_OP", "BITWISE_AND_OP",
   "BITWISE_OR_OP", "BITWISE_XOR_OP", "BITWISE_COMPLEMENT", "LESS_THAN",
@@ -804,11 +797,10 @@ static const char *const yytname[] =
   "struct_or_union", "struct_declaration_list", "struct_declaration",
   "specifier_qualifier_list", "struct_declarator_list",
   "struct_declarator", "enum_specifier", "enumerator_list", "enumerator",
-  "type_qualifier", "declarator", "direct_declarator", "pointer",
-  "type_qualifier_list", "parameter_type_list", "parameter_list",
-  "parameter_declaration", "identifier_list", "type_name",
-  "abstract_declarator", "direct_abstract_declarator", "initializer",
-  "initializer_list", "statement", "labeled_statement",
+  "declarator", "direct_declarator", "pointer", "parameter_type_list",
+  "parameter_list", "parameter_declaration", "identifier_list",
+  "type_name", "abstract_declarator", "direct_abstract_declarator",
+  "initializer", "initializer_list", "statement", "labeled_statement",
   "compound_statement", "declaration_list", "statement_list",
   "expression_statement", "selection_statement", "iteration_statement",
   "jump_statement", "translation_unit", "external_declaration",
@@ -822,12 +814,12 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-223)
+#define YYPACT_NINF (-217)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
 
-#define YYTABLE_NINF (-92)
+#define YYTABLE_NINF (-90)
 
 #define yytable_value_is_error(Yyn) \
   0
@@ -836,42 +828,41 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-     963,   -84,  -223,    14,  -223,  -223,  -223,  -223,  -223,  -223,
-    -223,  -223,  -223,  -223,  -223,  -223,  -223,  -223,  -223,  -223,
-    -223,    -7,    48,  -223,    45,  1519,  1519,  -223,    19,  -223,
-    1519,   860,   -51,    18,   886,  -223,  -223,  -223,   -72,    66,
-    -223,  -223,    -7,    -4,  -223,   128,  -223,   762,  -223,  -223,
-     -23,  1543,  -223,   303,  -223,    45,  -223,   860,  1082,   560,
-     -51,  -223,  -223,    66,    28,   -33,  -223,  -223,  -223,  -223,
-      48,  -223,  1008,  -223,   860,  1543,  1543,  1389,  -223,     8,
-    1543,    10,    -2,  -223,  -223,    27,    29,    31,   692,    39,
-    1254,    32,    79,    83,   152,   677,  1291,  -223,  -223,  -223,
-    -223,  1328,  1328,  -223,  -223,  -223,  -223,  -223,  -223,  -223,
-    1206,  -223,  -223,    84,   447,  1254,  -223,   127,   -46,   146,
-     -28,   173,   100,   108,   115,   123,   -78,  -223,  -223,   144,
-    -223,  -223,  -223,   377,   451,  -223,  -223,  -223,  -223,   138,
-    -223,  -223,  -223,  -223,    42,   111,   116,  -223,    35,  -223,
-    -223,  -223,  -223,   113,   -27,  1254,    66,  -223,  -223,  1008,
-    -223,  -223,  -223,  1413,  -223,  -223,  -223,  1254,   160,  -223,
-     107,  -223,  -223,   692,  1254,  1243,  1254,   121,   223,  1254,
-     139,   692,  -223,  -223,   131,  -223,   162,  1206,  -223,  1254,
-    -223,  -223,    37,   -44,   136,  -223,  -223,  1084,  1254,   237,
-     257,  -223,  -223,  -223,  -223,  -223,  -223,  -223,  -223,  -223,
-    -223,  -223,  1254,  -223,  1254,  1254,  1254,  1254,  1254,  1254,
-    1254,  1254,  1254,  1254,  1254,  1254,  1254,  1254,  1254,  1254,
-    1254,  1254,  1254,  1254,  -223,  -223,   499,  -223,  -223,   788,
-     576,  -223,    15,  -223,   -22,  -223,  1476,   259,  -223,  -223,
-    -223,  -223,  -223,  -223,   -17,  -223,  -223,     8,  -223,  1254,
-    -223,    78,  1243,    85,  -223,   156,    91,   692,  -223,  -223,
-    -223,   163,  -223,   989,   -20,  -223,  1254,  -223,    97,  -223,
-     -39,  -223,  -223,  -223,  -223,  -223,  -223,   127,   127,   -46,
-     -46,   146,   146,   146,   146,   -28,   -28,   173,   100,   108,
-     115,   123,   -75,  -223,  -223,  -223,   166,   169,  -223,   168,
-     -22,  1450,   618,  -223,  -223,  -223,   889,  -223,  -223,  -223,
-     692,  1132,   692,  1254,   692,  -223,  -223,  -223,  1254,  -223,
-    -223,  1254,  -223,  -223,  -223,  -223,   175,  -223,   172,  -223,
-    -223,   274,   692,   101,  -223,   110,  -223,  -223,  -223,  -223,
-    -223,   692,  -223,   692,   179,  -223,  -223,  -223
+     861,   -38,  -217,    18,  -217,  -217,  -217,  -217,  -217,  -217,
+    -217,  -217,  -217,  -217,  -217,  -217,  -217,  -217,   -50,    83,
+    -217,    81,  1371,  1371,  -217,    23,  -217,   771,   -61,    34,
+     838,  -217,  -217,  -217,    -8,    54,  -217,   -34,  -217,   -16,
+    -217,   681,  -217,  -217,    -4,   560,   281,  -217,    81,  -217,
+     771,  1017,   471,   -61,  -217,  -217,    54,     3,   -41,  -217,
+    -217,    83,  -217,   881,  -217,   771,   560,   560,  1256,  -217,
+      15,     7,     2,  -217,  -217,    28,    30,    32,   663,    38,
+    1176,    68,    80,    87,   199,  1061,  1231,  -217,  -217,  -217,
+    -217,  1275,  1275,  -217,  -217,  -217,  -217,  -217,  -217,  -217,
+    1078,  -217,  -217,   152,   947,  1176,  -217,    26,    43,   102,
+     -32,   153,   117,   110,   127,   145,   -62,  -217,  -217,   134,
+    -217,  -217,  -217,   352,   423,  -217,  -217,  -217,  -217,   154,
+    -217,  -217,  -217,  -217,    31,   138,   144,  -217,     4,  -217,
+    -217,  -217,  -217,   149,   -35,  1176,    54,  -217,  -217,   881,
+    -217,  -217,  -217,  1294,  -217,  -217,  -217,  1176,   139,  -217,
+     156,  -217,   663,  1176,  1159,  1176,   151,   258,  1176,   160,
+     663,  -217,  -217,   173,  -217,   163,  1078,  -217,  1176,  -217,
+    -217,    44,   -73,   175,  -217,  -217,   904,  1176,   280,   298,
+    -217,  -217,  -217,  -217,  -217,  -217,  -217,  -217,  -217,  -217,
+    -217,  1176,  -217,  1176,  1176,  1176,  1176,  1176,  1176,  1176,
+    1176,  1176,  1176,  1176,  1176,  1176,  1176,  1176,  1176,  1176,
+    1176,  1176,  1176,  -217,  -217,   494,  -217,  -217,   748,   541,
+    -217,    13,  -217,   -28,  -217,  1057,   299,  -217,  -217,  -217,
+    -217,  -217,  -217,   -33,  -217,  -217,    15,  -217,  1176,  -217,
+      45,  1159,    73,  -217,   198,    95,   663,  -217,  -217,  -217,
+     200,  -217,  1156,    -7,  -217,  1176,  -217,   112,  -217,   -47,
+    -217,  -217,  -217,  -217,  -217,  -217,    26,    26,    43,    43,
+     102,   102,   102,   102,   -32,   -32,   153,   117,   110,   127,
+     145,   -54,  -217,  -217,  -217,   201,   202,  -217,   194,   -28,
+    1348,   592,  -217,  -217,  -217,   141,  -217,  -217,  -217,   663,
+     951,   663,  1176,   663,  -217,  -217,  -217,  1176,  -217,  -217,
+    1176,  -217,  -217,  -217,  -217,   203,  -217,   195,  -217,  -217,
+     302,   663,   113,  -217,   118,  -217,  -217,  -217,  -217,  -217,
+     663,  -217,   663,   208,  -217,  -217,  -217
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -879,66 +870,65 @@ static const yytype_int16 yypact[] =
    means the default is an error.  */
 static const yytype_uint8 yydefact[] =
 {
-       0,     0,   137,     0,    95,    94,   133,   134,   112,   113,
-      93,   102,    99,    98,   104,   103,   101,   100,    96,   105,
-      97,   144,     0,   213,     0,    83,    85,   107,     0,   108,
-      87,     0,   136,     0,     0,   210,   212,    82,   128,     0,
-     148,   146,   145,     0,    80,     0,    89,     0,    84,    86,
-     111,     0,    88,     0,   192,     0,   217,     0,     0,     0,
-     135,     1,   211,     0,   131,     0,   129,   149,   147,   138,
-       0,    81,     0,   215,     0,     0,   118,     0,   114,     0,
-     120,     0,     2,     3,     8,     0,     0,     0,     0,     0,
+       0,     0,   129,     0,    93,    92,   108,   109,    91,    99,
+      96,    95,   101,   100,    98,    97,    94,   102,   136,     0,
+     201,     0,    83,    85,   103,     0,   104,     0,   128,     0,
+       0,   198,   200,    82,   122,     0,   137,     0,    80,     0,
+      87,     0,    84,    86,   107,     0,     0,   180,     0,   205,
+       0,     0,     0,   127,     1,   199,     0,   125,     0,   123,
+     130,     0,    81,     0,   203,     0,     0,   114,     0,   110,
+       0,     0,     2,     3,     8,     0,     0,     0,     0,     0,
        0,     0,     0,     0,     0,     0,     0,     4,     7,     5,
-       6,     0,     0,    30,    26,    31,    28,    29,    27,   196,
-       0,   188,    10,    20,    32,     0,    34,    38,    41,    44,
+       6,     0,     0,    30,    26,    31,    28,    29,    27,   184,
+       0,   176,    10,    20,    32,     0,    34,    38,    41,    44,
       49,    52,    54,    56,    58,    60,    62,    64,    77,     0,
-     194,   178,   179,     0,     0,   180,   181,   182,   183,    91,
-     193,   216,   157,   143,   156,     0,   150,   152,     0,     2,
-     140,    32,    79,     0,     0,     0,     0,   127,    90,     0,
-     173,    92,   214,     0,   117,   110,   115,     0,     0,   121,
-     123,   119,    82,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,   207,   206,     0,   208,     0,     0,    24,     0,
-      21,    22,     0,   159,     0,    16,    17,     0,     0,     0,
-       0,    66,    67,    68,    69,    70,    71,    72,    73,    74,
-      75,    76,     0,    23,     0,     0,     0,     0,     0,     0,
+     182,   166,   167,     0,     0,   168,   169,   170,   171,    89,
+     181,   204,   145,   135,   144,     0,   138,   140,     0,     2,
+     132,    32,    79,     0,     0,     0,     0,   121,    88,     0,
+     161,    90,   202,     0,   113,   106,   111,     0,     0,   115,
+     117,    82,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,   195,   194,     0,   196,     0,     0,    24,     0,    21,
+      22,     0,   147,     0,    16,    17,     0,     0,     0,     0,
+      66,    67,    68,    69,    70,    71,    72,    73,    74,    75,
+      76,     0,    23,     0,     0,     0,     0,     0,     0,     0,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,   197,   190,     0,   189,   195,     0,
-       0,   154,   161,   155,   162,   141,     0,     0,   142,   139,
-     126,   132,   130,   176,     0,   109,   124,     0,   116,     0,
-     185,     0,     0,     0,   184,     0,     0,     0,   187,   205,
-     209,     0,     9,     0,   161,   160,     0,    12,     0,    18,
-       0,    14,    15,    65,    35,    36,    37,    39,    40,    42,
-      43,    47,    48,    45,    46,    50,    51,    53,    55,    57,
-      59,    61,     0,    78,   191,   169,     0,     0,   165,     0,
-     163,     0,     0,   151,   153,   158,     0,   174,   122,   125,
-       0,     0,     0,     0,     0,   186,    25,    33,     0,    13,
-      11,     0,   170,   164,   166,   171,     0,   167,     0,   175,
-     177,   198,     0,     0,   201,     0,   200,    19,    63,   172,
-     168,     0,   203,     0,     0,   199,   204,   202
+       0,     0,     0,   185,   178,     0,   177,   183,     0,     0,
+     142,   149,   143,   150,   133,     0,     0,   134,   131,   120,
+     126,   124,   164,     0,   105,   118,     0,   112,     0,   173,
+       0,     0,     0,   172,     0,     0,     0,   175,   193,   197,
+       0,     9,     0,   149,   148,     0,    12,     0,    18,     0,
+      14,    15,    65,    35,    36,    37,    39,    40,    42,    43,
+      47,    48,    45,    46,    50,    51,    53,    55,    57,    59,
+      61,     0,    78,   179,   157,     0,     0,   153,     0,   151,
+       0,     0,   139,   141,   146,     0,   162,   116,   119,     0,
+       0,     0,     0,     0,   174,    25,    33,     0,    13,    11,
+       0,   158,   152,   154,   159,     0,   155,     0,   163,   165,
+     186,     0,     0,   189,     0,   188,    19,    63,   160,   156,
+       0,   191,     0,     0,   187,   192,   190
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-    -223,  -223,  -223,  -223,   -55,  -223,   -96,    53,    33,   -90,
-      54,    60,    61,    59,    63,    64,  -223,   -57,   -19,  -223,
-     -94,   -58,     9,     0,  -223,   220,  -223,    26,  -223,  -223,
-     216,   -50,   -66,  -223,    41,  -223,   233,   143,   167,   -16,
-     -30,   -14,  -223,   -53,  -223,    55,  -223,   118,  -131,  -222,
-    -135,  -223,   -59,  -223,    34,    23,   170,  -163,  -223,  -223,
-    -223,  -223,   266,  -223
+    -217,  -217,  -217,  -217,   -51,  -217,   -91,    66,    67,   -17,
+      65,    97,    98,    96,    99,   100,  -217,   -49,   -52,  -217,
+     -83,   -56,     9,     0,  -217,   255,  -217,    24,  -217,  -217,
+     251,   -48,   -55,  -217,    75,  -217,   263,   182,   -15,   -21,
+     -11,   -46,  -217,    94,  -217,   155,  -124,  -216,  -130,  -217,
+     -53,  -217,    11,    37,   207,  -151,  -217,  -217,  -217,  -217,
+     303,  -217
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int16 yydefgoto[] =
 {
-       0,   112,   113,   278,   114,   115,   116,   117,   118,   119,
-     120,   121,   122,   123,   124,   125,   126,   127,   128,   212,
-     129,   153,    54,    55,    45,    46,    25,    26,    27,    28,
-      77,    78,    79,   168,   169,    29,    65,    66,    30,    31,
-      32,    33,    42,   306,   146,   147,   148,   194,   307,   244,
-     161,   254,   130,   131,   132,    57,   134,   135,   136,   137,
-     138,    34,    35,    36
+       0,   102,   103,   267,   104,   105,   106,   107,   108,   109,
+     110,   111,   112,   113,   114,   115,   116,   117,   118,   201,
+     119,   143,    47,    48,    39,    40,    22,    23,    24,    25,
+      68,    69,    70,   158,   159,    26,    58,    59,    27,    28,
+      29,   295,   136,   137,   138,   183,   296,   233,   151,   243,
+     120,   121,   122,    50,   124,   125,   126,   127,   128,    30,
+      31,    32
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -946,401 +936,369 @@ static const yytype_int16 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int16 yytable[] =
 {
-      24,   186,   152,    60,   151,   145,    43,    41,    47,    23,
-     164,     2,   262,   243,   171,   231,   192,    38,     2,   213,
-     310,     2,    50,    37,   253,    48,    49,   166,    68,   178,
-      52,   233,   180,   152,    24,   151,     6,     7,    63,   139,
-     232,   188,   331,    23,   193,     2,   190,   191,     2,   221,
-     222,     2,   310,   160,   139,   217,   218,    58,   144,    21,
-     151,    59,   275,   170,   273,    56,   140,   233,   240,    64,
-      74,   223,   224,   156,   330,   238,   133,    76,   157,   156,
-     261,    73,   263,   140,   250,   266,   311,    75,   273,   316,
-     312,   141,   240,   192,   317,   192,    21,   251,   152,   321,
-     151,    76,    76,    76,   280,    69,    76,   155,   162,   256,
-     152,    21,   151,   166,   260,   173,    22,   172,   284,   285,
-     286,   193,   268,   239,    39,   167,    22,   240,   241,    51,
-     242,   291,   292,   293,   294,   174,    76,   175,   302,   176,
-     160,   247,   140,   233,   248,    21,   272,   179,    21,   181,
-     239,    21,    44,    22,   240,   184,    22,   195,   196,   151,
-     151,   151,   151,   151,   151,   151,   151,   151,   151,   151,
-     151,   151,   151,   151,   151,   151,   151,   238,   279,   274,
-     327,   340,   309,   152,   233,   151,   182,   320,    40,    76,
-     183,   233,   197,   283,   322,   227,   198,   233,   199,   200,
-     324,   319,   152,   328,   151,   228,   329,   233,   325,    67,
-     353,   229,    60,    76,   303,   230,   233,    72,    80,   354,
-     245,   151,   246,    43,   259,   242,   249,   343,   264,   345,
-     214,   215,   216,   265,    70,    71,   219,   220,   269,   144,
-     281,   170,    80,    80,    80,   276,   144,    80,   225,   226,
-     233,   234,   289,   290,   338,   152,   267,   151,   336,   274,
-     282,   341,   315,   344,   323,   346,   257,   258,   233,   270,
-     287,   288,   326,   144,   348,   332,   151,    80,   333,   295,
-     296,   334,   351,   352,   349,   350,   357,   297,   299,   298,
-     158,   163,   355,   300,   356,   301,   154,   160,   318,   252,
-      62,   314,     0,   236,    81,   271,    82,    83,    84,   347,
-      85,   144,    86,    87,    88,    89,    90,    91,    92,    93,
-      94,    95,     0,     0,     0,     0,     0,     0,     0,     0,
-      80,     0,     0,     3,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     4,     5,     6,     7,     8,     9,
-      10,    96,     0,     0,    80,     0,     0,     0,     0,     0,
-      11,    12,    13,    14,    15,    16,    17,    18,    19,    20,
-      97,    98,    99,   100,     0,     0,   101,   102,    81,     0,
-      82,    83,    84,     0,    85,     0,    86,    87,    88,    89,
-      90,    91,    92,    93,    94,    95,     0,   103,   104,     0,
-       0,   105,     0,     0,   106,   107,   108,     3,     0,     0,
-     109,   110,     0,    53,   111,     0,     0,     0,     4,     5,
-       6,     7,     8,     9,    10,    96,     0,     0,     0,     0,
-       0,     0,     0,     0,    11,    12,    13,    14,    15,    16,
-      17,    18,    19,    20,    97,    98,    99,   100,     0,     0,
-     101,   102,   177,     0,    82,    83,    84,     0,    85,     0,
-      86,    87,    88,    89,    90,    91,    92,    93,    94,    95,
-       0,   103,   104,     0,     0,   105,     0,     0,   106,   107,
-     108,     0,     0,     0,   109,   110,     0,    53,   235,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,    96,
-     177,     0,    82,    83,    84,     0,    85,     0,    86,    87,
-      88,    89,    90,    91,    92,    93,    94,    95,    97,    98,
-      99,   100,     0,     0,   101,   102,   201,   202,   203,   204,
-     205,   206,   207,   208,   209,   210,   211,     0,     0,     0,
-       0,     0,     0,     0,     0,   103,   104,    96,     0,   105,
-       0,     0,   106,   107,   108,     0,     0,     0,   109,   110,
-       0,    53,   237,   149,    83,    84,    97,    98,    99,   100,
-       0,     0,   101,   102,     0,     0,     0,     0,     0,   149,
-      83,    84,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,   103,   104,     0,     0,   105,     0,     0,
-     106,   107,   108,     0,     0,     0,   109,   110,    96,    53,
-     304,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,   149,    83,    84,    96,     0,     0,    97,    98,    99,
-     100,     0,     0,   101,   102,     0,     0,     0,     0,     0,
-       0,     0,     0,    97,    98,    99,   100,     0,     0,   101,
-     102,     0,     0,     0,   103,   104,     0,     0,   105,     0,
-       0,   106,   107,   108,     0,     0,    96,     0,   110,     0,
-     103,   104,     0,   150,   105,     0,     0,   106,   107,   108,
-     149,    83,    84,     0,   110,    97,    98,    99,   100,   308,
-       0,   101,   102,   177,     0,    82,    83,    84,     0,    85,
-       0,    86,    87,    88,    89,    90,    91,    92,    93,    94,
-      95,     0,   103,   104,     0,     0,   105,     0,     0,   106,
-     107,   108,     0,     0,     0,    96,   110,     0,     0,     0,
-       0,   337,     0,     0,     0,     0,     0,     0,     0,     0,
-      96,     0,     0,     0,    97,    98,    99,   100,     0,     0,
-     101,   102,     0,     0,     0,     0,     0,     0,     0,    97,
-      98,    99,   100,     1,     0,   101,   102,     0,     0,     0,
-       0,   103,   104,     0,     0,   105,     0,     0,   106,   107,
-     108,     0,     0,     0,   185,   110,   103,   104,     0,     0,
-     105,     2,     3,   106,   107,   108,     0,     0,     0,   109,
-     110,     0,    53,     4,     5,     6,     7,     8,     9,    10,
-       0,     0,     0,     0,     0,     0,     0,     0,     3,    11,
-      12,    13,    14,    15,    16,    17,    18,    19,    20,     4,
-       5,     6,     7,     8,     9,    10,     0,     0,     0,     0,
-       0,    72,     0,     0,     0,    11,    12,    13,    14,    15,
-      16,    17,    18,    19,    20,     0,     0,     0,     0,     0,
-       0,     1,     0,     0,     0,     0,     0,     0,   -91,   -91,
-       0,     0,    53,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    61,     1,     0,     2,
-       3,    21,   149,    83,    84,     0,   239,   305,     0,     0,
-     240,     4,     5,     6,     7,     8,     9,    10,     0,     0,
-       0,     0,     0,     0,     0,     0,     3,    11,    12,    13,
-      14,    15,    16,    17,    18,    19,    20,     4,     5,     6,
-       7,     8,     9,    10,     0,     0,     0,    96,     0,     0,
-       0,     0,     0,    11,    12,    13,    14,    15,    16,    17,
-      18,    19,    20,     0,     0,     0,    97,    98,    99,   100,
-       0,     0,   101,   102,     1,     0,     2,     0,     0,     0,
-      53,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,   103,   104,     0,     0,   105,     0,    21,
-     106,   107,   108,     3,    22,     0,     0,   110,     0,   159,
-     339,     0,     0,     0,     4,     5,     6,     7,     8,     9,
-      10,   149,    83,    84,     0,     0,     0,     0,     0,     3,
-      11,    12,    13,    14,    15,    16,    17,    18,    19,    20,
-       4,     5,     6,     7,     8,     9,    10,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    11,    12,    13,    14,
-      15,    16,    17,    18,    19,    20,    96,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    21,     0,     0,     0,
-       0,    22,     0,     0,     0,    97,    98,    99,   100,     0,
-       0,   101,   102,     0,     0,   142,     0,   149,    83,    84,
-       0,     0,    21,     0,     0,     0,     0,   273,   305,     0,
-       0,   240,   103,   104,     0,     0,   105,     0,     0,   106,
-     107,   108,     3,     0,     0,     0,   110,     0,   159,     0,
-       0,     0,     0,     4,     5,     6,     7,     8,     9,    10,
-       0,     0,    96,     0,     0,   149,    83,    84,     0,    11,
-      12,    13,    14,    15,    16,    17,    18,    19,    20,     0,
-       0,    97,    98,    99,   100,     0,     0,   101,   102,     0,
+      21,   141,   175,   142,    37,   135,    41,    36,    53,    20,
+     232,   150,   154,   251,   202,   299,     2,   181,     2,   242,
+     156,    34,    42,    43,   169,   167,    44,    18,   220,   141,
+      21,   142,   262,   129,     2,   177,   229,     2,    49,    20,
+     179,   180,   210,   211,    51,   182,   129,   299,    52,   222,
+      18,   134,    64,   221,   141,   160,   222,    57,   264,   130,
+     320,   131,   146,   319,   212,   213,    33,   147,   146,    67,
+     305,   227,    60,   239,   130,   306,   152,   300,    65,   145,
+     250,   301,   252,   123,     2,   255,     2,    61,    62,   240,
+      67,    67,    67,   181,   141,   181,   142,   150,   262,    56,
+     310,   245,   229,    66,   269,   156,   141,   236,   142,   249,
+     237,   161,   273,   274,   275,    18,   162,   257,   228,   230,
+      19,   182,   229,   231,    67,    35,   203,   204,   205,   157,
+      45,    18,   130,   163,   268,   164,   228,   165,   291,    19,
+     229,   206,   207,   168,   139,    73,    74,   222,   222,   272,
+     261,   309,   141,   141,   141,   141,   141,   141,   141,   141,
+     141,   141,   141,   141,   141,   141,   141,   141,   141,   141,
+     292,   263,   227,   298,   316,   329,   222,    67,   141,   311,
+     142,    18,   170,    18,   171,    38,    19,    86,    19,   208,
+     209,   172,   308,   280,   281,   282,   283,   141,   222,   142,
+      67,   313,   173,   314,   217,    87,    88,    89,    90,   216,
+      53,    91,    92,    37,   141,   317,   222,   231,   318,   342,
+     218,   222,   184,   185,   343,   214,   215,   332,   134,   334,
+      63,   160,    93,    94,   219,   134,    95,   222,   223,    96,
+      97,    98,   246,   247,   234,   327,   100,   235,   149,   328,
+     141,   263,   142,   150,   325,   253,   330,   186,   333,   238,
+     335,   187,   134,   188,   189,   336,   222,   259,   254,   141,
+     248,   337,   276,   277,   256,   278,   279,   258,   341,   284,
+     285,   265,    71,   270,    72,    73,    74,   344,    75,   345,
+      76,    77,    78,    79,    80,    81,    82,    83,    84,    85,
+     134,   271,   304,   312,   323,   339,   315,   321,   322,   338,
+     340,     3,   346,   286,   288,   287,   148,   153,   289,   144,
+     290,   307,     4,     5,     6,     7,     8,    86,   241,   303,
+     225,   260,     0,    55,     0,     0,     9,    10,    11,    12,
+      13,    14,    15,    16,    17,    87,    88,    89,    90,     0,
+       0,    91,    92,    71,     0,    72,    73,    74,     0,    75,
+       0,    76,    77,    78,    79,    80,    81,    82,    83,    84,
+      85,     0,    93,    94,     0,     0,    95,     0,     0,    96,
+      97,    98,     3,     0,     0,    99,   100,     0,    46,   101,
+       0,     0,     0,     4,     5,     6,     7,     8,    86,     0,
+       0,     0,     0,     0,     0,     0,     0,     9,    10,    11,
+      12,    13,    14,    15,    16,    17,    87,    88,    89,    90,
+       0,     0,    91,    92,   166,     0,    72,    73,    74,     0,
+      75,     0,    76,    77,    78,    79,    80,    81,    82,    83,
+      84,    85,     0,    93,    94,     0,     0,    95,     0,     0,
+      96,    97,    98,     0,     0,     0,    99,   100,     0,    46,
+     224,     0,     0,     0,     0,     0,     0,     0,     0,    86,
+       0,     0,     0,     0,   139,    73,    74,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,    87,    88,    89,
+      90,     0,     0,    91,    92,   166,     0,    72,    73,    74,
+       0,    75,     0,    76,    77,    78,    79,    80,    81,    82,
+      83,    84,    85,     0,    93,    94,     0,    86,    95,     0,
+       0,    96,    97,    98,     0,     0,     0,    99,   100,     0,
+      46,   226,     0,     0,     0,    87,    88,    89,    90,     0,
+      86,    91,    92,     0,   139,    73,    74,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,    87,    88,
+      89,    90,    93,    94,    91,    92,    95,     0,     0,    96,
+      97,    98,     0,     0,     0,     0,   100,     0,     0,     0,
+       0,   140,     0,     0,     0,    93,    94,    86,     0,    95,
+       3,     0,    96,    97,    98,   139,    73,    74,    99,   100,
+       0,    46,   293,     6,     7,    87,    88,    89,    90,     0,
+       0,    91,    92,     0,     0,     9,    10,    11,    12,    13,
+      14,    15,    16,    17,     0,     0,     0,     0,     0,     0,
+       0,     0,    93,    94,     0,     0,    95,     0,    86,    96,
+      97,    98,     0,     0,     0,     0,   100,     0,     0,     0,
+       0,   297,     0,     0,     0,     0,    87,    88,    89,    90,
+       0,     0,    91,    92,   166,     0,    72,    73,    74,     0,
+      75,     0,    76,    77,    78,    79,    80,    81,    82,    83,
+      84,    85,     1,    93,    94,     0,     0,    95,     0,     0,
+      96,    97,    98,     0,     0,     0,     0,   100,     0,     0,
+       0,     0,   326,     0,     0,     0,     0,     0,     0,    86,
+       0,     3,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,     4,     5,     6,     7,     8,    87,    88,    89,
+      90,     0,     0,    91,    92,     0,     9,    10,    11,    12,
+      13,    14,    15,    16,    17,     0,     0,     0,     0,     0,
+       0,     2,     0,     0,    93,    94,     0,    63,    95,     0,
+       0,    96,    97,    98,     0,     0,     0,    99,   100,     0,
+      46,     0,     1,     0,     0,     0,     0,     0,     3,     0,
+       0,     0,     0,     0,   -89,   -89,     0,     0,    46,     4,
+       5,     6,     7,     8,     0,     0,     0,     0,     0,     0,
+       0,     3,     0,     9,    10,    11,    12,    13,    14,    15,
+      16,    17,     4,     5,     6,     7,     8,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     9,    10,    11,    12,
+      13,    14,    15,    16,    17,     0,     0,     0,    54,     1,
+       0,     2,     0,     0,     0,     0,     0,     0,    18,     0,
+       0,     0,     0,   228,   294,     0,     0,   229,     0,     0,
+       0,     0,     1,     0,     2,     0,     0,     0,     3,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,    46,     4,
+       5,     6,     7,     8,   139,    73,    74,     0,     0,     0,
+       0,     3,     0,     9,    10,    11,    12,    13,    14,    15,
+      16,    17,     4,     5,     6,     7,     8,   139,    73,    74,
+       0,     0,     0,     0,     0,     0,     9,    10,    11,    12,
+      13,    14,    15,    16,    17,     0,     0,    86,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,    18,     0,
+       0,     0,     0,    19,     0,    87,    88,    89,    90,     0,
+      86,    91,    92,     0,   139,    73,    74,     0,     0,     0,
+       0,    18,     0,     0,     0,     0,    19,     0,    87,    88,
+      89,    90,    93,    94,    91,    92,    95,     0,     0,    96,
+      97,    98,     0,     0,     0,     0,   100,     0,   149,     0,
+       0,     0,     0,     0,     0,    93,    94,    86,     0,    95,
+       0,     0,    96,    97,    98,     0,     0,     0,     0,   100,
+     266,     0,     0,     0,     0,    87,    88,    89,    90,     0,
+     132,    91,    92,   190,   191,   192,   193,   194,   195,   196,
+     197,   198,   199,   200,     0,     0,     0,     0,     0,     0,
+       0,     0,    93,    94,     0,     0,    95,     3,     0,    96,
+      97,    98,     0,     0,     0,     0,   100,   331,     4,     5,
+       6,     7,     8,   302,   139,    73,    74,     0,     0,     0,
+       0,     0,     9,    10,    11,    12,    13,    14,    15,    16,
+      17,   139,    73,    74,     0,     0,     0,     3,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     4,     5,
+       6,     7,     8,     0,     0,     0,     0,    86,     3,     0,
+       0,     0,     9,    10,    11,    12,    13,    14,    15,    16,
+      17,     6,     7,   133,    86,    87,    88,    89,    90,     0,
+       0,    91,    92,     9,    10,    11,    12,    13,    14,    15,
+      16,    17,    87,    88,    89,    90,     0,     0,    91,    92,
+       0,     0,    93,    94,     0,     0,    95,     0,     0,    96,
+      97,    98,   139,    73,    74,   174,   100,     0,     0,    93,
+      94,     0,     0,    95,     0,     0,    96,    97,    98,   139,
+      73,    74,     0,   100,     0,     0,     3,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     4,     5,     6,
+       7,     8,     0,     0,     0,    86,     0,     0,     0,     0,
+       0,     9,    10,    11,    12,    13,    14,    15,    16,    17,
+       0,     0,    86,    87,    88,    89,    90,     0,     0,    91,
+      92,     0,     0,     0,   139,    73,    74,     0,     0,     0,
+      87,    88,    89,    90,     0,     0,    91,    92,     0,     0,
+      93,    94,     0,     0,    95,     0,    18,    96,    97,    98,
+       0,   262,   294,    99,   100,   229,     0,    93,    94,     0,
+       0,    95,     0,     0,    96,    97,    98,    86,   139,    73,
+      74,   100,     0,     0,     0,     0,     3,     0,     0,     0,
+       0,     0,     0,     0,     0,    87,    88,    89,    90,     6,
+       7,    91,    92,     0,     0,     0,     0,     0,     0,     0,
+       0,     9,    10,    11,    12,    13,    14,    15,    16,    17,
+       0,    86,    93,    94,     3,     0,    95,     0,     0,    96,
+      97,    98,     0,     0,     0,     0,   176,     6,     7,    87,
+      88,    89,    90,     0,     0,    91,    92,     0,     0,     9,
+      10,    11,    12,    13,    14,    15,    16,    17,     0,     0,
+       0,     0,     0,     0,   155,     0,    93,    94,     0,     0,
+      95,     0,     0,    96,    97,    98,     0,     0,     3,     0,
+     178,     0,     0,     0,     0,     0,     0,     0,     0,     4,
+       5,     6,     7,     8,     0,     0,     0,     0,     0,     0,
+       0,     3,   244,     9,    10,    11,    12,    13,    14,    15,
+      16,    17,     4,     5,     6,     7,     8,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     9,    10,    11,    12,
+      13,    14,    15,    16,    17,     0,     0,     0,     0,     0,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,   103,   104,
-      96,     0,   105,     0,     0,   106,   107,   108,     0,     0,
-       0,   143,   110,   277,     0,     0,     0,     0,     0,    97,
-      98,    99,   100,     0,     0,   101,   102,     0,     0,   149,
-      83,    84,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,   103,   104,     0,     0,
-     105,     0,     0,   106,   107,   108,     3,     0,     0,     0,
-     110,   342,     0,     0,     0,     0,   149,    83,    84,     6,
-       7,     8,     9,     0,    96,     0,     0,   149,    83,    84,
-       0,     0,     0,    11,    12,    13,    14,    15,    16,    17,
-      18,    19,    20,    97,    98,    99,   100,     0,     0,   101,
-     102,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,    96,     0,     0,   149,    83,    84,     0,     0,     0,
-     103,   104,    96,     0,   105,     0,     0,   106,   107,   108,
-      97,    98,    99,   100,   110,     0,   101,   102,     0,     0,
-       0,    97,    98,    99,   100,     0,     0,   101,   102,     0,
-       0,   149,    83,    84,     0,     0,     0,   103,   104,    96,
-       0,   105,     0,     0,   106,   107,   108,     0,   103,   104,
-     109,   110,   105,     0,     0,   106,   107,   108,    97,    98,
-      99,   100,   110,     0,   101,   102,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    96,     0,     0,     0,
-       0,     0,     0,     0,     0,   103,   104,     0,     0,   105,
-       0,     0,   106,   107,   108,    97,    98,    99,   100,   187,
-       0,   101,   102,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     3,
-       0,     0,   103,   104,     0,     0,   105,     0,     0,   106,
-     107,   108,     6,     7,     8,     9,   189,     0,     0,     0,
-       0,     0,     0,     3,     0,     0,    11,    12,    13,    14,
-      15,    16,    17,    18,    19,    20,     6,     7,     8,     9,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-      11,    12,    13,    14,    15,    16,    17,    18,    19,    20,
-       3,     0,   313,     0,     0,     0,     0,     0,     0,     0,
-       0,     4,     5,     6,     7,     8,     9,    10,     0,     0,
-     165,     0,     0,     0,     0,     0,     3,    11,    12,    13,
-      14,    15,    16,    17,    18,    19,    20,     4,     5,     6,
-       7,     8,     9,    10,   255,     0,     0,     0,     0,     0,
-       0,     0,     0,    11,    12,    13,    14,    15,    16,    17,
-      18,    19,    20,     0,     0,     0,     0,     0,     0,     3,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,   335,
-       4,     5,     6,     7,     8,     9,    10,     0,     0,     0,
-       0,     0,     0,     3,     0,     0,    11,    12,    13,    14,
-      15,    16,    17,    18,    19,    20,     6,     7,     8,     9,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-      11,    12,    13,    14,    15,    16,    17,    18,    19,    20
+       0,     0,     0,     0,   324
 };
 
 static const yytype_int16 yycheck[] =
 {
-       0,    95,    59,    33,    59,    58,    22,    21,    24,     0,
-      76,     3,   175,   144,    80,    93,   110,     3,     3,   115,
-     242,     3,     3,   107,   159,    25,    26,    77,    42,    88,
-      30,   106,    90,    90,    34,    90,    43,    44,   110,    55,
-     118,    96,   117,    34,   110,     3,   101,   102,     3,    77,
-      78,     3,   274,    72,    70,   101,   102,   108,    58,   103,
-     115,   112,   193,    79,   108,    31,    57,   106,   112,     3,
-      47,    99,   100,   106,   113,   134,    53,    51,   111,   106,
-     174,    47,   176,    74,   111,   179,   108,   110,   108,   106,
-     112,    57,   112,   187,   111,   189,   103,   155,   155,   262,
-     155,    75,    76,    77,   198,   109,    80,    79,    74,   167,
-     167,   103,   167,   163,   173,   117,   108,   107,   214,   215,
-     216,   187,   181,   108,   110,   117,   108,   112,   144,   110,
-     144,   221,   222,   223,   224,   108,   110,   108,   232,   108,
-     159,   106,   133,   106,   109,   103,   109,   108,   103,   117,
-     108,   103,   107,   108,   112,     3,   108,    73,    74,   214,
-     215,   216,   217,   218,   219,   220,   221,   222,   223,   224,
-     225,   226,   227,   228,   229,   230,   231,   236,   197,   193,
-     276,   316,   240,   240,   106,   240,   107,   109,    21,   163,
-     107,   106,   108,   212,   109,    95,   112,   106,   114,   115,
-     109,   259,   259,   106,   259,    97,   109,   106,   267,    42,
-     109,    96,   242,   187,   233,    92,   106,    79,    51,   109,
-     109,   276,   106,   239,   117,   239,   113,   321,   107,   323,
-     103,   104,   105,    10,   106,   107,    90,    91,   107,   239,
-       3,   257,    75,    76,    77,   109,   246,    80,    75,    76,
-     106,   107,   219,   220,   312,   312,   117,   312,   311,   273,
-       3,   320,     3,   322,   108,   324,   106,   107,   106,   107,
-     217,   218,   109,   273,   331,   109,   331,   110,   109,   225,
-     226,   113,     8,   342,   109,   113,   107,   227,   229,   228,
-      70,    75,   351,   230,   353,   231,    63,   316,   257,   156,
-      34,   246,    -1,   133,     1,   187,     3,     4,     5,   328,
-       7,   311,     9,    10,    11,    12,    13,    14,    15,    16,
-      17,    18,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-     163,    -1,    -1,    30,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    41,    42,    43,    44,    45,    46,
-      47,    48,    -1,    -1,   187,    -1,    -1,    -1,    -1,    -1,
-      57,    58,    59,    60,    61,    62,    63,    64,    65,    66,
-      67,    68,    69,    70,    -1,    -1,    73,    74,     1,    -1,
-       3,     4,     5,    -1,     7,    -1,     9,    10,    11,    12,
-      13,    14,    15,    16,    17,    18,    -1,    94,    95,    -1,
-      -1,    98,    -1,    -1,   101,   102,   103,    30,    -1,    -1,
-     107,   108,    -1,   110,   111,    -1,    -1,    -1,    41,    42,
-      43,    44,    45,    46,    47,    48,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    57,    58,    59,    60,    61,    62,
-      63,    64,    65,    66,    67,    68,    69,    70,    -1,    -1,
-      73,    74,     1,    -1,     3,     4,     5,    -1,     7,    -1,
+       0,    52,    85,    52,    19,    51,    21,    18,    29,     0,
+     134,    63,    67,   164,   105,   231,     3,   100,     3,   149,
+      68,     3,    22,    23,    80,    78,     3,   100,    90,    80,
+      30,    80,   105,    48,     3,    86,   109,     3,    27,    30,
+      91,    92,    74,    75,   105,   100,    61,   263,   109,   103,
+     100,    51,    41,   115,   105,    70,   103,     3,   182,    50,
+     114,    50,   103,   110,    96,    97,   104,   108,   103,    45,
+     103,   124,   106,   108,    65,   108,    65,   105,    41,    76,
+     163,   109,   165,    46,     3,   168,     3,   103,   104,   145,
+      66,    67,    68,   176,   145,   178,   145,   149,   105,   107,
+     251,   157,   109,   107,   187,   153,   157,   103,   157,   162,
+     106,   104,   203,   204,   205,   100,   114,   170,   105,   134,
+     105,   176,   109,   134,   100,   107,   100,   101,   102,   114,
+     107,   100,   123,   105,   186,   105,   105,   105,   221,   105,
+     109,    98,    99,   105,     3,     4,     5,   103,   103,   201,
+     106,   106,   203,   204,   205,   206,   207,   208,   209,   210,
+     211,   212,   213,   214,   215,   216,   217,   218,   219,   220,
+     222,   182,   225,   229,   265,   305,   103,   153,   229,   106,
+     229,   100,   114,   100,   104,   104,   105,    46,   105,    87,
+      88,   104,   248,   210,   211,   212,   213,   248,   103,   248,
+     176,   106,     3,   256,    94,    64,    65,    66,    67,    92,
+     231,    70,    71,   228,   265,   103,   103,   228,   106,   106,
+      93,   103,    70,    71,   106,    72,    73,   310,   228,   312,
+      76,   246,    91,    92,    89,   235,    95,   103,   104,    98,
+      99,   100,   103,   104,   106,   301,   105,   103,   107,   108,
+     301,   262,   301,   305,   300,   104,   309,   105,   311,   110,
+     313,   109,   262,   111,   112,   317,   103,   104,    10,   320,
+     114,   320,   206,   207,   114,   208,   209,   104,   331,   214,
+     215,   106,     1,     3,     3,     4,     5,   340,     7,   342,
        9,    10,    11,    12,    13,    14,    15,    16,    17,    18,
-      -1,    94,    95,    -1,    -1,    98,    -1,    -1,   101,   102,
-     103,    -1,    -1,    -1,   107,   108,    -1,   110,   111,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    48,
-       1,    -1,     3,     4,     5,    -1,     7,    -1,     9,    10,
-      11,    12,    13,    14,    15,    16,    17,    18,    67,    68,
-      69,    70,    -1,    -1,    73,    74,    79,    80,    81,    82,
-      83,    84,    85,    86,    87,    88,    89,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    94,    95,    48,    -1,    98,
-      -1,    -1,   101,   102,   103,    -1,    -1,    -1,   107,   108,
-      -1,   110,   111,     3,     4,     5,    67,    68,    69,    70,
-      -1,    -1,    73,    74,    -1,    -1,    -1,    -1,    -1,     3,
-       4,     5,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    94,    95,    -1,    -1,    98,    -1,    -1,
-     101,   102,   103,    -1,    -1,    -1,   107,   108,    48,   110,
-     111,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,     3,     4,     5,    48,    -1,    -1,    67,    68,    69,
-      70,    -1,    -1,    73,    74,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    67,    68,    69,    70,    -1,    -1,    73,
-      74,    -1,    -1,    -1,    94,    95,    -1,    -1,    98,    -1,
-      -1,   101,   102,   103,    -1,    -1,    48,    -1,   108,    -1,
-      94,    95,    -1,   113,    98,    -1,    -1,   101,   102,   103,
-       3,     4,     5,    -1,   108,    67,    68,    69,    70,   113,
-      -1,    73,    74,     1,    -1,     3,     4,     5,    -1,     7,
+     300,     3,     3,   105,   110,   110,   106,   106,   106,   106,
+       8,    30,   104,   216,   218,   217,    61,    66,   219,    56,
+     220,   246,    41,    42,    43,    44,    45,    46,   146,   235,
+     123,   176,    -1,    30,    -1,    -1,    55,    56,    57,    58,
+      59,    60,    61,    62,    63,    64,    65,    66,    67,    -1,
+      -1,    70,    71,     1,    -1,     3,     4,     5,    -1,     7,
       -1,     9,    10,    11,    12,    13,    14,    15,    16,    17,
-      18,    -1,    94,    95,    -1,    -1,    98,    -1,    -1,   101,
-     102,   103,    -1,    -1,    -1,    48,   108,    -1,    -1,    -1,
-      -1,   113,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      48,    -1,    -1,    -1,    67,    68,    69,    70,    -1,    -1,
-      73,    74,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    67,
-      68,    69,    70,     1,    -1,    73,    74,    -1,    -1,    -1,
-      -1,    94,    95,    -1,    -1,    98,    -1,    -1,   101,   102,
-     103,    -1,    -1,    -1,   107,   108,    94,    95,    -1,    -1,
-      98,     3,    30,   101,   102,   103,    -1,    -1,    -1,   107,
-     108,    -1,   110,    41,    42,    43,    44,    45,    46,    47,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    30,    57,
-      58,    59,    60,    61,    62,    63,    64,    65,    66,    41,
-      42,    43,    44,    45,    46,    47,    -1,    -1,    -1,    -1,
-      -1,    79,    -1,    -1,    -1,    57,    58,    59,    60,    61,
-      62,    63,    64,    65,    66,    -1,    -1,    -1,    -1,    -1,
-      -1,     1,    -1,    -1,    -1,    -1,    -1,    -1,   106,   107,
-      -1,    -1,   110,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,     0,     1,    -1,     3,
-      30,   103,     3,     4,     5,    -1,   108,   109,    -1,    -1,
-     112,    41,    42,    43,    44,    45,    46,    47,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    30,    57,    58,    59,
-      60,    61,    62,    63,    64,    65,    66,    41,    42,    43,
-      44,    45,    46,    47,    -1,    -1,    -1,    48,    -1,    -1,
-      -1,    -1,    -1,    57,    58,    59,    60,    61,    62,    63,
-      64,    65,    66,    -1,    -1,    -1,    67,    68,    69,    70,
-      -1,    -1,    73,    74,     1,    -1,     3,    -1,    -1,    -1,
-     110,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    94,    95,    -1,    -1,    98,    -1,   103,
-     101,   102,   103,    30,   108,    -1,    -1,   108,    -1,   110,
-     111,    -1,    -1,    -1,    41,    42,    43,    44,    45,    46,
-      47,     3,     4,     5,    -1,    -1,    -1,    -1,    -1,    30,
-      57,    58,    59,    60,    61,    62,    63,    64,    65,    66,
-      41,    42,    43,    44,    45,    46,    47,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    57,    58,    59,    60,
-      61,    62,    63,    64,    65,    66,    48,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,   103,    -1,    -1,    -1,
-      -1,   108,    -1,    -1,    -1,    67,    68,    69,    70,    -1,
-      -1,    73,    74,    -1,    -1,     3,    -1,     3,     4,     5,
-      -1,    -1,   103,    -1,    -1,    -1,    -1,   108,   109,    -1,
-      -1,   112,    94,    95,    -1,    -1,    98,    -1,    -1,   101,
-     102,   103,    30,    -1,    -1,    -1,   108,    -1,   110,    -1,
-      -1,    -1,    -1,    41,    42,    43,    44,    45,    46,    47,
-      -1,    -1,    48,    -1,    -1,     3,     4,     5,    -1,    57,
-      58,    59,    60,    61,    62,    63,    64,    65,    66,    -1,
-      -1,    67,    68,    69,    70,    -1,    -1,    73,    74,    -1,
+      18,    -1,    91,    92,    -1,    -1,    95,    -1,    -1,    98,
+      99,   100,    30,    -1,    -1,   104,   105,    -1,   107,   108,
+      -1,    -1,    -1,    41,    42,    43,    44,    45,    46,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    55,    56,    57,
+      58,    59,    60,    61,    62,    63,    64,    65,    66,    67,
+      -1,    -1,    70,    71,     1,    -1,     3,     4,     5,    -1,
+       7,    -1,     9,    10,    11,    12,    13,    14,    15,    16,
+      17,    18,    -1,    91,    92,    -1,    -1,    95,    -1,    -1,
+      98,    99,   100,    -1,    -1,    -1,   104,   105,    -1,   107,
+     108,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    46,
+      -1,    -1,    -1,    -1,     3,     4,     5,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    64,    65,    66,
+      67,    -1,    -1,    70,    71,     1,    -1,     3,     4,     5,
+      -1,     7,    -1,     9,    10,    11,    12,    13,    14,    15,
+      16,    17,    18,    -1,    91,    92,    -1,    46,    95,    -1,
+      -1,    98,    99,   100,    -1,    -1,    -1,   104,   105,    -1,
+     107,   108,    -1,    -1,    -1,    64,    65,    66,    67,    -1,
+      46,    70,    71,    -1,     3,     4,     5,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    64,    65,
+      66,    67,    91,    92,    70,    71,    95,    -1,    -1,    98,
+      99,   100,    -1,    -1,    -1,    -1,   105,    -1,    -1,    -1,
+      -1,   110,    -1,    -1,    -1,    91,    92,    46,    -1,    95,
+      30,    -1,    98,    99,   100,     3,     4,     5,   104,   105,
+      -1,   107,   108,    43,    44,    64,    65,    66,    67,    -1,
+      -1,    70,    71,    -1,    -1,    55,    56,    57,    58,    59,
+      60,    61,    62,    63,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    91,    92,    -1,    -1,    95,    -1,    46,    98,
+      99,   100,    -1,    -1,    -1,    -1,   105,    -1,    -1,    -1,
+      -1,   110,    -1,    -1,    -1,    -1,    64,    65,    66,    67,
+      -1,    -1,    70,    71,     1,    -1,     3,     4,     5,    -1,
+       7,    -1,     9,    10,    11,    12,    13,    14,    15,    16,
+      17,    18,     1,    91,    92,    -1,    -1,    95,    -1,    -1,
+      98,    99,   100,    -1,    -1,    -1,    -1,   105,    -1,    -1,
+      -1,    -1,   110,    -1,    -1,    -1,    -1,    -1,    -1,    46,
+      -1,    30,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    41,    42,    43,    44,    45,    64,    65,    66,
+      67,    -1,    -1,    70,    71,    -1,    55,    56,    57,    58,
+      59,    60,    61,    62,    63,    -1,    -1,    -1,    -1,    -1,
+      -1,     3,    -1,    -1,    91,    92,    -1,    76,    95,    -1,
+      -1,    98,    99,   100,    -1,    -1,    -1,   104,   105,    -1,
+     107,    -1,     1,    -1,    -1,    -1,    -1,    -1,    30,    -1,
+      -1,    -1,    -1,    -1,   103,   104,    -1,    -1,   107,    41,
+      42,    43,    44,    45,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    30,    -1,    55,    56,    57,    58,    59,    60,    61,
+      62,    63,    41,    42,    43,    44,    45,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    55,    56,    57,    58,
+      59,    60,    61,    62,    63,    -1,    -1,    -1,     0,     1,
+      -1,     3,    -1,    -1,    -1,    -1,    -1,    -1,   100,    -1,
+      -1,    -1,    -1,   105,   106,    -1,    -1,   109,    -1,    -1,
+      -1,    -1,     1,    -1,     3,    -1,    -1,    -1,    30,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,   107,    41,
+      42,    43,    44,    45,     3,     4,     5,    -1,    -1,    -1,
+      -1,    30,    -1,    55,    56,    57,    58,    59,    60,    61,
+      62,    63,    41,    42,    43,    44,    45,     3,     4,     5,
+      -1,    -1,    -1,    -1,    -1,    -1,    55,    56,    57,    58,
+      59,    60,    61,    62,    63,    -1,    -1,    46,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,   100,    -1,
+      -1,    -1,    -1,   105,    -1,    64,    65,    66,    67,    -1,
+      46,    70,    71,    -1,     3,     4,     5,    -1,    -1,    -1,
+      -1,   100,    -1,    -1,    -1,    -1,   105,    -1,    64,    65,
+      66,    67,    91,    92,    70,    71,    95,    -1,    -1,    98,
+      99,   100,    -1,    -1,    -1,    -1,   105,    -1,   107,    -1,
+      -1,    -1,    -1,    -1,    -1,    91,    92,    46,    -1,    95,
+      -1,    -1,    98,    99,   100,    -1,    -1,    -1,    -1,   105,
+     106,    -1,    -1,    -1,    -1,    64,    65,    66,    67,    -1,
+       3,    70,    71,    76,    77,    78,    79,    80,    81,    82,
+      83,    84,    85,    86,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    91,    92,    -1,    -1,    95,    30,    -1,    98,
+      99,   100,    -1,    -1,    -1,    -1,   105,   106,    41,    42,
+      43,    44,    45,     6,     3,     4,     5,    -1,    -1,    -1,
+      -1,    -1,    55,    56,    57,    58,    59,    60,    61,    62,
+      63,     3,     4,     5,    -1,    -1,    -1,    30,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    41,    42,
+      43,    44,    45,    -1,    -1,    -1,    -1,    46,    30,    -1,
+      -1,    -1,    55,    56,    57,    58,    59,    60,    61,    62,
+      63,    43,    44,   106,    46,    64,    65,    66,    67,    -1,
+      -1,    70,    71,    55,    56,    57,    58,    59,    60,    61,
+      62,    63,    64,    65,    66,    67,    -1,    -1,    70,    71,
+      -1,    -1,    91,    92,    -1,    -1,    95,    -1,    -1,    98,
+      99,   100,     3,     4,     5,   104,   105,    -1,    -1,    91,
+      92,    -1,    -1,    95,    -1,    -1,    98,    99,   100,     3,
+       4,     5,    -1,   105,    -1,    -1,    30,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    41,    42,    43,
+      44,    45,    -1,    -1,    -1,    46,    -1,    -1,    -1,    -1,
+      -1,    55,    56,    57,    58,    59,    60,    61,    62,    63,
+      -1,    -1,    46,    64,    65,    66,    67,    -1,    -1,    70,
+      71,    -1,    -1,    -1,     3,     4,     5,    -1,    -1,    -1,
+      64,    65,    66,    67,    -1,    -1,    70,    71,    -1,    -1,
+      91,    92,    -1,    -1,    95,    -1,   100,    98,    99,   100,
+      -1,   105,   106,   104,   105,   109,    -1,    91,    92,    -1,
+      -1,    95,    -1,    -1,    98,    99,   100,    46,     3,     4,
+       5,   105,    -1,    -1,    -1,    -1,    30,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    64,    65,    66,    67,    43,
+      44,    70,    71,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    55,    56,    57,    58,    59,    60,    61,    62,    63,
+      -1,    46,    91,    92,    30,    -1,    95,    -1,    -1,    98,
+      99,   100,    -1,    -1,    -1,    -1,   105,    43,    44,    64,
+      65,    66,    67,    -1,    -1,    70,    71,    -1,    -1,    55,
+      56,    57,    58,    59,    60,    61,    62,    63,    -1,    -1,
+      -1,    -1,    -1,    -1,   108,    -1,    91,    92,    -1,    -1,
+      95,    -1,    -1,    98,    99,   100,    -1,    -1,    30,    -1,
+     105,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    41,
+      42,    43,    44,    45,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    30,   108,    55,    56,    57,    58,    59,    60,    61,
+      62,    63,    41,    42,    43,    44,    45,    -1,    -1,    -1,
+      -1,    -1,    -1,    -1,    -1,    -1,    55,    56,    57,    58,
+      59,    60,    61,    62,    63,    -1,    -1,    -1,    -1,    -1,
       -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    94,    95,
-      48,    -1,    98,    -1,    -1,   101,   102,   103,    -1,    -1,
-      -1,   109,   108,   109,    -1,    -1,    -1,    -1,    -1,    67,
-      68,    69,    70,    -1,    -1,    73,    74,    -1,    -1,     3,
-       4,     5,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    94,    95,    -1,    -1,
-      98,    -1,    -1,   101,   102,   103,    30,    -1,    -1,    -1,
-     108,   109,    -1,    -1,    -1,    -1,     3,     4,     5,    43,
-      44,    45,    46,    -1,    48,    -1,    -1,     3,     4,     5,
-      -1,    -1,    -1,    57,    58,    59,    60,    61,    62,    63,
-      64,    65,    66,    67,    68,    69,    70,    -1,    -1,    73,
-      74,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    48,    -1,    -1,     3,     4,     5,    -1,    -1,    -1,
-      94,    95,    48,    -1,    98,    -1,    -1,   101,   102,   103,
-      67,    68,    69,    70,   108,    -1,    73,    74,    -1,    -1,
-      -1,    67,    68,    69,    70,    -1,    -1,    73,    74,    -1,
-      -1,     3,     4,     5,    -1,    -1,    -1,    94,    95,    48,
-      -1,    98,    -1,    -1,   101,   102,   103,    -1,    94,    95,
-     107,   108,    98,    -1,    -1,   101,   102,   103,    67,    68,
-      69,    70,   108,    -1,    73,    74,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    48,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    94,    95,    -1,    -1,    98,
-      -1,    -1,   101,   102,   103,    67,    68,    69,    70,   108,
-      -1,    73,    74,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    30,
-      -1,    -1,    94,    95,    -1,    -1,    98,    -1,    -1,   101,
-     102,   103,    43,    44,    45,    46,   108,    -1,    -1,    -1,
-      -1,    -1,    -1,    30,    -1,    -1,    57,    58,    59,    60,
-      61,    62,    63,    64,    65,    66,    43,    44,    45,    46,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      57,    58,    59,    60,    61,    62,    63,    64,    65,    66,
-      30,    -1,     6,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    41,    42,    43,    44,    45,    46,    47,    -1,    -1,
-     111,    -1,    -1,    -1,    -1,    -1,    30,    57,    58,    59,
-      60,    61,    62,    63,    64,    65,    66,    41,    42,    43,
-      44,    45,    46,    47,   111,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    57,    58,    59,    60,    61,    62,    63,
-      64,    65,    66,    -1,    -1,    -1,    -1,    -1,    -1,    30,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,   109,
-      41,    42,    43,    44,    45,    46,    47,    -1,    -1,    -1,
-      -1,    -1,    -1,    30,    -1,    -1,    57,    58,    59,    60,
-      61,    62,    63,    64,    65,    66,    43,    44,    45,    46,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      57,    58,    59,    60,    61,    62,    63,    64,    65,    66
+      -1,    -1,    -1,    -1,   106
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_uint8 yystos[] =
 {
-       0,     1,     3,    30,    41,    42,    43,    44,    45,    46,
-      47,    57,    58,    59,    60,    61,    62,    63,    64,    65,
-      66,   103,   108,   143,   144,   147,   148,   149,   150,   156,
-     159,   160,   161,   162,   182,   183,   184,   107,     3,   110,
-     159,   162,   163,   160,   107,   145,   146,   160,   144,   144,
-       3,   110,   144,   110,   143,   144,   175,   176,   108,   112,
-     161,     0,   183,   110,     3,   157,   158,   159,   162,   109,
-     106,   107,    79,   175,   176,   110,   148,   151,   152,   153,
-     159,     1,     3,     4,     5,     7,     9,    10,    11,    12,
-      13,    14,    15,    16,    17,    18,    48,    67,    68,    69,
-      70,    73,    74,    94,    95,    98,   101,   102,   103,   107,
-     108,   111,   122,   123,   125,   126,   127,   128,   129,   130,
-     131,   132,   133,   134,   135,   136,   137,   138,   139,   141,
-     173,   174,   175,   176,   177,   178,   179,   180,   181,   160,
-     143,   175,     3,   109,   144,   164,   165,   166,   167,     3,
-     113,   125,   138,   142,   157,    79,   106,   111,   146,   110,
-     139,   171,   175,   151,   153,   111,   152,   117,   154,   155,
-     160,   153,   107,   117,   108,   108,   108,     1,   173,   108,
-     142,   117,   107,   107,     3,   107,   141,   108,   125,   108,
-     125,   125,   141,   153,   168,    73,    74,   108,   112,   114,
-     115,    79,    80,    81,    82,    83,    84,    85,    86,    87,
-      88,    89,   140,   127,   103,   104,   105,   101,   102,    90,
-      91,    77,    78,    99,   100,    75,    76,    95,    97,    96,
-      92,    93,   118,   106,   107,   111,   177,   111,   173,   108,
-     112,   160,   162,   169,   170,   109,   106,   106,   109,   113,
-     111,   142,   158,   171,   172,   111,   142,   106,   107,   117,
-     173,   141,   178,   141,   107,    10,   141,   117,   173,   107,
-     107,   168,   109,   108,   162,   169,   109,   109,   124,   139,
-     141,     3,     3,   139,   127,   127,   127,   128,   128,   129,
-     129,   130,   130,   130,   130,   131,   131,   132,   133,   134,
-     135,   136,   141,   139,   111,   109,   164,   169,   113,   142,
-     170,   108,   112,     6,   166,     3,   106,   111,   155,   142,
-     109,   178,   109,   108,   109,   173,   109,   127,   106,   109,
-     113,   117,   109,   109,   113,   109,   164,   113,   142,   111,
-     171,   173,   109,   141,   173,   141,   173,   139,   138,   109,
-     113,     8,   173,   109,   109,   173,   173,   107
+       0,     1,     3,    30,    41,    42,    43,    44,    45,    55,
+      56,    57,    58,    59,    60,    61,    62,    63,   100,   105,
+     140,   141,   144,   145,   146,   147,   153,   156,   157,   158,
+     177,   178,   179,   104,     3,   107,   158,   156,   104,   142,
+     143,   156,   141,   141,     3,   107,   107,   140,   141,   170,
+     171,   105,   109,   157,     0,   178,   107,     3,   154,   155,
+     106,   103,   104,    76,   170,   171,   107,   145,   148,   149,
+     150,     1,     3,     4,     5,     7,     9,    10,    11,    12,
+      13,    14,    15,    16,    17,    18,    46,    64,    65,    66,
+      67,    70,    71,    91,    92,    95,    98,    99,   100,   104,
+     105,   108,   119,   120,   122,   123,   124,   125,   126,   127,
+     128,   129,   130,   131,   132,   133,   134,   135,   136,   138,
+     168,   169,   170,   171,   172,   173,   174,   175,   176,   156,
+     140,   170,     3,   106,   141,   159,   160,   161,   162,     3,
+     110,   122,   135,   139,   154,    76,   103,   108,   143,   107,
+     136,   166,   170,   148,   150,   108,   149,   114,   151,   152,
+     156,   104,   114,   105,   105,   105,     1,   168,   105,   139,
+     114,   104,   104,     3,   104,   138,   105,   122,   105,   122,
+     122,   138,   150,   163,    70,    71,   105,   109,   111,   112,
+      76,    77,    78,    79,    80,    81,    82,    83,    84,    85,
+      86,   137,   124,   100,   101,   102,    98,    99,    87,    88,
+      74,    75,    96,    97,    72,    73,    92,    94,    93,    89,
+      90,   115,   103,   104,   108,   172,   108,   168,   105,   109,
+     156,   158,   164,   165,   106,   103,   103,   106,   110,   108,
+     139,   155,   166,   167,   108,   139,   103,   104,   114,   168,
+     138,   173,   138,   104,    10,   138,   114,   168,   104,   104,
+     163,   106,   105,   158,   164,   106,   106,   121,   136,   138,
+       3,     3,   136,   124,   124,   124,   125,   125,   126,   126,
+     127,   127,   127,   127,   128,   128,   129,   130,   131,   132,
+     133,   138,   136,   108,   106,   159,   164,   110,   139,   165,
+     105,   109,     6,   161,     3,   103,   108,   152,   139,   106,
+     173,   106,   105,   106,   168,   106,   124,   103,   106,   110,
+     114,   106,   106,   110,   106,   159,   110,   139,   108,   166,
+     168,   106,   138,   168,   138,   168,   136,   135,   106,   110,
+       8,   168,   106,   106,   168,   168,   104
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_uint8 yyr1[] =
 {
-       0,   121,   122,   122,   122,   122,   122,   122,   122,   122,
-     123,   123,   123,   123,   123,   123,   123,   123,   124,   124,
-     125,   125,   125,   125,   125,   125,   126,   126,   126,   126,
-     126,   126,   127,   127,   128,   128,   128,   128,   129,   129,
-     129,   130,   130,   130,   131,   131,   131,   131,   131,   132,
-     132,   132,   133,   133,   134,   134,   135,   135,   136,   136,
-     137,   137,   138,   138,   139,   139,   140,   140,   140,   140,
-     140,   140,   140,   140,   140,   140,   140,   141,   141,   142,
-     143,   143,   143,   144,   144,   144,   144,   144,   144,   145,
-     145,   146,   146,   147,   147,   147,   148,   148,   148,   148,
-     148,   148,   148,   148,   148,   148,   148,   148,   148,   149,
-     149,   149,   150,   150,   151,   151,   152,   153,   153,   153,
-     153,   154,   154,   155,   155,   155,   156,   156,   156,   157,
-     157,   158,   158,   159,   159,   160,   160,   161,   161,   161,
-     161,   161,   161,   161,   162,   162,   162,   162,   163,   163,
-     164,   164,   165,   165,   166,   166,   166,   167,   167,   168,
-     168,   169,   169,   169,   170,   170,   170,   170,   170,   170,
-     170,   170,   170,   171,   171,   171,   172,   172,   173,   173,
-     173,   173,   173,   173,   173,   174,   174,   174,   175,   175,
-     175,   175,   176,   176,   177,   177,   178,   178,   179,   179,
-     179,   180,   180,   180,   180,   181,   181,   181,   181,   181,
-     182,   182,   183,   183,   184,   184,   184,   184
+       0,   118,   119,   119,   119,   119,   119,   119,   119,   119,
+     120,   120,   120,   120,   120,   120,   120,   120,   121,   121,
+     122,   122,   122,   122,   122,   122,   123,   123,   123,   123,
+     123,   123,   124,   124,   125,   125,   125,   125,   126,   126,
+     126,   127,   127,   127,   128,   128,   128,   128,   128,   129,
+     129,   129,   130,   130,   131,   131,   132,   132,   133,   133,
+     134,   134,   135,   135,   136,   136,   137,   137,   137,   137,
+     137,   137,   137,   137,   137,   137,   137,   138,   138,   139,
+     140,   140,   140,   141,   141,   141,   141,   142,   142,   143,
+     143,   144,   144,   144,   145,   145,   145,   145,   145,   145,
+     145,   145,   145,   145,   145,   146,   146,   146,   147,   147,
+     148,   148,   149,   150,   150,   151,   151,   152,   152,   152,
+     153,   153,   153,   154,   154,   155,   155,   156,   156,   157,
+     157,   157,   157,   157,   157,   157,   158,   158,   159,   159,
+     160,   160,   161,   161,   161,   162,   162,   163,   163,   164,
+     164,   164,   165,   165,   165,   165,   165,   165,   165,   165,
+     165,   166,   166,   166,   167,   167,   168,   168,   168,   168,
+     168,   168,   168,   169,   169,   169,   170,   170,   170,   170,
+     171,   171,   172,   172,   173,   173,   174,   174,   174,   175,
+     175,   175,   175,   176,   176,   176,   176,   176,   177,   177,
+     178,   178,   179,   179,   179,   179
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
@@ -1354,20 +1312,19 @@ static const yytype_int8 yyr2[] =
        3,     3,     1,     3,     1,     3,     1,     3,     1,     3,
        1,     3,     1,     5,     1,     3,     1,     1,     1,     1,
        1,     1,     1,     1,     1,     1,     1,     1,     3,     1,
-       2,     3,     2,     1,     2,     1,     2,     1,     2,     1,
-       3,     1,     3,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     1,     1,     1,     1,     5,
-       4,     2,     1,     1,     1,     2,     3,     2,     1,     2,
-       1,     1,     3,     1,     2,     3,     5,     4,     2,     1,
-       3,     1,     3,     1,     1,     2,     1,     1,     3,     4,
-       3,     4,     4,     3,     1,     2,     2,     3,     1,     2,
-       1,     3,     1,     3,     2,     2,     1,     1,     3,     1,
-       2,     1,     1,     2,     3,     2,     3,     3,     4,     2,
-       3,     3,     4,     1,     3,     4,     1,     3,     1,     1,
-       1,     1,     1,     1,     2,     3,     4,     3,     2,     3,
-       3,     4,     1,     2,     1,     2,     1,     2,     5,     7,
-       5,     5,     7,     6,     7,     3,     2,     2,     2,     3,
-       1,     2,     1,     1,     4,     3,     3,     2
+       2,     3,     2,     1,     2,     1,     2,     1,     3,     1,
+       3,     1,     1,     1,     1,     1,     1,     1,     1,     1,
+       1,     1,     1,     1,     1,     5,     4,     2,     1,     1,
+       1,     2,     3,     2,     1,     1,     3,     1,     2,     3,
+       5,     4,     2,     1,     3,     1,     3,     2,     1,     1,
+       3,     4,     3,     4,     4,     3,     1,     2,     1,     3,
+       1,     3,     2,     2,     1,     1,     3,     1,     2,     1,
+       1,     2,     3,     2,     3,     3,     4,     2,     3,     3,
+       4,     1,     3,     4,     1,     3,     1,     1,     1,     1,
+       1,     1,     2,     3,     4,     3,     2,     3,     3,     4,
+       1,     2,     1,     2,     1,     2,     5,     7,     5,     5,
+       7,     6,     7,     3,     2,     2,     2,     3,     1,     2,
+       1,     1,     4,     3,     3,     2
 };
 
 
@@ -2105,7 +2062,7 @@ yyreduce:
                                        { 
         fprintf(output_file, "Warning: No variable declared for type %s\n", (yyvsp[-1].string_value));
     }
-#line 2109 "src/parser.tab.c"
+#line 2066 "src/parser.tab.c"
     break;
 
   case 81: /* declaration: declaration_specifiers init_declarator_list SEMICOLON  */
@@ -2135,142 +2092,130 @@ yyreduce:
             var = strtok(NULL, ", ");
         }
     }
-#line 2139 "src/parser.tab.c"
+#line 2096 "src/parser.tab.c"
     break;
 
   case 83: /* declaration_specifiers: storage_class_specifier  */
 #line 300 "src/parser.y"
                                   {(yyval.string_value)=(yyvsp[0].string_value);}
-#line 2145 "src/parser.tab.c"
+#line 2102 "src/parser.tab.c"
     break;
 
   case 84: /* declaration_specifiers: storage_class_specifier declaration_specifiers  */
 #line 301 "src/parser.y"
                                                          { (yyval.string_value) = (char*) malloc(strlen((yyvsp[-1].string_value)) + strlen((yyvsp[0].string_value)) + 2);sprintf((yyval.string_value), "%s %s", (yyvsp[-1].string_value), (yyvsp[0].string_value)); }
-#line 2151 "src/parser.tab.c"
+#line 2108 "src/parser.tab.c"
     break;
 
   case 85: /* declaration_specifiers: type_specifier  */
 #line 302 "src/parser.y"
                          {(yyval.string_value)=(yyvsp[0].string_value);}
-#line 2157 "src/parser.tab.c"
+#line 2114 "src/parser.tab.c"
     break;
 
   case 86: /* declaration_specifiers: type_specifier declaration_specifiers  */
 #line 303 "src/parser.y"
                                                 { (yyval.string_value) = (char*) malloc(strlen((yyvsp[-1].string_value)) + strlen((yyvsp[0].string_value)) + 2);sprintf((yyval.string_value), "%s %s", (yyvsp[-1].string_value), (yyvsp[0].string_value)); }
-#line 2163 "src/parser.tab.c"
+#line 2120 "src/parser.tab.c"
     break;
 
-  case 87: /* declaration_specifiers: type_qualifier  */
-#line 304 "src/parser.y"
-                         {(yyval.string_value)=(yyvsp[0].string_value);}
-#line 2169 "src/parser.tab.c"
-    break;
-
-  case 88: /* declaration_specifiers: type_qualifier declaration_specifiers  */
-#line 305 "src/parser.y"
-                                                { (yyval.string_value) = (char*) malloc(strlen((yyvsp[-1].string_value)) + strlen((yyvsp[0].string_value)) + 2);sprintf((yyval.string_value), "%s %s", (yyvsp[-1].string_value), (yyvsp[0].string_value)); }
-#line 2175 "src/parser.tab.c"
-    break;
-
-  case 89: /* init_declarator_list: init_declarator  */
-#line 309 "src/parser.y"
+  case 87: /* init_declarator_list: init_declarator  */
+#line 307 "src/parser.y"
                           { (yyval.string_value) = strdup((yyvsp[0].string_value)); }
-#line 2181 "src/parser.tab.c"
+#line 2126 "src/parser.tab.c"
     break;
 
-  case 90: /* init_declarator_list: init_declarator_list COMMA init_declarator  */
-#line 310 "src/parser.y"
+  case 88: /* init_declarator_list: init_declarator_list COMMA init_declarator  */
+#line 308 "src/parser.y"
                                                      {
         (yyval.string_value) = (char*) malloc(strlen((yyvsp[-2].string_value)) + strlen((yyvsp[0].string_value)) + 3);
         sprintf((yyval.string_value), "%s, %s", (yyvsp[-2].string_value), (yyvsp[0].string_value));
     }
-#line 2190 "src/parser.tab.c"
+#line 2135 "src/parser.tab.c"
     break;
 
-  case 91: /* init_declarator: declarator  */
-#line 317 "src/parser.y"
+  case 89: /* init_declarator: declarator  */
+#line 315 "src/parser.y"
                      { (yyval.string_value) = (yyvsp[0].string_value); }
-#line 2196 "src/parser.tab.c"
+#line 2141 "src/parser.tab.c"
     break;
 
-  case 92: /* init_declarator: declarator ASSIGNMENT_OP initializer  */
-#line 318 "src/parser.y"
+  case 90: /* init_declarator: declarator ASSIGNMENT_OP initializer  */
+#line 316 "src/parser.y"
                                                { (yyval.string_value) = (yyvsp[-2].string_value); }
-#line 2202 "src/parser.tab.c"
+#line 2147 "src/parser.tab.c"
     break;
 
-  case 109: /* struct_or_union_specifier: struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE  */
-#line 344 "src/parser.y"
+  case 105: /* struct_or_union_specifier: struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE  */
+#line 340 "src/parser.y"
                                                                                 {
         add_symbol((yyvsp[-3].string_value), (yyvsp[-4].string_value)); 
     }
-#line 2210 "src/parser.tab.c"
+#line 2155 "src/parser.tab.c"
     break;
 
-  case 111: /* struct_or_union_specifier: struct_or_union IDENTIFIER  */
-#line 348 "src/parser.y"
+  case 107: /* struct_or_union_specifier: struct_or_union IDENTIFIER  */
+#line 344 "src/parser.y"
                                  {
         add_symbol((yyvsp[0].string_value), (yyvsp[-1].string_value)); 
     }
-#line 2218 "src/parser.tab.c"
+#line 2163 "src/parser.tab.c"
     break;
 
-  case 112: /* struct_or_union: KEYWORD_STRUCT  */
-#line 354 "src/parser.y"
+  case 108: /* struct_or_union: KEYWORD_STRUCT  */
+#line 350 "src/parser.y"
                      { (yyval.string_value) = strdup("struct"); }
-#line 2224 "src/parser.tab.c"
+#line 2169 "src/parser.tab.c"
     break;
 
-  case 113: /* struct_or_union: KEYWORD_UNION  */
-#line 355 "src/parser.y"
+  case 109: /* struct_or_union: KEYWORD_UNION  */
+#line 351 "src/parser.y"
                     { (yyval.string_value) = strdup("union"); }
-#line 2230 "src/parser.tab.c"
+#line 2175 "src/parser.tab.c"
     break;
 
-  case 126: /* enum_specifier: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE  */
-#line 386 "src/parser.y"
+  case 120: /* enum_specifier: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE  */
+#line 380 "src/parser.y"
                                                                          {
         add_symbol((yyvsp[-3].string_value), "enum");  
     }
-#line 2238 "src/parser.tab.c"
+#line 2183 "src/parser.tab.c"
     break;
 
-  case 128: /* enum_specifier: KEYWORD_ENUM IDENTIFIER  */
-#line 390 "src/parser.y"
+  case 122: /* enum_specifier: KEYWORD_ENUM IDENTIFIER  */
+#line 384 "src/parser.y"
                                   {
         add_symbol((yyvsp[0].string_value), "enum");  
     }
-#line 2246 "src/parser.tab.c"
+#line 2191 "src/parser.tab.c"
     break;
 
-  case 135: /* declarator: pointer direct_declarator  */
-#line 411 "src/parser.y"
+  case 127: /* declarator: pointer direct_declarator  */
+#line 400 "src/parser.y"
                                      {(yyval.string_value) = (char*) malloc(strlen((yyvsp[-1].string_value))+strlen((yyvsp[0].string_value)) + 1 );sprintf((yyval.string_value), "%s%s", (yyvsp[-1].string_value), (yyvsp[0].string_value));}
-#line 2252 "src/parser.tab.c"
+#line 2197 "src/parser.tab.c"
     break;
 
-  case 136: /* declarator: direct_declarator  */
-#line 412 "src/parser.y"
+  case 128: /* declarator: direct_declarator  */
+#line 401 "src/parser.y"
                             { (yyval.string_value) = strdup((yyvsp[0].string_value)); }
-#line 2258 "src/parser.tab.c"
+#line 2203 "src/parser.tab.c"
     break;
 
-  case 137: /* direct_declarator: IDENTIFIER  */
-#line 416 "src/parser.y"
+  case 129: /* direct_declarator: IDENTIFIER  */
+#line 405 "src/parser.y"
                      { (yyval.string_value) = strdup((yyvsp[0].string_value)); }
-#line 2264 "src/parser.tab.c"
+#line 2209 "src/parser.tab.c"
     break;
 
-  case 138: /* direct_declarator: LEFT_PAREN declarator RIGHT_PAREN  */
-#line 417 "src/parser.y"
+  case 130: /* direct_declarator: LEFT_PAREN declarator RIGHT_PAREN  */
+#line 406 "src/parser.y"
                                             { (yyval.string_value) = (yyvsp[-1].string_value); }
-#line 2270 "src/parser.tab.c"
+#line 2215 "src/parser.tab.c"
     break;
 
-  case 139: /* direct_declarator: direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET  */
-#line 418 "src/parser.y"
+  case 131: /* direct_declarator: direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET  */
+#line 407 "src/parser.y"
                                                                            { 
         char* result = (char*)malloc(strlen((yyvsp[-3].string_value)) + 2);
 		char *p = "[";
@@ -2278,11 +2223,11 @@ yyreduce:
 		strcat(result,(yyvsp[-3].string_value));
         (yyval.string_value) = result; 
     }
-#line 2282 "src/parser.tab.c"
+#line 2227 "src/parser.tab.c"
     break;
 
-  case 140: /* direct_declarator: direct_declarator LEFT_BRACKET RIGHT_BRACKET  */
-#line 425 "src/parser.y"
+  case 132: /* direct_declarator: direct_declarator LEFT_BRACKET RIGHT_BRACKET  */
+#line 414 "src/parser.y"
                                                        { 
         char* result = (char*)malloc(strlen((yyvsp[-2].string_value)) + 2);
 		char *p="[";
@@ -2290,77 +2235,65 @@ yyreduce:
 		strcat(result,(yyvsp[-2].string_value));
         (yyval.string_value) = result; 
     }
-#line 2294 "src/parser.tab.c"
+#line 2239 "src/parser.tab.c"
     break;
 
-  case 141: /* direct_declarator: direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN  */
-#line 432 "src/parser.y"
+  case 133: /* direct_declarator: direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN  */
+#line 421 "src/parser.y"
                                                                        { (yyval.string_value) = (yyvsp[-3].string_value); }
-#line 2300 "src/parser.tab.c"
+#line 2245 "src/parser.tab.c"
     break;
 
-  case 142: /* direct_declarator: direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN  */
-#line 433 "src/parser.y"
+  case 134: /* direct_declarator: direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN  */
+#line 422 "src/parser.y"
                                                                    { (yyval.string_value) = (yyvsp[-3].string_value); }
-#line 2306 "src/parser.tab.c"
+#line 2251 "src/parser.tab.c"
     break;
 
-  case 143: /* direct_declarator: direct_declarator LEFT_PAREN RIGHT_PAREN  */
-#line 434 "src/parser.y"
+  case 135: /* direct_declarator: direct_declarator LEFT_PAREN RIGHT_PAREN  */
+#line 423 "src/parser.y"
                                                    { (yyval.string_value) = (yyvsp[-2].string_value); }
-#line 2312 "src/parser.tab.c"
+#line 2257 "src/parser.tab.c"
     break;
 
-  case 144: /* pointer: MULTIPLY_OP  */
-#line 438 "src/parser.y"
+  case 136: /* pointer: MULTIPLY_OP  */
+#line 427 "src/parser.y"
                       { (yyval.string_value)="*";}
-#line 2318 "src/parser.tab.c"
+#line 2263 "src/parser.tab.c"
     break;
 
-  case 145: /* pointer: MULTIPLY_OP type_qualifier_list  */
-#line 439 "src/parser.y"
-                                          { (yyval.string_value) = "*";}
-#line 2324 "src/parser.tab.c"
-    break;
-
-  case 146: /* pointer: MULTIPLY_OP pointer  */
-#line 440 "src/parser.y"
+  case 137: /* pointer: MULTIPLY_OP pointer  */
+#line 428 "src/parser.y"
                               { (yyval.string_value) = (char*) malloc(strlen((yyvsp[0].string_value)) + 2); sprintf((yyval.string_value), "*%s", (yyvsp[0].string_value));  }
-#line 2330 "src/parser.tab.c"
+#line 2269 "src/parser.tab.c"
     break;
 
-  case 147: /* pointer: MULTIPLY_OP type_qualifier_list pointer  */
-#line 441 "src/parser.y"
-                                                  {(yyval.string_value) = "*";}
-#line 2336 "src/parser.tab.c"
-    break;
-
-  case 214: /* function_definition: declaration_specifiers declarator declaration_list compound_statement  */
-#line 574 "src/parser.y"
+  case 202: /* function_definition: declaration_specifiers declarator declaration_list compound_statement  */
+#line 556 "src/parser.y"
                                                                                 {add_symbol((yyvsp[-2].string_value),"function");}
-#line 2342 "src/parser.tab.c"
+#line 2275 "src/parser.tab.c"
     break;
 
-  case 215: /* function_definition: declaration_specifiers declarator compound_statement  */
-#line 575 "src/parser.y"
+  case 203: /* function_definition: declaration_specifiers declarator compound_statement  */
+#line 557 "src/parser.y"
                                                                {(yyval.string_value) = (char*) malloc(strlen((yyvsp[-2].string_value)) + strlen("function") + 1);sprintf((yyval.string_value), "%s function", (yyvsp[-2].string_value)); add_symbol((yyvsp[-1].string_value),(yyval.string_value) );}
-#line 2348 "src/parser.tab.c"
+#line 2281 "src/parser.tab.c"
     break;
 
-  case 216: /* function_definition: declarator declaration_list compound_statement  */
-#line 576 "src/parser.y"
+  case 204: /* function_definition: declarator declaration_list compound_statement  */
+#line 558 "src/parser.y"
                                                          {add_symbol((yyvsp[-2].string_value),"function");}
-#line 2354 "src/parser.tab.c"
+#line 2287 "src/parser.tab.c"
     break;
 
-  case 217: /* function_definition: declarator compound_statement  */
-#line 577 "src/parser.y"
+  case 205: /* function_definition: declarator compound_statement  */
+#line 559 "src/parser.y"
                                         {add_symbol((yyvsp[-1].string_value),"function");}
-#line 2360 "src/parser.tab.c"
+#line 2293 "src/parser.tab.c"
     break;
 
 
-#line 2364 "src/parser.tab.c"
+#line 2297 "src/parser.tab.c"
 
       default: break;
     }
@@ -2584,7 +2517,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 580 "src/parser.y"
+#line 562 "src/parser.y"
 
 
 /* ===== Helpers & driver ===== */

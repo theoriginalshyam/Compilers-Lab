@@ -85,8 +85,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "false"         { print_token("KEYWORD_FALSE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_FALSE; }
 "static"        { print_token("KEYWORD_STATIC", yytext); yylval.string_value = strdup(yytext); return KEYWORD_STATIC; }
 "extern"        { print_token("KEYWORD_EXTERN", yytext); yylval.string_value = strdup(yytext); return KEYWORD_EXTERN; }
-"const"         { print_token("KEYWORD_CONST", yytext); yylval.string_value = strdup(yytext); return KEYWORD_CONST; }
-"volatile"      { print_token("KEYWORD_VOLATILE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_VOLATILE; }
 "struct"        { print_token("KEYWORD_STRUCT", yytext); yylval.string_value = strdup(yytext); return KEYWORD_STRUCT; }
 "union"         { print_token("KEYWORD_UNION", yytext); yylval.string_value = strdup(yytext); return KEYWORD_UNION; }
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_TYPEDEF; }
@@ -101,7 +99,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "double"         { print_token("TYPE_DOUBLE", yytext); yylval.string_value = strdup(yytext); return TYPE_DOUBLE; }
 "void"           { print_token("TYPE_VOID", yytext); yylval.string_value = strdup(yytext); return TYPE_VOID; }
 "unsigned"       { print_token("TYPE_UNSIGNED", yytext); yylval.string_value = strdup(yytext); return TYPE_UNSIGNED; }
-"auto"           { print_token("TYPE_AUTO", yytext); yylval.string_value = strdup(yytext); return TYPE_AUTO; }
 
 {HEX}            { print_token("NUMBER_HEX", yytext); yylval.string_value = strdup(yytext); return NUMBER_HEX; }
 {OCT}            { print_token("NUMBER_OCT", yytext); yylval.string_value = strdup(yytext); return NUMBER_OCT; }
