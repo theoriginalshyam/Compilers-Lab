@@ -10,6 +10,6 @@ Symbol                         Type
 ---------------------------------------------------------------------------------
 Point                          struct
 Point                          struct
-Point                          struct*
+Point                          struct
 pp                             struct*
 use_struct                     void function

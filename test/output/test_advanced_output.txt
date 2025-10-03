@@ -10,7 +10,7 @@ Symbol                         Type
 ---------------------------------------------------------------------------------
 factorial                      int function
 sum                            int function
-*,createArray                  int function
+*createArray                   int function
 arr                            int*
 fp                             int*
 uint                           typedef unsigned int

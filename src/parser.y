@@ -271,28 +271,33 @@ declaration
     | declaration_specifiers init_declarator_list SEMICOLON {
         char *var = strtok($2, ", "); 
         while (var) {
-		int cnt=0;
-			while(var[0]=='['){
-				var+=1;
-				++cnt;
-			}
-			if(cnt>0){
-                char temp[8]="array";
-                sprintf(temp + strlen(temp), " %d-D ", cnt);
-                char *st=(char *)malloc(strlen(temp)+strlen($1)+1);
-                strcpy(st,temp);
-                strcat(st,$1);
-                $1=st;
-            }
             int count = 0;
             while (var[0] == '*') {
                 count++;
                 var += 1;
-                strcat($1, "*");
             }
-            if (count == 0) {
-                add_symbol(var, $1);  
+		    int cnt = 0;
+			while(var[0] == '['){
+				var += 1;
+				++cnt;
+			}
+            char* st;
+			if(cnt > 0){
+                char temp[8] = "array";
+                sprintf(temp + strlen(temp), " %d-D ", cnt);
+                st = (char*)malloc(strlen(temp) + strlen($1) + 1);
+                strcpy(st, temp);
+                strcat(st, $1);
+            } else {
+                st = (char*)malloc(strlen($1) + 1);
+                strcpy(st, $1);
             }
+            char* stst = (char*)malloc(strlen(st) + count + 1);
+            strcpy(stst, st);
+            for (int i = 0; i < count; i++) {
+                strcat(stst, "*");
+            }
+            add_symbol(var, stst);
             var = strtok(NULL, ", ");
         }
     }
@@ -411,7 +416,7 @@ type_qualifier
 	;
 
 declarator
-	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 2 );sprintf($$, "%s,%s", $1, $2);}
+	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 1 );sprintf($$, "%s%s", $1, $2);}
 	| direct_declarator { $$ = strdup($1); }
 	;
 
@@ -420,7 +425,7 @@ direct_declarator
 	| LEFT_PAREN declarator RIGHT_PAREN { $$ = $2; } 
 	| direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
         char* result = (char*)malloc(strlen($1) + 2);
-		char *p="[";
+		char *p = "[";
 		strcpy(result,p);
 		strcat(result,$1);
         $$ = result; 
