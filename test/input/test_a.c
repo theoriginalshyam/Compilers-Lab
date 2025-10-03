@@ -1,5 +1,15 @@
-int x = 5;
-x int ;ew32 342
-char c = '5';
-int f = "Hello, World!";
-string s;
+void func(int a, int b);
+
+int * a, b, c;
+int ***a, c[][][], b;
+
+
+int x;
+int y;
+char c;
+
+int main(void) {
+    return 0;
+}
+
+int*** f(int x, int y);

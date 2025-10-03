@@ -1,2 +1,0 @@
-Error: syntax error, unexpected IDENTIFIER
-Error: syntax error, unexpected IDENTIFIER

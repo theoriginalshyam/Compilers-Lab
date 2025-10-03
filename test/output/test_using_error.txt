@@ -1,3 +1,0 @@
-Error: syntax error, unexpected KEYWORD_NAMESPACE
-Error: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
-Error: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
