@@ -23,18 +23,15 @@ typedef struct {
 Symbol symbol_table[MAX_SYMBOLS];
 int symbol_count = 0;
 
-char current_param_types[1024] = "";
-int is_function_declarator = 0;
-
-// Add a global flag to track if we're in a function declaration context
-int in_function_declaration = 0;
-
 void add_symbol(char *name, char *type);
 char* extract_function_name(char* declarator);
 char* build_function_signature(char* return_type, char* param_types);
 void parse_variable_declarations(char* base_type, char* declarator_list);
 void parse_single_variable(char* base_type, char* declarator);
 void display_symbol_table();
+int has_parameter_list(char* declarator);
+char* extract_parameter_types(char* declarator);
+char* extract_return_type_with_pointers(char* base_type, char* declarator);
 
 void add_symbol(char *name, char *type) {
     if (symbol_count < MAX_SYMBOLS && name && type && 
@@ -58,8 +55,11 @@ char* extract_function_name(char* declarator) {
     if (!declarator) return NULL;
     char* temp = strdup(declarator);
     char* name = temp;
+    
+    // Skip leading asterisks (these are part of return type, not function name)
     while (*name == '*') name++;
 
+    // Skip array brackets that come before the function name
     while (*name == '[') {
         while (*name && *name != ']') name++;
         if (*name == ']') name++;
@@ -91,16 +91,40 @@ char* extract_function_name(char* declarator) {
     }
 }
 
+// Enhanced function to build complete function signature including return type pointers
 char* build_function_signature(char* return_type, char* param_types) {
     char* signature = (char*)malloc(strlen(return_type) + strlen(param_types) + 50);
     
     if (strlen(param_types) == 0) {
         sprintf(signature, "() -> %s function", return_type);
     } else {
-        sprintf(signature, "%s -> %s function", param_types, return_type);
+        sprintf(signature, "(%s) -> %s function", param_types, return_type);
     }
     
     return signature;
+}
+
+// New function to extract return type including pointer levels from declarator
+char* extract_return_type_with_pointers(char* base_type, char* declarator) {
+    if (!declarator || !base_type) return strdup(base_type ? base_type : "int");
+    
+    // Count leading asterisks in declarator (these modify the return type)
+    int pointer_count = 0;
+    char* ptr = declarator;
+    while (*ptr == '*') {
+        pointer_count++;
+        ptr++;
+    }
+    
+    // Build the complete return type
+    char* complete_type = (char*)malloc(strlen(base_type) + pointer_count + 5);
+    strcpy(complete_type, base_type);
+    
+    for (int i = 0; i < pointer_count; i++) {
+        strcat(complete_type, "*");
+    }
+    
+    return complete_type;
 }
 
 void parse_variable_declarations(char* base_type, char* declarator_list) {
@@ -209,6 +233,50 @@ void display_symbol_table() {
     for (int i = 0; i < symbol_count; i++) {
         fprintf(output_file, "%-30s %s\n", symbol_table[i].name, symbol_table[i].type);
     }
+}
+
+// New helper function to check if declarator has parameter list
+int has_parameter_list(char* declarator) {
+    if (!declarator) return 0;
+    
+    // Look for pattern: identifier(...) but not identifier[...]
+    char* paren = strchr(declarator, '(');
+    if (!paren) return 0;
+    
+    // Make sure it's not part of array syntax like func()[10]
+    char* bracket = strchr(declarator, '[');
+    if (bracket && bracket < paren) return 0;
+    
+    return 1;
+}
+
+// Extract parameter types from declarator for function signatures
+char* extract_parameter_types(char* declarator) {
+    if (!declarator) return strdup("");
+    
+    char* paren_start = strchr(declarator, '(');
+    if (!paren_start) return strdup("");
+    
+    char* paren_end = strrchr(declarator, ')');
+    if (!paren_end || paren_end <= paren_start) return strdup("");
+    
+    int param_len = paren_end - paren_start - 1;
+    if (param_len <= 0) return strdup("");
+    
+    char* params = (char*)malloc(param_len + 1);
+    strncpy(params, paren_start + 1, param_len);
+    params[param_len] = '\0';
+    
+    // Clean up whitespace
+    char* clean = params;
+    while (*clean && isspace(*clean)) clean++;
+    
+    if (strlen(clean) == 0) {
+        free(params);
+        return strdup("");
+    }
+    
+    return params;
 }
 
 %}
@@ -420,20 +488,55 @@ declaration
         fprintf(output_file, "Warning: No variable declared for type %s\n", $1);
     }
     | declaration_specifiers init_declarator_list SEMICOLON {
-        // Handle function declarations vs variable declarations
-        if (in_function_declaration) {
-            char* func_name = extract_function_name($2);
-            if (func_name) {
-                char* signature = build_function_signature($1, current_param_types);
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
+        // Semantic analysis: check each declarator in the list
+        char* base_type = $1;
+        char* declarator_list = $2;
+        
+        // Parse comma-separated declarators
+        char* list_copy = strdup(declarator_list);
+        char* current_pos = list_copy;
+        
+        while (current_pos && *current_pos) {
+            char* next_comma = strchr(current_pos, ',');
+            if (next_comma) {
+                *next_comma = '\0';
             }
-            is_function_declarator = 0;
-            in_function_declaration = 0;
-            strcpy(current_param_types, "");
-        } else {
-            parse_variable_declarations($1, $2);
+            
+            char* declarator = current_pos;
+            while (*declarator && isspace(*declarator)) declarator++;
+            
+            int len = strlen(declarator);
+            while (len > 0 && isspace(declarator[len-1])) {
+                declarator[--len] = '\0';
+            }
+            
+            if (len > 0) {
+                if (has_parameter_list(declarator) && strstr(declarator, "=") == NULL) {
+                    // This looks like a function declaration
+                    char* func_name = extract_function_name(declarator);
+                    if (func_name) {
+                        char* param_types = extract_parameter_types(declarator);
+                        char* return_type = extract_return_type_with_pointers(base_type, declarator);
+                        char* signature = build_function_signature(return_type, param_types);
+                        add_symbol(strdup(func_name), signature);
+                        free(func_name);
+                        free(param_types);
+                        free(return_type);
+                    }
+                } else {
+                    // This is a variable declaration
+                    parse_single_variable(base_type, declarator);
+                }
+            }
+            
+            if (next_comma) {
+                current_pos = next_comma + 1;
+            } else {
+                break;
+            }
         }
+        
+        free(list_copy);
     }
     | error SEMICOLON
     ;
@@ -446,26 +549,26 @@ declaration_specifiers
 	;
 
 init_declarator_list
-	: init_declarator { $$ = strdup($1); }
-	| init_declarator_list COMMA init_declarator {
+    : init_declarator { 
+        $$ = strdup($1); 
+        // Reset the flag after processing each declarator
+    }
+    | init_declarator_list COMMA init_declarator {
         $$ = (char*) malloc(strlen($1) + strlen($3) + 3);
         sprintf($$, "%s, %s", $1, $3);
+        // Don't carry over function declarator flag between comma-separated declarators
     }
-	;
+    ;
 
 init_declarator
-	: declarator { 
+    : declarator { 
         $$ = $1; 
-        if (is_function_declarator) {
-            in_function_declaration = 1;
-        }
     }  
-	| declarator ASSIGNMENT_OP initializer { 
+    | declarator ASSIGNMENT_OP initializer { 
         $$ = $1; 
-        is_function_declarator = 0;
-        in_function_declaration = 0;
+        // If there's an initializer, it's definitely not a function declaration
     }     
-	;
+    ;
 
 storage_class_specifier
 	: KEYWORD_TYPEDEF
@@ -554,7 +657,9 @@ declarator
 
 direct_declarator
     : IDENTIFIER { $$ = strdup($1); }
-    | LEFT_PAREN declarator RIGHT_PAREN { $$ = $2; }
+    | LEFT_PAREN declarator RIGHT_PAREN { 
+        $$ = $2; 
+    }
     | direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
         char* result = (char*)malloc(strlen($1) + 4);
         sprintf(result, "%s[]", $1);
@@ -566,18 +671,19 @@ direct_declarator
         $$ = result; 
     }
     | direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { 
-        is_function_declarator = 1;
-        $$ = $1; 
+        char* result = (char*)malloc(strlen($1) + strlen($3) + 10);
+        sprintf(result, "%s(%s)", $1, $3);
+        $$ = result; 
     }
     | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { 
-        is_function_declarator = 1;
-        strcpy(current_param_types, "");
-        $$ = $1; 
+        char* result = (char*)malloc(strlen($1) + strlen($3) + 10);
+        sprintf(result, "%s(%s)", $1, $3);
+        $$ = result; 
     }
     | direct_declarator LEFT_PAREN RIGHT_PAREN { 
-        is_function_declarator = 1;
-        strcpy(current_param_types, "");
-        $$ = $1; 
+        char* result = (char*)malloc(strlen($1) + 10);
+        sprintf(result, "%s()", $1);
+        $$ = result; 
     }
     ;
 
@@ -589,12 +695,10 @@ pointer
 parameter_type_list
     : parameter_list { 
         $$ = strdup($1); 
-        strcpy(current_param_types, $1);
     }
     | parameter_list COMMA ELLIPSIS { 
         $$ = (char*)malloc(strlen($1) + 10);
         sprintf($$, "%s, ...", $1);
-        strcpy(current_param_types, $$);
     }
     ;
 
@@ -610,10 +714,64 @@ parameter_list
 
 parameter_declaration
     : declaration_specifiers declarator { 
-        $$ = strdup($1); 
+        // Build the full type including pointers and arrays from the declarator
+        char* full_type = (char*)malloc(strlen($1) + strlen($2) + 20);
+        
+        // Count asterisks in declarator for pointer levels
+        int pointer_count = 0;
+        char* ptr = $2;
+        while (*ptr == '*') {
+            pointer_count++;
+            ptr++;
+        }
+        
+        // Count array brackets
+        int array_count = 0;
+        char* array_ptr = $2;
+        while ((array_ptr = strstr(array_ptr, "[]")) != NULL) {
+            array_count++;
+            array_ptr += 2;
+        }
+        
+        strcpy(full_type, $1);
+        for (int i = 0; i < pointer_count; i++) {
+            strcat(full_type, "*");
+        }
+        for (int i = 0; i < array_count; i++) {
+            strcat(full_type, "[]");
+        }
+        
+        $$ = full_type;
     }
     | declaration_specifiers abstract_declarator { 
-        $$ = strdup($1); 
+        // Handle abstract declarators (like int*, int***, int[], etc.)
+        char* full_type = (char*)malloc(strlen($1) + strlen($2) + 20);
+        
+        // Count asterisks in abstract declarator
+        int pointer_count = 0;
+        char* ptr = $2;
+        while (*ptr == '*') {
+            pointer_count++;
+            ptr++;
+        }
+        
+        // Count array brackets in abstract declarator
+        int array_count = 0;
+        char* array_ptr = $2;
+        while ((array_ptr = strstr(array_ptr, "[]")) != NULL) {
+            array_count++;
+            array_ptr += 2;
+        }
+        
+        strcpy(full_type, $1);
+        for (int i = 0; i < pointer_count; i++) {
+            strcat(full_type, "*");
+        }
+        for (int i = 0; i < array_count; i++) {
+            strcat(full_type, "[]");
+        }
+        
+        $$ = full_type;
     }
     | declaration_specifiers { 
         $$ = strdup($1); 
@@ -730,84 +888,56 @@ external_declaration
 
 function_definition
     : declaration_specifiers declarator declaration_list compound_statement {
-        if (is_function_declarator) {
-            char* func_name = extract_function_name($2);
-            if (func_name && strlen(func_name) > 0) {
-                char* signature = build_function_signature($1, current_param_types);
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
-            }
-        } else {
-            char* func_name = extract_function_name($2);
-            if (func_name && strlen(func_name) > 0) {
-                char* signature = (char*)malloc(strlen($1) + 20);
-                sprintf(signature, "%s function", $1);
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
-            }
+        // This is definitely a function definition
+        char* func_name = extract_function_name($2);
+        if (func_name && strlen(func_name) > 0) {
+            char* param_types = extract_parameter_types($2);
+            char* return_type = extract_return_type_with_pointers($1, $2);
+            char* signature = build_function_signature(return_type, param_types);
+            add_symbol(strdup(func_name), signature);
+            free(func_name);
+            free(param_types);
+            free(return_type);
         }
-        is_function_declarator = 0;
-        in_function_declaration = 0;
-        strcpy(current_param_types, "");
     }
     | declaration_specifiers declarator compound_statement {
-        if (is_function_declarator) {
-            char* func_name = extract_function_name($2);
-            if (func_name && strlen(func_name) > 0) {
-                char* signature = build_function_signature($1, current_param_types);
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
-            }
-        } else {
-            char* func_name = extract_function_name($2);
-            if (func_name && strlen(func_name) > 0) {
-                char* signature = (char*)malloc(strlen($1) + 20);
-                sprintf(signature, "%s function", $1); 
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
-            }
+        // This is definitely a function definition
+        char* func_name = extract_function_name($2);
+        if (func_name && strlen(func_name) > 0) {
+            char* param_types = extract_parameter_types($2);
+            char* return_type = extract_return_type_with_pointers($1, $2);
+            char* signature = build_function_signature(return_type, param_types);
+            add_symbol(strdup(func_name), signature);
+            free(func_name);
+            free(param_types);
+            free(return_type);
         }
-        is_function_declarator = 0;
-        in_function_declaration = 0;
-        strcpy(current_param_types, "");
     }
     | declarator declaration_list compound_statement {
-        if (is_function_declarator) {
-            char* func_name = extract_function_name($1);
-            if (func_name && strlen(func_name) > 0) {
-                char* signature = build_function_signature("int", current_param_types);
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
-            }
-        } else {
-            char* func_name = extract_function_name($1);
-            if (func_name && strlen(func_name) > 0) {
-                add_symbol(strdup(func_name), strdup("int function"));
-                free(func_name);
-            }
+        // K&R style function definition (default return type is int)
+        char* func_name = extract_function_name($1);
+        if (func_name && strlen(func_name) > 0) {
+            char* param_types = extract_parameter_types($1);
+            char* return_type = extract_return_type_with_pointers("int", $1);
+            char* signature = build_function_signature(return_type, param_types);
+            add_symbol(strdup(func_name), signature);
+            free(func_name);
+            free(param_types);
+            free(return_type);
         }
-        is_function_declarator = 0;
-        in_function_declaration = 0;
-        strcpy(current_param_types, "");
     }
     | declarator compound_statement {
-        if (is_function_declarator) {
-            char* func_name = extract_function_name($1);
-            if (func_name && strlen(func_name) > 0) {
-                char* signature = build_function_signature("int", current_param_types);
-                add_symbol(strdup(func_name), signature);
-                free(func_name);
-            }
-        } else {
-            char* func_name = extract_function_name($1);
-            if (func_name && strlen(func_name) > 0) {
-                add_symbol(strdup(func_name), strdup("int function"));
-                free(func_name);
-            }
+        // K&R style function definition (default return type is int)
+        char* func_name = extract_function_name($1);
+        if (func_name && strlen(func_name) > 0) {
+            char* param_types = extract_parameter_types($1);
+            char* return_type = extract_return_type_with_pointers("int", $1);
+            char* signature = build_function_signature(return_type, param_types);
+            add_symbol(strdup(func_name), signature);
+            free(func_name);
+            free(param_types);
+            free(return_type);
         }
-        is_function_declarator = 0;
-        in_function_declaration = 0;
-        strcpy(current_param_types, "");
     }
     ;
 

@@ -1,0 +1,15 @@
+Warning: No variable declared for type struct
+
+
+---------------------------------------------------------------------------------
+
+Symbol Table:
+
+---------------------------------------------------------------------------------
+Symbol                         Type
+---------------------------------------------------------------------------------
+Point                          struct
+Point                          struct
+Point                          struct
+pp                             struct*
+use_struct                     () -> void function

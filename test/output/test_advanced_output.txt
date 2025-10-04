@@ -1,0 +1,25 @@
+Warning: No variable declared for type enum
+
+
+---------------------------------------------------------------------------------
+
+Symbol Table:
+
+---------------------------------------------------------------------------------
+Symbol                         Type
+---------------------------------------------------------------------------------
+factorial                      (int) -> int function
+sum                            (int, ...) -> int function
+createArray                    (unsigned int) -> int* function
+arr                            int*
+fp                             (int x int) -> int* function
+uint                           typedef unsigned int
+y                              int
+Color                          enum
+Data                           union
+data                           union
+counter                        int
+val                            int
+p1                             int*
+p2                             int**
+matrix                         int[][]

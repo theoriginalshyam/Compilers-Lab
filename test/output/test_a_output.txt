@@ -1,0 +1,27 @@
+
+
+---------------------------------------------------------------------------------
+
+Symbol Table:
+
+---------------------------------------------------------------------------------
+Symbol                         Type
+---------------------------------------------------------------------------------
+func                           (int x int) -> void function
+a                              int*
+b                              int
+c                              int
+a                              int***
+c                              int[][][]
+b                              int
+x                              int
+y                              int
+c                              char
+main                           (void) -> int function
+a                              int
+f                              (int[] x int) -> int*** function
+func2                          (int x int) -> int function
+main                           () -> int function
+a                              int*[]
+a                              int*[]
+main                           () -> int function

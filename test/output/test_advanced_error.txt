@@ -1,0 +1,16 @@
+Error: syntax error, unexpected KEYWORD_CLASS
+Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected TYPE_INT
+Error: syntax error, unexpected TYPE_INT
+Error: syntax error, unexpected RIGHT_PAREN, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected KEYWORD_NEW
+Error: syntax error, unexpected IDENTIFIER
+Error: syntax error, unexpected LEFT_BRACE, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected KEYWORD_DELETE
+Error: syntax error, unexpected IDENTIFIER
+Error: syntax error, unexpected IDENTIFIER
+Error: syntax error, unexpected BITWISE_AND_OP, expecting IDENTIFIER or MULTIPLY_OP or SEMICOLON or LEFT_PAREN
+Error: syntax error, unexpected IDENTIFIER
+Error: syntax error, unexpected IDENTIFIER
+Error: syntax error, unexpected KEYWORD_DO
+Error: syntax error, unexpected KEYWORD_RETURN
