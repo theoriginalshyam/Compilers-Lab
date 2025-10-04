@@ -887,8 +887,8 @@ external_declaration
 	;
 
 function_definition
-    : declaration_specifiers declarator declaration_list compound_statement {
-        // This is definitely a function definition
+    : declaration_specifiers declarator {
+        // Add function to symbol table immediately after parsing declarator
         char* func_name = extract_function_name($2);
         if (func_name && strlen(func_name) > 0) {
             char* param_types = extract_parameter_types($2);
@@ -899,9 +899,9 @@ function_definition
             free(param_types);
             free(return_type);
         }
-    }
-    | declaration_specifiers declarator compound_statement {
-        // This is definitely a function definition
+    } declaration_list compound_statement
+    | declaration_specifiers declarator {
+        // Add function to symbol table immediately after parsing declarator
         char* func_name = extract_function_name($2);
         if (func_name && strlen(func_name) > 0) {
             char* param_types = extract_parameter_types($2);
@@ -912,8 +912,8 @@ function_definition
             free(param_types);
             free(return_type);
         }
-    }
-    | declarator declaration_list compound_statement {
+    } compound_statement
+    | declarator {
         // K&R style function definition (default return type is int)
         char* func_name = extract_function_name($1);
         if (func_name && strlen(func_name) > 0) {
@@ -925,8 +925,8 @@ function_definition
             free(param_types);
             free(return_type);
         }
-    }
-    | declarator compound_statement {
+    } declaration_list compound_statement
+    | declarator {
         // K&R style function definition (default return type is int)
         char* func_name = extract_function_name($1);
         if (func_name && strlen(func_name) > 0) {
@@ -938,7 +938,7 @@ function_definition
             free(param_types);
             free(return_type);
         }
-    }
+    } compound_statement
     ;
 
 %%

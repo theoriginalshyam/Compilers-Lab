@@ -7,9 +7,9 @@ Symbol Table:
 ---------------------------------------------------------------------------------
 Symbol                         Type
 ---------------------------------------------------------------------------------
+arr_ptr                        () -> void function
 arr                            int[]
 str                            char[]
 c                              char
 p                              int*
 pp                             int**
-arr_ptr                        () -> void function

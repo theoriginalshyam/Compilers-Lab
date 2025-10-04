@@ -8,6 +8,6 @@ Symbol Table:
 Symbol                         Type
 ---------------------------------------------------------------------------------
 sum                            (int x int) -> int function
+call_example                   () -> void function
 r                              int
 s                              int
-call_example                   () -> void function

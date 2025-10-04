@@ -177,7 +177,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 288 "src/parser.y"
+#line 287 "src/parser.y"
 
     char* string_value;
 

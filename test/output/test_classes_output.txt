@@ -8,7 +8,7 @@ Symbol Table:
 Symbol                         Type
 ---------------------------------------------------------------------------------
 tp                             int
+main                           () -> int function
 a                              int
 b                              int
 tp                             int
-main                           () -> int function
