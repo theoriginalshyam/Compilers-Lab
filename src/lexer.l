@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "parser.tab.h"
+#include "symboltable.hpp"
 
 int num_line = 1;
 FILE *output_file, *error_file;
@@ -103,7 +104,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {HEX}            { print_token("NUMBER_HEX", yytext); yylval.string_value = strdup(yytext); return NUMBER_HEX; }
 {OCT}            { print_token("NUMBER_OCT", yytext); yylval.string_value = strdup(yytext); return NUMBER_OCT; }
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); yylval.string_value = strdup(yytext); return NUMBER_FLOAT; }
-{INT}            { print_token("NUMBER_INT", yytext); yylval.string_value = strdup(yytext); return NUMBER_INT; }
+{INT}            { print_token("NUMBER_INT", yytext); yylval.int_value = atoi(yytext); return NUMBER_INT; }
 
 {CHAR_LITERAL}           { print_token("CHAR_LITERAL", yytext); yylval.string_value = strdup(yytext); return CHAR_LITERAL; }
 {UNMATCHED_CHAR} { print_error("Unmatched character", yytext, num_line); }
@@ -111,7 +112,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
 
-{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.string_value = strdup(yytext); return IDENTIFIER; }
+{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.symbol = new Symbol(yytext); return IDENTIFIER; }
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); yylval.string_value = strdup(yytext); return DECREMENT_OP; }

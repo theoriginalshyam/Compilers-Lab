@@ -17,7 +17,6 @@ LEXER_C = $(SRC_DIR)/lex.yy.c
 PARSER_C = $(SRC_DIR)/parser.tab.c
 PARSER_H = $(SRC_DIR)/parser.tab.h
 
-
 # Output binary
 PARSER_BIN = $(SRC_DIR)/parser
 

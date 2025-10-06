@@ -1,2 +1,0 @@
-Error: syntax error, unexpected NUMBER_INT, expecting COMMA or SEMICOLON
-Error: syntax error, unexpected SEMICOLON, expecting COMMA or RIGHT_PAREN

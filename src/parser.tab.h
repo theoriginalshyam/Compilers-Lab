@@ -55,120 +55,112 @@ extern int yydebug;
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
     IDENTIFIER = 258,              /* IDENTIFIER  */
-    CHAR_LITERAL = 259,            /* CHAR_LITERAL  */
-    STRING_LITERAL = 260,          /* STRING_LITERAL  */
-    ELLIPSIS = 261,                /* ELLIPSIS  */
-    KEYWORD_IF = 262,              /* KEYWORD_IF  */
-    KEYWORD_ELSE = 263,            /* KEYWORD_ELSE  */
-    KEYWORD_FOR = 264,             /* KEYWORD_FOR  */
-    KEYWORD_WHILE = 265,           /* KEYWORD_WHILE  */
-    KEYWORD_DO = 266,              /* KEYWORD_DO  */
-    KEYWORD_SWITCH = 267,          /* KEYWORD_SWITCH  */
-    KEYWORD_CASE = 268,            /* KEYWORD_CASE  */
-    KEYWORD_DEFAULT = 269,         /* KEYWORD_DEFAULT  */
-    KEYWORD_BREAK = 270,           /* KEYWORD_BREAK  */
-    KEYWORD_CONTINUE = 271,        /* KEYWORD_CONTINUE  */
-    KEYWORD_GOTO = 272,            /* KEYWORD_GOTO  */
-    KEYWORD_RETURN = 273,          /* KEYWORD_RETURN  */
-    KEYWORD_UNTIL = 274,           /* KEYWORD_UNTIL  */
-    KEYWORD_CLASS = 275,           /* KEYWORD_CLASS  */
-    KEYWORD_PUBLIC = 276,          /* KEYWORD_PUBLIC  */
-    KEYWORD_PRIVATE = 277,         /* KEYWORD_PRIVATE  */
-    KEYWORD_PROTECTED = 278,       /* KEYWORD_PROTECTED  */
-    KEYWORD_NEW = 279,             /* KEYWORD_NEW  */
-    KEYWORD_DELETE = 280,          /* KEYWORD_DELETE  */
-    KEYWORD_MALLOC = 281,          /* KEYWORD_MALLOC  */
-    KEYWORD_CALLOC = 282,          /* KEYWORD_CALLOC  */
-    KEYWORD_REALLOC = 283,         /* KEYWORD_REALLOC  */
-    KEYWORD_FREE = 284,            /* KEYWORD_FREE  */
-    KEYWORD_ENUM = 285,            /* KEYWORD_ENUM  */
-    KEYWORD_USING = 286,           /* KEYWORD_USING  */
-    KEYWORD_NAMESPACE = 287,       /* KEYWORD_NAMESPACE  */
-    KEYWORD_VIRTUAL = 288,         /* KEYWORD_VIRTUAL  */
-    KEYWORD_OVERRIDE = 289,        /* KEYWORD_OVERRIDE  */
-    KEYWORD_FINAL = 290,           /* KEYWORD_FINAL  */
-    KEYWORD_LAMBDA = 291,          /* KEYWORD_LAMBDA  */
-    KEYWORD_NULLPTR = 292,         /* KEYWORD_NULLPTR  */
-    KEYWORD_NULL = 293,            /* KEYWORD_NULL  */
-    KEYWORD_TRUE = 294,            /* KEYWORD_TRUE  */
-    KEYWORD_FALSE = 295,           /* KEYWORD_FALSE  */
-    KEYWORD_STATIC = 296,          /* KEYWORD_STATIC  */
-    KEYWORD_EXTERN = 297,          /* KEYWORD_EXTERN  */
-    KEYWORD_STRUCT = 298,          /* KEYWORD_STRUCT  */
-    KEYWORD_UNION = 299,           /* KEYWORD_UNION  */
-    KEYWORD_TYPEDEF = 300,         /* KEYWORD_TYPEDEF  */
-    KEYWORD_SIZEOF = 301,          /* KEYWORD_SIZEOF  */
-    IO_PRINTF = 302,               /* IO_PRINTF  */
-    IO_SCANF = 303,                /* IO_SCANF  */
-    IO_FOPEN = 304,                /* IO_FOPEN  */
-    IO_FCLOSE = 305,               /* IO_FCLOSE  */
-    IO_FREAD = 306,                /* IO_FREAD  */
-    IO_FWRITE = 307,               /* IO_FWRITE  */
-    IO_FPRINTF = 308,              /* IO_FPRINTF  */
-    IO_FSCANF = 309,               /* IO_FSCANF  */
-    TYPE_INT = 310,                /* TYPE_INT  */
-    TYPE_CHAR = 311,               /* TYPE_CHAR  */
-    TYPE_BOOL = 312,               /* TYPE_BOOL  */
-    TYPE_SHORT = 313,              /* TYPE_SHORT  */
-    TYPE_LONG = 314,               /* TYPE_LONG  */
-    TYPE_FLOAT = 315,              /* TYPE_FLOAT  */
-    TYPE_DOUBLE = 316,             /* TYPE_DOUBLE  */
-    TYPE_VOID = 317,               /* TYPE_VOID  */
-    TYPE_UNSIGNED = 318,           /* TYPE_UNSIGNED  */
-    NUMBER_HEX = 319,              /* NUMBER_HEX  */
-    NUMBER_OCT = 320,              /* NUMBER_OCT  */
-    NUMBER_FLOAT = 321,            /* NUMBER_FLOAT  */
-    NUMBER_INT = 322,              /* NUMBER_INT  */
-    UNMATCHED_CHAR = 323,          /* UNMATCHED_CHAR  */
-    UNMATCHED_STRING = 324,        /* UNMATCHED_STRING  */
-    INCREMENT_OP = 325,            /* INCREMENT_OP  */
-    DECREMENT_OP = 326,            /* DECREMENT_OP  */
-    EQUALITY_OP = 327,             /* EQUALITY_OP  */
-    INEQUALITY_OP = 328,           /* INEQUALITY_OP  */
-    LESS_EQUAL_OP = 329,           /* LESS_EQUAL_OP  */
-    GREATER_EQUAL_OP = 330,        /* GREATER_EQUAL_OP  */
-    ASSIGNMENT_OP = 331,           /* ASSIGNMENT_OP  */
-    PLUS_ASSIGN_OP = 332,          /* PLUS_ASSIGN_OP  */
-    MINUS_ASSIGN_OP = 333,         /* MINUS_ASSIGN_OP  */
-    MUL_ASSIGN_OP = 334,           /* MUL_ASSIGN_OP  */
-    DIV_ASSIGN_OP = 335,           /* DIV_ASSIGN_OP  */
-    MOD_ASSIGN_OP = 336,           /* MOD_ASSIGN_OP  */
-    AND_ASSIGN_OP = 337,           /* AND_ASSIGN_OP  */
-    OR_ASSIGN_OP = 338,            /* OR_ASSIGN_OP  */
-    XOR_ASSIGN_OP = 339,           /* XOR_ASSIGN_OP  */
-    LEFT_SHIFT_ASSIGN_OP = 340,    /* LEFT_SHIFT_ASSIGN_OP  */
-    RIGHT_SHIFT_ASSIGN_OP = 341,   /* RIGHT_SHIFT_ASSIGN_OP  */
-    LEFT_SHIFT_OP = 342,           /* LEFT_SHIFT_OP  */
-    RIGHT_SHIFT_OP = 343,          /* RIGHT_SHIFT_OP  */
-    LOGICAL_AND_OP = 344,          /* LOGICAL_AND_OP  */
-    LOGICAL_OR_OP = 345,           /* LOGICAL_OR_OP  */
-    LOGICAL_NOT_OP = 346,          /* LOGICAL_NOT_OP  */
-    BITWISE_AND_OP = 347,          /* BITWISE_AND_OP  */
-    BITWISE_OR_OP = 348,           /* BITWISE_OR_OP  */
-    BITWISE_XOR_OP = 349,          /* BITWISE_XOR_OP  */
-    BITWISE_COMPLEMENT = 350,      /* BITWISE_COMPLEMENT  */
-    LESS_THAN = 351,               /* LESS_THAN  */
-    GREATER_THAN = 352,            /* GREATER_THAN  */
-    PLUS_OP = 353,                 /* PLUS_OP  */
-    MINUS_OP = 354,                /* MINUS_OP  */
-    MULTIPLY_OP = 355,             /* MULTIPLY_OP  */
-    DIVIDE_OP = 356,               /* DIVIDE_OP  */
-    MODULO_OP = 357,               /* MODULO_OP  */
-    COMMA = 358,                   /* COMMA  */
-    SEMICOLON = 359,               /* SEMICOLON  */
-    LEFT_PAREN = 360,              /* LEFT_PAREN  */
-    RIGHT_PAREN = 361,             /* RIGHT_PAREN  */
-    LEFT_BRACE = 362,              /* LEFT_BRACE  */
-    RIGHT_BRACE = 363,             /* RIGHT_BRACE  */
-    LEFT_BRACKET = 364,            /* LEFT_BRACKET  */
-    RIGHT_BRACKET = 365,           /* RIGHT_BRACKET  */
-    DOT = 366,                     /* DOT  */
-    ARROW_OP = 367,                /* ARROW_OP  */
-    SCOPE = 368,                   /* SCOPE  */
-    COLON = 369,                   /* COLON  */
-    QUESTION_MARK = 370,           /* QUESTION_MARK  */
-    WHITESPACE = 371,              /* WHITESPACE  */
-    TOKEN_UNKNOWN = 372            /* TOKEN_UNKNOWN  */
+    NUMBER_INT = 259,              /* NUMBER_INT  */
+    CHAR_LITERAL = 260,            /* CHAR_LITERAL  */
+    STRING_LITERAL = 261,          /* STRING_LITERAL  */
+    ELLIPSIS = 262,                /* ELLIPSIS  */
+    KEYWORD_IF = 263,              /* KEYWORD_IF  */
+    KEYWORD_ELSE = 264,            /* KEYWORD_ELSE  */
+    KEYWORD_FOR = 265,             /* KEYWORD_FOR  */
+    KEYWORD_WHILE = 266,           /* KEYWORD_WHILE  */
+    KEYWORD_DO = 267,              /* KEYWORD_DO  */
+    KEYWORD_SWITCH = 268,          /* KEYWORD_SWITCH  */
+    KEYWORD_CASE = 269,            /* KEYWORD_CASE  */
+    KEYWORD_DEFAULT = 270,         /* KEYWORD_DEFAULT  */
+    KEYWORD_BREAK = 271,           /* KEYWORD_BREAK  */
+    KEYWORD_CONTINUE = 272,        /* KEYWORD_CONTINUE  */
+    KEYWORD_GOTO = 273,            /* KEYWORD_GOTO  */
+    KEYWORD_RETURN = 274,          /* KEYWORD_RETURN  */
+    KEYWORD_UNTIL = 275,           /* KEYWORD_UNTIL  */
+    KEYWORD_CLASS = 276,           /* KEYWORD_CLASS  */
+    KEYWORD_PUBLIC = 277,          /* KEYWORD_PUBLIC  */
+    KEYWORD_PRIVATE = 278,         /* KEYWORD_PRIVATE  */
+    KEYWORD_PROTECTED = 279,       /* KEYWORD_PROTECTED  */
+    KEYWORD_NEW = 280,             /* KEYWORD_NEW  */
+    KEYWORD_DELETE = 281,          /* KEYWORD_DELETE  */
+    KEYWORD_MALLOC = 282,          /* KEYWORD_MALLOC  */
+    KEYWORD_CALLOC = 283,          /* KEYWORD_CALLOC  */
+    KEYWORD_REALLOC = 284,         /* KEYWORD_REALLOC  */
+    KEYWORD_FREE = 285,            /* KEYWORD_FREE  */
+    KEYWORD_ENUM = 286,            /* KEYWORD_ENUM  */
+    KEYWORD_USING = 287,           /* KEYWORD_USING  */
+    KEYWORD_NAMESPACE = 288,       /* KEYWORD_NAMESPACE  */
+    KEYWORD_VIRTUAL = 289,         /* KEYWORD_VIRTUAL  */
+    KEYWORD_OVERRIDE = 290,        /* KEYWORD_OVERRIDE  */
+    KEYWORD_FINAL = 291,           /* KEYWORD_FINAL  */
+    KEYWORD_LAMBDA = 292,          /* KEYWORD_LAMBDA  */
+    KEYWORD_NULLPTR = 293,         /* KEYWORD_NULLPTR  */
+    KEYWORD_NULL = 294,            /* KEYWORD_NULL  */
+    KEYWORD_TRUE = 295,            /* KEYWORD_TRUE  */
+    KEYWORD_FALSE = 296,           /* KEYWORD_FALSE  */
+    KEYWORD_STATIC = 297,          /* KEYWORD_STATIC  */
+    KEYWORD_EXTERN = 298,          /* KEYWORD_EXTERN  */
+    KEYWORD_STRUCT = 299,          /* KEYWORD_STRUCT  */
+    KEYWORD_UNION = 300,           /* KEYWORD_UNION  */
+    KEYWORD_TYPEDEF = 301,         /* KEYWORD_TYPEDEF  */
+    KEYWORD_SIZEOF = 302,          /* KEYWORD_SIZEOF  */
+    TYPE_INT = 303,                /* TYPE_INT  */
+    TYPE_CHAR = 304,               /* TYPE_CHAR  */
+    TYPE_BOOL = 305,               /* TYPE_BOOL  */
+    TYPE_SHORT = 306,              /* TYPE_SHORT  */
+    TYPE_LONG = 307,               /* TYPE_LONG  */
+    TYPE_FLOAT = 308,              /* TYPE_FLOAT  */
+    TYPE_DOUBLE = 309,             /* TYPE_DOUBLE  */
+    TYPE_VOID = 310,               /* TYPE_VOID  */
+    TYPE_UNSIGNED = 311,           /* TYPE_UNSIGNED  */
+    NUMBER_HEX = 312,              /* NUMBER_HEX  */
+    NUMBER_OCT = 313,              /* NUMBER_OCT  */
+    NUMBER_FLOAT = 314,            /* NUMBER_FLOAT  */
+    UNMATCHED_CHAR = 315,          /* UNMATCHED_CHAR  */
+    UNMATCHED_STRING = 316,        /* UNMATCHED_STRING  */
+    INCREMENT_OP = 317,            /* INCREMENT_OP  */
+    DECREMENT_OP = 318,            /* DECREMENT_OP  */
+    EQUALITY_OP = 319,             /* EQUALITY_OP  */
+    INEQUALITY_OP = 320,           /* INEQUALITY_OP  */
+    LESS_EQUAL_OP = 321,           /* LESS_EQUAL_OP  */
+    GREATER_EQUAL_OP = 322,        /* GREATER_EQUAL_OP  */
+    ASSIGNMENT_OP = 323,           /* ASSIGNMENT_OP  */
+    PLUS_ASSIGN_OP = 324,          /* PLUS_ASSIGN_OP  */
+    MINUS_ASSIGN_OP = 325,         /* MINUS_ASSIGN_OP  */
+    MUL_ASSIGN_OP = 326,           /* MUL_ASSIGN_OP  */
+    DIV_ASSIGN_OP = 327,           /* DIV_ASSIGN_OP  */
+    MOD_ASSIGN_OP = 328,           /* MOD_ASSIGN_OP  */
+    AND_ASSIGN_OP = 329,           /* AND_ASSIGN_OP  */
+    OR_ASSIGN_OP = 330,            /* OR_ASSIGN_OP  */
+    XOR_ASSIGN_OP = 331,           /* XOR_ASSIGN_OP  */
+    LEFT_SHIFT_ASSIGN_OP = 332,    /* LEFT_SHIFT_ASSIGN_OP  */
+    RIGHT_SHIFT_ASSIGN_OP = 333,   /* RIGHT_SHIFT_ASSIGN_OP  */
+    LEFT_SHIFT_OP = 334,           /* LEFT_SHIFT_OP  */
+    RIGHT_SHIFT_OP = 335,          /* RIGHT_SHIFT_OP  */
+    LOGICAL_AND_OP = 336,          /* LOGICAL_AND_OP  */
+    LOGICAL_OR_OP = 337,           /* LOGICAL_OR_OP  */
+    LOGICAL_NOT_OP = 338,          /* LOGICAL_NOT_OP  */
+    BITWISE_AND_OP = 339,          /* BITWISE_AND_OP  */
+    BITWISE_OR_OP = 340,           /* BITWISE_OR_OP  */
+    BITWISE_XOR_OP = 341,          /* BITWISE_XOR_OP  */
+    BITWISE_COMPLEMENT = 342,      /* BITWISE_COMPLEMENT  */
+    LESS_THAN = 343,               /* LESS_THAN  */
+    GREATER_THAN = 344,            /* GREATER_THAN  */
+    PLUS_OP = 345,                 /* PLUS_OP  */
+    MINUS_OP = 346,                /* MINUS_OP  */
+    MULTIPLY_OP = 347,             /* MULTIPLY_OP  */
+    DIVIDE_OP = 348,               /* DIVIDE_OP  */
+    MODULO_OP = 349,               /* MODULO_OP  */
+    COMMA = 350,                   /* COMMA  */
+    SEMICOLON = 351,               /* SEMICOLON  */
+    LEFT_PAREN = 352,              /* LEFT_PAREN  */
+    RIGHT_PAREN = 353,             /* RIGHT_PAREN  */
+    LEFT_BRACE = 354,              /* LEFT_BRACE  */
+    RIGHT_BRACE = 355,             /* RIGHT_BRACE  */
+    LEFT_BRACKET = 356,            /* LEFT_BRACKET  */
+    RIGHT_BRACKET = 357,           /* RIGHT_BRACKET  */
+    DOT = 358,                     /* DOT  */
+    ARROW_OP = 359,                /* ARROW_OP  */
+    SCOPE = 360,                   /* SCOPE  */
+    COLON = 361,                   /* COLON  */
+    QUESTION_MARK = 362,           /* QUESTION_MARK  */
+    WHITESPACE = 363,              /* WHITESPACE  */
+    TOKEN_UNKNOWN = 364            /* TOKEN_UNKNOWN  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -177,11 +169,20 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 287 "src/parser.y"
+#line 27 "src/parser.y"
 
+    int int_value;
     char* string_value;
+    Symbol* symbol;
+    Type* type;
+    Expression* expression;
+    Statement* statement;
+    Array* array;
+    int instr_ind;
+    char unary_op;
+    vector<Symbol*>* params;
 
-#line 185 "src/parser.tab.h"
+#line 186 "src/parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
