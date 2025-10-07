@@ -11,12 +11,8 @@ struct Expression;
 struct Statement;
 struct Array;
 
-SymbolTable currentTable;
-SymbolTable globalTable;
-
-void switchTable(SymbolTable* newTable) {
-    currentTable = newTable;
-}
+void switchTable(SymbolTable* newTable);
+int sizeOfType(Type* t);
 
 extern int yyparse();
 extern char* yytext;
@@ -42,22 +38,10 @@ struct Symbol {
 
     bool isStatic;
 
-    Symbol(string _id, string _type, Type* _arrayType = NULL, int _length = 0) {
-        symbolType = new Type(_type, _arrayType, _length);
-        size = sizeOfType(symbolType);
-        arguments.clear();
-        isStatic = false;
-    }
+    Symbol(string _id, string _type = "int", Type* _arrayType = NULL, int _length = 0);
+    Symbol* update(Type* _type);
 
-    Symbol* update(Type* _type) {
-        symbolType = _type;
-        size = sizeOfType(symbolType);
-        return this;
-    }
-
-    bool operator== (const Symbol& other) const {
-        return *symbolType == *other.symbolType;
-    }
+    bool operator== (const Symbol& other) const;
 };
 
 struct Type {
@@ -65,18 +49,9 @@ struct Type {
     int length;
     Type* arrayType;
 
-    Type(string _baseType, Type* _arrayType = NULL, int _length = 1) {
-        baseType = _baseType;
-        arrayType = _arrayType;
-        length = _length;
-    }
-
-    bool operator== (const Type& other) const {
-        if (arrayType == NULL && other.arrayType == NULL) return true;
-        if (arrayType == NULL || other.arrayType == NULL) return false;
-        if (baseType != other.baseType) return false;
-        return *arrayType == *other.arrayType;
-    }
+    Type(string _baseType, Type* _arrayType , int _length);
+    bool operator== (const Type& other) const;
+        
 };
 
 struct SymbolTable {
@@ -87,83 +62,17 @@ struct SymbolTable {
     map<string, int> labels;
     map<string, int> gotos;
 
-    SymbolTable(string _id = NULL) {
-        id = _id;
-        parent = NULL;
-        table.clear();
-        labels.clear();
-        gotos.clear();
-    }
+    SymbolTable(string _id);
 
-    Symbol* findAndAddGlobal(string id) {
-        for (auto it = table.begin(); it != table.end(); it++) {
-            if (it->id == id) {
-                return &(*it);
-            }
-        }
+    Symbol* findAndAddGlobal(string id);
 
-        Symbol* temp = new Symbol(id);
-        table.push_back(*temp);
-        return &(table.back());
-    }
+    Symbol* findAndAdd(string id);
 
-    Symbol* findAndAdd(string id) {
-        for (auto it = table.begin(); it != table.end(); it++) {
-            if (it->id == id) {
-                return &(*it);
-            }
-        }
-        
-        Symbol* curr = NULL;
-        if (this->parent) {
-            curr = this->parent->findAndAdd(id);
-        }
+    bool findForRedeclaration(string id);
 
-        if (currentTable == this && curr == NULL) {
-            Symbol* temp = new Symbol(id);
-            table.push_back(*temp);
-            return &(table.back());
-        } else {
-            return curr;
-        }
-    }
+    bool findForDeclaration(string id);
 
-    bool findForRedeclaration(string id) {
-        for (auto it = table.begin(); it != table.end(); it++) {
-            if (it->id == id) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    bool findForDeclaration(string id) {
-        for (auto it = table.begin(); it != table.end(); it++) {
-            if (it->id == id) {
-                return true;
-            }
-        }
-
-        bool curr = false;
-        if (parent) {
-            curr = parent->findForDeclaration(id);
-        }
-        return curr;
-    }
-
-    void handleStaticSymbols() {
-        for (auto it = table.begin(); it != table.end();) {
-            if (it->isStatic) {
-                globalTable->table.push_back(*it);
-                it = table.erase(it);
-            } else {
-                if (it->nestedTable) {
-                    it->nestedTable->handleStaticSymbols();
-                }
-                ++it;
-            }
-        }
-    }
+    void handleStaticSymbols();
 
     // void printTable(int depth = 0) {
     //     string indent(depth * 4, ' ');

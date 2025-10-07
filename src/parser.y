@@ -23,7 +23,12 @@ extern int noOfSymbolTables;
 
 %define parse.error verbose
 
-/* ===== Semantic value union (lightweight; extend as needed) ===== */
+%code requires {
+  #include <vector>
+  #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
+  /* Optionally: using std::vector;  but prefer fully-qualified below */
+}
+
 %union {
     int int_value;
     char* string_value;
@@ -37,7 +42,6 @@ extern int noOfSymbolTables;
     vector<Symbol*>* params;
 }
 
-/* ===== Tokens (unchanged names) ===== */
 %token <symbol> IDENTIFIER
 %token <int_value> NUMBER_INT
 
