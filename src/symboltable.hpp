@@ -74,6 +74,8 @@ struct SymbolTable {
 
     void handleStaticSymbols();
 
+    static Symbol* generateTemp(Type* type_, string initialValue_ = "");
+
     // void printTable(int depth = 0) {
     //     string indent(depth * 4, ' ');
     //     cout << indent << "Symbol Table: " << (id.empty() ? "global" : id) << endl;

@@ -7,8 +7,7 @@ void switchTable(SymbolTable* newTable) {
     currentTable = newTable;
 }
 
-int sizeOfType(Type *t)
-{
+int sizeOfType(Type *t) {
     if (t->baseType == "void")
         return 0;
     else if (t->baseType == "char")
@@ -137,4 +136,14 @@ void SymbolTable::handleStaticSymbols() {
             ++it;
         }
     }
+}
+
+Symbol *SymbolTable::generateTemp(Type *type_, string initialValue_) {
+    string id = currentTable->id  + ".temp" + to_string(currentTable->table.size());
+    Symbol* temp = new Symbol(id);
+    temp->symbolType = type_;
+    temp->initialValue = initialValue_;
+    temp->size = sizeOfType(type_);
+    currentTable->table.push_back(*temp);
+    return &(currentTable->table.back());
 }

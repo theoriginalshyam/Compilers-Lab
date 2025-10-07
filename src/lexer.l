@@ -90,6 +90,8 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "union"         { print_token("KEYWORD_UNION", yytext); yylval.string_value = strdup(yytext); return KEYWORD_UNION; }
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_TYPEDEF; }
 "sizeof"        { print_token("KEYWORD_SIZEOF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_SIZEOF; }
+"auto"          { print_token("KEYWORD_AUTO", yytext); yylval.string_value = strdup(yytext); return KEYWORD_AUTO; }
+"register"      { print_token("KEYWORD_REGISTER", yytext); yylval.string_value = strdup(yytext); return KEYWORD_REGISTER; }
 
 "int"            { print_token("TYPE_INT", yytext); yylval.string_value = strdup(yytext); return TYPE_INT; }
 "char"           { print_token("TYPE_CHAR", yytext); yylval.string_value = strdup(yytext); return TYPE_CHAR; }

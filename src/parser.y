@@ -19,6 +19,10 @@ extern SymbolTable* currentTable;
 extern SymbolTable* globalTable;
 extern int noOfSymbolTables;
 
+bool isStatic = 0;
+extern string dataType;
+int enumLastVal = 0;
+
 %}
 
 %define parse.error verbose
@@ -54,7 +58,7 @@ extern int noOfSymbolTables;
 %token <string_value> KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
 %token <string_value> KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
 %token <string_value> KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_STRUCT KEYWORD_UNION
-%token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF
+%token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF KEYWORD_AUTO KEYWORD_REGISTER
 
 %token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED
 
@@ -83,7 +87,7 @@ extern int noOfSymbolTables;
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
 %type <statement> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
 %type <type> pointer
-%type <symbol> constant initializer direct_declarator init_declarator declarator
+%type <symbol> constant initializer direct_declarator init_declarator declarator struct_identifier
 %type <array> postfix_expression unary_expression cast_expression
 
 
@@ -271,23 +275,42 @@ init_declarator_list
     ;
 
 init_declarator
-    : declarator
-    | declarator ASSIGNMENT_OP initializer
+    : declarator {$$ = $1;}
+    | declarator ASSIGNMENT_OP initializer {
+        if (($1->symbolType->baseType.size() >= 4) && ($1->symbolType->baseType.substr($1->symbolType->baseType.size() - 4, 4) == "enum") && (globalTable->findForDeclaration($3->id))) {
+            SymbolTable* enumTable = globalTable->findAndAdd($1->symbolType->baseType)->nestedTable;
+            if (!enumTable->findForRedeclaration($3->id)) {
+                yyerror("Type mismatch in initialization: " + $3->id);
+                parse_errors++;
+            }
+        } else if (!(*($1->symbolType) == *($3->symbolType))) {
+            yyerror("Type mismatch in initialization: " + $3->id);
+            parse_errors++;
+        }
+
+        if ($3->initialValue != "") {
+            $1->initialValue = $3->initialValue;
+        }
+
+        isStatic = 0;
+    }
     ;
 
 storage_class_specifier
 	: KEYWORD_TYPEDEF
 	| KEYWORD_EXTERN
-	| KEYWORD_STATIC
+	| KEYWORD_STATIC {isStatic = 1;}
+    | KEYWORD_AUTO
+    | KEYWORD_REGISTER
 	;
 
 type_specifier
-    : TYPE_VOID
-    | TYPE_BOOL
-    | TYPE_CHAR
+    : TYPE_VOID {dataType = "void";}
+    | TYPE_BOOL {dataType = "bool";}
+    | TYPE_CHAR {dataType = "char";}
     | TYPE_DOUBLE
-    | TYPE_FLOAT
-    | TYPE_INT
+    | TYPE_FLOAT {dataType = "float";}
+    | TYPE_INT {dataType = "int";}
     | TYPE_LONG
     | TYPE_SHORT
     | TYPE_UNSIGNED
@@ -295,15 +318,48 @@ type_specifier
     | enum_specifier
     ;
 
+create_nested_table  
+    : %empty {
+        string tempName = currentTable->id + "." + currentSymbol->id + "." + dataType;
+        Symbol* newSymbol = currentTable->findAndAdd(currentSymbol->id);
+        newSymbol->nestedTable = new SymbolTable(tempName);
+        newSymbol->id = currentSymbol->id + "." + dataType;
+        newSymbol->nestedTable->parent = currentTable;
+        newSymbol->symbolType = new Type(dataType);
+        currentSymbol = newSymbol;
+    }
+    ;
+
+change_table
+    : %empty {
+        if (currentSymbol->nestedTable != NULL) {
+            switchTable(currentSymbol->nestedTable);
+            indentation++;
+        } else {
+            switchTable(new symbolTable(""));
+            indentation++;
+        }
+    }
+    ;
+
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE
+    : struct_or_union direct_declarator create_nested_table change_table LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        switchTable(globalTable);
+        indentation = 0;
+    }
     | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
-    | struct_or_union IDENTIFIER
+    | struct_or_union IDENTIFIER {
+        if (!globalTable->findForDeclaration($2->id + "." + dataType)) {
+            yyerror("Undefined struct/union: " + $2->id);
+            parse_errors++;
+        }
+        dataType = $2->id + "." + dataType;
+    }
     ;
 
 struct_or_union
-    : KEYWORD_STRUCT
-    | KEYWORD_UNION
+    : KEYWORD_STRUCT {dataType = "struct";}
+    | KEYWORD_UNION {dataType = "union";}
     ;
 
 struct_declaration_list
@@ -331,10 +387,38 @@ struct_declarator
 	| declarator COLON constant_expression
 	;
 
+implicit_int
+    : %empty { 
+        dataType = "int"; 
+    }
+    ;
+
+enum
+    : KEYWORD_ENUM {dataType = "enum";}
+    ;
+
 enum_specifier
-	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
-	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
-	| KEYWORD_ENUM IDENTIFIER
+	: enum direct_declarator create_nested_table implicit_int LEFT_BRACE enumerator_list RIGHT_BRACE {
+        for (auto it = currentTable->table.begin(); it != currentTable->table.end();) {
+            if ((*it).name.substr(0, 4) == "temp") {
+                it = currentTable->table.erase(it);
+            } else {
+                ++it;
+            }
+        }
+
+        switchTable(globalTable);
+        indentation = 0;
+        enumLastVal = 0;
+    }
+	| enum LEFT_BRACE enumerator_list RIGHT_BRACE
+	| enum IDENTIFIER {
+        if (!globalTable->findForDeclaration($2->id + ".enum")) {
+            yyerror("Undefined enum: " + $2->id);
+            parse_errors++;
+        }
+        dataType = $2->id + ".enum";
+    }
 	;
 
 enumerator_list
