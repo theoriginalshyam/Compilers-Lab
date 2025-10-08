@@ -1,0 +1,2 @@
+Error: Redefinition of variable 'a'
+Error: syntax error, unexpected TYPE_LONG

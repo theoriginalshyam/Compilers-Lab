@@ -1,0 +1,9 @@
+SymbolTable: Global
+  Parent: pÎI^ü
+  Symbols (6):
+  - id: arr_ptr  type: void  size: 1
+  - id: arr  type: int[5]  size: 1
+  - id: str  type: char[0]  size: 1
+  - id: c  type: char  size: 1
+  - id: p  type: int*  size: 1
+  - id: pp  type: int**  size: 1

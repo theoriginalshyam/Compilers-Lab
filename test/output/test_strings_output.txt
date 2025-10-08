@@ -1,0 +1,12 @@
+SymbolTable: Global
+  Parent: `®9ü
+  Symbols (9):
+  - id: main  type: int  size: 1
+  - id: s1  type: char*  size: 1
+  - id: s2  type: char*  size: 1
+  - id: s3  type: char*  size: 1
+  - id: s4  type: char*  size: 1
+  - id: c2  type: char  size: 1
+  - id: c4  type: char  size: 1
+  - id: c6  type: char  size: 1
+  - id: c7  type: char  size: 1

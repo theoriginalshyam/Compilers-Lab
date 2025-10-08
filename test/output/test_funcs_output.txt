@@ -1,0 +1,9 @@
+SymbolTable: Global
+  Parent: êoWé˛
+  Symbols (6):
+  - id: sum  type: int  size: 1
+  - id: a  type: int  size: 1
+  - id: b  type: int  size: 1
+  - id: call_example  type: void  size: 1
+  - id: r  type: int  size: 1
+  - id: s  type: int  size: 1

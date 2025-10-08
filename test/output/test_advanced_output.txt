@@ -1,0 +1,20 @@
+SymbolTable: Global
+  Parent: p^?¯þ
+  Symbols (17):
+  - id: factorial  type: int  size: 1
+  - id: n  type: int  size: 1
+  - id: sum  type: int  size: 1
+  - id: count  type: int  size: 1
+  - id: createArray  type: int*  size: 1
+  - id: add  type: int  size: 1
+  - id: a  type: int  size: 1
+  - id: b  type: int  size: 1
+  - id: main  type: int  size: 1
+  - id: argc  type: int  size: 1
+  - id: argv  type: char*[0]  size: 1
+  - id: data  type: char*  size: 1
+  - id: counter  type: int  size: 1
+  - id: val  type: int  size: 1
+  - id: p1  type: int*  size: 1
+  - id: p2  type: int**  size: 1
+  - id: matrix  type: int[2][3]  size: 1

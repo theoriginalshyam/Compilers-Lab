@@ -1,0 +1,4 @@
+SymbolTable: Global
+  Parent: pn¦þ
+  Symbols (1):
+  - id: main  type: int  size: 1

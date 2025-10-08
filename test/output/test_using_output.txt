@@ -1,0 +1,8 @@
+SymbolTable: Global
+  Parent: ê≥ò%ˇ
+  Symbols (5):
+  - id: main  type: int  size: 1
+  - id: x  type: int  size: 1
+  - id: y  type: int  size: 1
+  - id: z  type: int  size: 1
+  - id: add  type: int  size: 1

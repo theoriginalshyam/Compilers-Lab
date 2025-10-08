@@ -1,0 +1,7 @@
+SymbolTable: Global
+  Parent: @K)1þ
+  Symbols (4):
+  - id: tp  type: int  size: 1
+  - id: main  type: int  size: 1
+  - id: a  type: int  size: 1
+  - id: b  type: int  size: 1

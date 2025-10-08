@@ -6,7 +6,7 @@
 #include <iostream>
 #include "symboltable.hpp"
 
-extern FILE *yyin, *output_file, *error_file;
+extern FILE *yyin, *output_file, *error_file, *debug_file;
 
 void yyerror(const char* message);
 int parse_errors = 0;
@@ -18,10 +18,9 @@ extern Symbol* currentSymbol;
 extern SymbolTable* currentTable;
 extern SymbolTable* globalTable;
 extern int noOfSymbolTables;
-
+extern unordered_set<Type*> typeSet;
 bool isStatic = 0;
-extern string dataType;
-int enumLastVal = 0;
+extern Type* currentType;
 
 %}
 
@@ -44,6 +43,7 @@ int enumLastVal = 0;
     int instr_ind;
     char unary_op;
     vector<Symbol*>* params;
+    vector<Type*>* paramTypes;
 }
 
 %token <symbol> IDENTIFIER
@@ -58,11 +58,11 @@ int enumLastVal = 0;
 %token <string_value> KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
 %token <string_value> KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
 %token <string_value> KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_STRUCT KEYWORD_UNION
-%token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF KEYWORD_AUTO KEYWORD_REGISTER
+%token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF
 
 %token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED
 
-%token <string_value> NUMBER_HEX NUMBER_OCT NUMBER_FLOAT
+%token <string_value> NUMBER_FLOAT
 
 %token <string_value> UNMATCHED_CHAR UNMATCHED_STRING
 
@@ -87,9 +87,9 @@ int enumLastVal = 0;
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
 %type <statement> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
 %type <type> pointer
-%type <symbol> constant initializer direct_declarator init_declarator declarator struct_identifier
+%type <symbol> constant initializer direct_declarator init_declarator declarator
 %type <array> postfix_expression unary_expression cast_expression
-
+%type <paramTypes> parameter_type_list
 
 /* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
@@ -120,10 +120,8 @@ primary_expression
 
 constant
     : CHAR_LITERAL
-    | NUMBER_HEX
     | NUMBER_FLOAT
     | NUMBER_INT
-    | NUMBER_OCT
     ;
 
 postfix_expression
@@ -265,8 +263,10 @@ declaration
 declaration_specifiers
 	: storage_class_specifier
 	| storage_class_specifier declaration_specifiers
-	| type_specifier
-	| type_specifier declaration_specifiers
+    | type_specifier
+	| type_specifier unsigned_specifier
+    | type_specifier declaration_specifiers
+	| type_specifier unsigned_specifier declaration_specifiers
 	;
 
 init_declarator_list
@@ -275,91 +275,60 @@ init_declarator_list
     ;
 
 init_declarator
-    : declarator {$$ = $1;}
-    | declarator ASSIGNMENT_OP initializer {
-        if (($1->symbolType->baseType.size() >= 4) && ($1->symbolType->baseType.substr($1->symbolType->baseType.size() - 4, 4) == "enum") && (globalTable->findForDeclaration($3->id))) {
-            SymbolTable* enumTable = globalTable->findAndAdd($1->symbolType->baseType)->nestedTable;
-            if (!enumTable->findForRedeclaration($3->id)) {
-                yyerror("Type mismatch in initialization: " + $3->id);
-                parse_errors++;
-            }
-        } else if (!(*($1->symbolType) == *($3->symbolType))) {
-            yyerror("Type mismatch in initialization: " + $3->id);
-            parse_errors++;
-        }
-
-        if ($3->initialValue != "") {
-            $1->initialValue = $3->initialValue;
-        }
-
-        isStatic = 0;
-    }
+    : declarator
+    | declarator ASSIGNMENT_OP initializer
     ;
 
 storage_class_specifier
 	: KEYWORD_TYPEDEF
 	| KEYWORD_EXTERN
-	| KEYWORD_STATIC {isStatic = 1;}
-    | KEYWORD_AUTO
-    | KEYWORD_REGISTER
+	| KEYWORD_STATIC { isStatic = 1; }
 	;
 
 type_specifier
-    : TYPE_VOID {dataType = "void";}
-    | TYPE_BOOL {dataType = "bool";}
-    | TYPE_CHAR {dataType = "char";}
-    | TYPE_DOUBLE
-    | TYPE_FLOAT {dataType = "float";}
-    | TYPE_INT {dataType = "int";}
-    | TYPE_LONG
-    | TYPE_SHORT
-    | TYPE_UNSIGNED
+    : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; typeSet.insert(currentType);}
+    | TYPE_BOOL { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = BOOL_T; typeSet.insert(currentType);}
+    | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; typeSet.insert(currentType);}
+    | TYPE_DOUBLE { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = DOUBLE_T; typeSet.insert(currentType); }
+    | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; typeSet.insert(currentType); }
+    | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; typeSet.insert(currentType); }
+    | TYPE_LONG { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = LONG_T; typeSet.insert(currentType);}
+    | TYPE_SHORT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = SHORT_T; typeSet.insert(currentType); }
     | struct_or_union_specifier
     | enum_specifier
     ;
 
-create_nested_table  
-    : %empty {
-        string tempName = currentTable->id + "." + currentSymbol->id + "." + dataType;
-        Symbol* newSymbol = currentTable->findAndAdd(currentSymbol->id);
-        newSymbol->nestedTable = new SymbolTable(tempName);
-        newSymbol->id = currentSymbol->id + "." + dataType;
-        newSymbol->nestedTable->parent = currentTable;
-        newSymbol->symbolType = new Type(dataType);
-        currentSymbol = newSymbol;
-    }
-    ;
-
-change_table
-    : %empty {
-        if (currentSymbol->nestedTable != NULL) {
-            switchTable(currentSymbol->nestedTable);
-            indentation++;
+unsigned_specifier
+    : TYPE_UNSIGNED {
+        if (!currentType) {
+            yyerror("No base type to apply 'unsigned' to.");
+            parse_errors++;
+        } else if (!currentType->isPrimitive) {
+            yyerror("Unsigned can only be applied to primitive types.");
+            parse_errors++;
         } else {
-            switchTable(new symbolTable(""));
-            indentation++;
+            switch (currentType->primitiveType) {
+                case CHAR_T:   currentType->primitiveType = U_CHAR_T;   break;
+                case SHORT_T:  currentType->primitiveType = U_SHORT_T;  break;
+                case INT_T:    currentType->primitiveType = U_INT_T;    break;
+                case LONG_T:   currentType->primitiveType = U_LONG_T;   break;
+                default:
+                    yyerror("Unsigned type does not make sense.");
+                    parse_errors++;
+            }
         }
     }
     ;
 
 struct_or_union_specifier
-    : struct_or_union direct_declarator create_nested_table change_table LEFT_BRACE struct_declaration_list RIGHT_BRACE {
-        switchTable(globalTable);
-        indentation = 0;
-    }
+    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE
     | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
-    | struct_or_union IDENTIFIER {
-        if (!globalTable->findForDeclaration($2->id + "." + dataType)) {
-            yyerror("Undefined struct/union: " + $2->id);
-            parse_errors++;
-        }
-        dataType = $2->id + "." + dataType;
-    }
+    | struct_or_union IDENTIFIER
     ;
 
 struct_or_union
-    : KEYWORD_STRUCT {dataType = "struct";}
-    | KEYWORD_UNION {dataType = "union";}
+    : KEYWORD_STRUCT
+    | KEYWORD_UNION
     ;
 
 struct_declaration_list
@@ -387,38 +356,10 @@ struct_declarator
 	| declarator COLON constant_expression
 	;
 
-implicit_int
-    : %empty { 
-        dataType = "int"; 
-    }
-    ;
-
-enum
-    : KEYWORD_ENUM {dataType = "enum";}
-    ;
-
 enum_specifier
-	: enum direct_declarator create_nested_table implicit_int LEFT_BRACE enumerator_list RIGHT_BRACE {
-        for (auto it = currentTable->table.begin(); it != currentTable->table.end();) {
-            if ((*it).name.substr(0, 4) == "temp") {
-                it = currentTable->table.erase(it);
-            } else {
-                ++it;
-            }
-        }
-
-        switchTable(globalTable);
-        indentation = 0;
-        enumLastVal = 0;
-    }
-	| enum LEFT_BRACE enumerator_list RIGHT_BRACE
-	| enum IDENTIFIER {
-        if (!globalTable->findForDeclaration($2->id + ".enum")) {
-            yyerror("Undefined enum: " + $2->id);
-            parse_errors++;
-        }
-        dataType = $2->id + ".enum";
-    }
+	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM IDENTIFIER
 	;
 
 enumerator_list
@@ -437,18 +378,70 @@ declarator
 	;
 
 direct_declarator
-    : IDENTIFIER
+    : IDENTIFIER {
+        if (!currentTable->findForRedeclaration($1->id)) {
+            $1 = currentTable->findAndAdd($1->id);
+        } else {
+            yyerror(("Redefinition of variable '" + string($1->id) + "'").c_str());
+            parse_errors++;
+        }
+
+        $1->symbolType = currentType;
+        if (isStatic) {
+            $1->isStatic = true;
+            isStatic = 0;
+        }
+
+        $$ = $1;
+    }
     | LEFT_PAREN declarator RIGHT_PAREN
-    | direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET
-    | direct_declarator LEFT_BRACKET RIGHT_BRACKET
-    | direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN
-    | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN
-    | direct_declarator LEFT_PAREN RIGHT_PAREN
+    | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = $3;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    | direct_declarator LEFT_BRACKET RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = 0;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    | direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN {
+    }
+    | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN {} // todo: handle implicit int
+    | direct_declarator LEFT_PAREN RIGHT_PAREN {
+        
+    }
     ;
 
 pointer
-	: MULTIPLY_OP
-	| MULTIPLY_OP pointer
+	: MULTIPLY_OP { 
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = currentType;
+        temp->isPointer = true;
+        currentType = temp;
+        typeSet.insert(currentType);
+    }
+	| MULTIPLY_OP pointer {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = currentType;
+        temp->isPointer = true;
+        currentType = temp;
+        typeSet.insert(currentType);
+    }
 	;
 
 parameter_type_list
@@ -598,17 +591,24 @@ int main(int argc, char* argv[]) {
     yyin = fopen(argv[1], "r");
     output_file = fopen(argv[2], "w");
     error_file = fopen(argv[3], "w");
-    
+    /* debug_file = fopen(argv[4], "w"); */
+
     if (!yyin || !output_file || !error_file) {
         printf("Error opening files\n");
         return 1;
     }
+
+    globalTable = new SymbolTable("Global");
+    currentTable = globalTable;
     
     yyparse();
+
+    printSymbolTable(globalTable, output_file);
 
     fclose(yyin);
     fclose(output_file);
     fclose(error_file);
+    /* fclose(debug_file); */
     
     return 0;
 }

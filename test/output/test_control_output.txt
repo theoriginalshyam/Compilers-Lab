@@ -1,0 +1,5 @@
+SymbolTable: Global
+  Parent: ÀX[+ÿ
+  Symbols (2):
+  - id: jump_demo  type: void  size: 1
+  - id: i  type: int  size: 1

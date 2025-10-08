@@ -12,6 +12,9 @@ FILE *output_file, *error_file;
 void print_token(const char* token, const char* lexeme);
 void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
+int hextoint(char* hex);
+int octtoint(char* oct);
+
 %}
 
 DIGIT       [0-9]
@@ -90,8 +93,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "union"         { print_token("KEYWORD_UNION", yytext); yylval.string_value = strdup(yytext); return KEYWORD_UNION; }
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_TYPEDEF; }
 "sizeof"        { print_token("KEYWORD_SIZEOF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_SIZEOF; }
-"auto"          { print_token("KEYWORD_AUTO", yytext); yylval.string_value = strdup(yytext); return KEYWORD_AUTO; }
-"register"      { print_token("KEYWORD_REGISTER", yytext); yylval.string_value = strdup(yytext); return KEYWORD_REGISTER; }
 
 "int"            { print_token("TYPE_INT", yytext); yylval.string_value = strdup(yytext); return TYPE_INT; }
 "char"           { print_token("TYPE_CHAR", yytext); yylval.string_value = strdup(yytext); return TYPE_CHAR; }
@@ -103,8 +104,8 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "void"           { print_token("TYPE_VOID", yytext); yylval.string_value = strdup(yytext); return TYPE_VOID; }
 "unsigned"       { print_token("TYPE_UNSIGNED", yytext); yylval.string_value = strdup(yytext); return TYPE_UNSIGNED; }
 
-{HEX}            { print_token("NUMBER_HEX", yytext); yylval.string_value = strdup(yytext); return NUMBER_HEX; }
-{OCT}            { print_token("NUMBER_OCT", yytext); yylval.string_value = strdup(yytext); return NUMBER_OCT; }
+{HEX}            { print_token("NUMBER_HEX", yytext); yylval.int_value = hextoint(strdup(yytext)); return NUMBER_INT; }
+{OCT}            { print_token("NUMBER_OCT", yytext); yylval.int_value = octtoint(strdup(yytext)); return NUMBER_INT; }
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); yylval.string_value = strdup(yytext); return NUMBER_FLOAT; }
 {INT}            { print_token("NUMBER_INT", yytext); yylval.int_value = atoi(yytext); return NUMBER_INT; }
 
@@ -114,7 +115,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
 
-{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.symbol = new Symbol(yytext); return IDENTIFIER;; return IDENTIFIER; }
+{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.symbol = new Symbol(yytext); return IDENTIFIER; }
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); yylval.string_value = strdup(yytext); return DECREMENT_OP; }
@@ -192,4 +193,12 @@ void count_newlines(const char *s) {
 
 int yywrap(){
     return(1);
+}
+
+int hextoint(char* hex) {
+    return (int)strtol(hex, NULL, 16);
+}
+
+int octtoint(char* oct) {
+    return (int)strtol(oct, NULL, 8);
 }

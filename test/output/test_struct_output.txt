@@ -1,0 +1,3 @@
+SymbolTable: Global
+  Parent: би■
+  Symbols (0):

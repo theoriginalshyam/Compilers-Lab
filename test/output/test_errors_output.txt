@@ -1,0 +1,9 @@
+SymbolTable: Global
+  Parent:  z©Dþ
+  Symbols (6):
+  - id: main  type: int  size: 1
+  - id: x  type: int  size: 1
+  - id: y  type: int  size: 1
+  - id: z  type: int  size: 1
+  - id: k  type: int  size: 1
+  - id: qwe  type: int[2]  size: 1

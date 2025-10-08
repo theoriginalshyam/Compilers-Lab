@@ -1,0 +1,6 @@
+SymbolTable: Global
+  Parent: Ğê¡ı
+  Symbols (3):
+  - id: main  type: int  size: 1
+  - id: f  type: float  size: 1
+  - id: a  type: int  size: 1

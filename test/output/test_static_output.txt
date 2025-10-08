@@ -1,0 +1,6 @@
+SymbolTable: Global
+  Parent: À_eÿ
+  Symbols (3):
+  - id: counter  type: int  size: 1  [static]
+  - id: f  type: void  size: 1
+  - id: local  type: int  size: 1  [static]
