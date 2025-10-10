@@ -1,6 +1,8 @@
 SymbolTable: Global
-  Parent: –ÿ
+  Parent: NULL
   Symbols (3):
   - id: s  type: char*  size: 1
   - id: c  type: char  size: 1
   - id: bad  type: char*  size: 1
+
+

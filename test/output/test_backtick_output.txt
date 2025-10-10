@@ -1,6 +1,8 @@
 SymbolTable: Global
-  Parent: 
+  Parent: NULL
   Symbols (3):
   - id: a  type: int  size: 1
   - id: b  type: int  size: 1
   - id: c  type: int  size: 1
+
+

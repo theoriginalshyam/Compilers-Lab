@@ -1,8 +1,13 @@
-SymbolTable: Global
-  Parent: PM\Fþ
-  Symbols (5):
-  - id: val  type: int  size: 1
-  - id: next  type: int*  size: 1
-  - id: compute  type: int  size: 1
+SymbolTable: compute_symbol_table
+  Parent: Global
+  Symbols (2):
   - id: n  type: int  size: 1
   - id: arr  type: int[3]  size: 1
+
+
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: compute  type: int(int)  size: 1
+
+

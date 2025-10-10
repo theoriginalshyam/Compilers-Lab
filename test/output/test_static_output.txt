@@ -1,6 +1,13 @@
-SymbolTable: Global
-  Parent: À_eÿ
-  Symbols (3):
-  - id: counter  type: int  size: 1  [static]
-  - id: f  type: void  size: 1
+SymbolTable: f_symbol_table
+  Parent: Global
+  Symbols (1):
   - id: local  type: int  size: 1  [static]
+
+
+SymbolTable: Global
+  Parent: NULL
+  Symbols (2):
+  - id: counter  type: int  size: 1  [static]
+  - id: f  type: void()  size: 1
+
+

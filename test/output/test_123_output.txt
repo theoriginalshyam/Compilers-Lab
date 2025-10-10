@@ -1,10 +1,7 @@
 SymbolTable: Global
-  Parent: ÐJý­ü
-  Symbols (7):
-  - id: main  type: int  size: 1
-  - id: a  type: int*  size: 1
-  - id: b  type: char  size: 1
-  - id: c  type: unsigned int**  size: 1
-  - id: d  type: void  size: 1
-  - id: e  type: int[10]  size: 1
-  - id: f  type: char**[0]  size: 1
+  Parent: NULL
+  Symbols (2):
+  - id: x  type: int  size: 1
+  - id: y  type: int  size: 1
+
+

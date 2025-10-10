@@ -182,7 +182,7 @@ union YYSTYPE
     Symbol* symbol;
     Type* type;
     Expression* expression;
-    Statement* statement;
+    Statement* stmt;
     Array* array;
     int instr_ind;
     char unary_op;

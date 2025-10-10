@@ -38,7 +38,7 @@ extern Type* currentType;
     Symbol* symbol;
     Type* type;
     Expression* expression;
-    Statement* statement;
+    Statement* stmt;
     Array* array;
     int instr_ind;
     char unary_op;
@@ -85,11 +85,11 @@ extern Type* currentType;
 %type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
 %type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
-%type <statement> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
+%type <stmt> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
 %type <type> pointer
-%type <symbol> constant initializer direct_declarator init_declarator declarator
+%type <symbol> constant initializer direct_declarator init_declarator declarator parameter_declaration struct_identifier
 %type <array> postfix_expression unary_expression cast_expression
-%type <paramTypes> parameter_type_list
+%type <paramTypes> parameter_type_list parameter_list
 
 /* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
@@ -320,14 +320,33 @@ unsigned_specifier
     }
     ;
 
+struct_identifier
+    : IDENTIFIER {
+        $$ = $1;
+    }
+    ;
+
 struct_or_union_specifier
-    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE
+    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        if (currentTable->structs.find($2->id) != currentTable->structs.end() || currentTable->structs[$2->id]->isDefined) {
+            yyerror(("Redefinition of struct/union: " + string($2->id)).c_str());
+            parse_errors++;
+        } else {
+            currentTable->structs[$2->id] = currentType;
+        }
+    }
     | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
-    | struct_or_union IDENTIFIER
+    | struct_or_union IDENTIFIER {
+        if (currentTable->structs.find($2->id) == currentTable->structs.end()) {
+            currentTable->structs[$2->id] = currentType;
+        } else {
+            currentType = currentTable->structs[$2->id];
+        }
+    }
     ;
 
 struct_or_union
-    : KEYWORD_STRUCT
+    : KEYWORD_STRUCT { currentType = new Type(); currentType->isPrimitive = false; currentType->isStruct = true; currentType->isDefined = false; typeSet.insert(currentType); }
     | KEYWORD_UNION
     ;
 
@@ -346,14 +365,14 @@ specifier_qualifier_list
 	;
 
 struct_declarator_list
-	: struct_declarator
-	| struct_declarator_list COMMA struct_declarator
-	;
-
-struct_declarator
-	: declarator
-	| COLON constant_expression
-	| declarator COLON constant_expression
+	: declarator {
+        if (currentType->structMembers.find($1->id) != currentType->structMembers.end()) {
+            yyerror(("Redefinition of member in struct: " + $1->id).c_str());
+            parse_errors++;
+        }
+        currentType->structMembers[$1->id] = $1->symbolType;
+    }
+	| struct_declarator_list COMMA declarator
 	;
 
 enum_specifier
@@ -373,9 +392,27 @@ enumerator
 	;
 
 declarator
-	: pointer direct_declarator
-    | direct_declarator
+	: pointer direct_declarator {
+        $$ = $2;
+    }
+    | direct_declarator {
+        $$ = $1;
+    }
 	;
+
+change_table
+    : %empty {
+        SymbolTable* temp;
+        if (currentSymbol->nestedTable == nullptr) {
+            temp = new SymbolTable((currentSymbol->id + "_symbol_table").c_str());
+        } else {
+            temp = currentSymbol->nestedTable;
+        }
+        temp->parent = currentTable;
+        currentSymbol->nestedTable = temp;
+        switchTable(currentSymbol->nestedTable);
+    }
+    ;
 
 direct_declarator
     : IDENTIFIER {
@@ -393,6 +430,7 @@ direct_declarator
         }
 
         $$ = $1;
+        currentSymbol = $1;
     }
     | LEFT_PAREN declarator RIGHT_PAREN
     | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
@@ -417,11 +455,31 @@ direct_declarator
 
         $$ = $1;
     }
-    | direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN {
+    | direct_declarator LEFT_PAREN change_table parameter_type_list RIGHT_PAREN {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        temp->argTypes = *($4); // safe line
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
     }
     | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN {} // todo: handle implicit int
-    | direct_declarator LEFT_PAREN RIGHT_PAREN {
-        
+    | direct_declarator LEFT_PAREN change_table RIGHT_PAREN {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
     }
     ;
 
@@ -450,13 +508,22 @@ parameter_type_list
     ;
 
 parameter_list
-    : parameter_declaration
-    | parameter_list COMMA parameter_declaration
+    : parameter_declaration {
+        vector<Type*>* temp = new vector<Type*>();
+        temp->push_back($1->symbolType);
+        $$ = temp;
+    }
+    | parameter_list COMMA parameter_declaration {
+        vector<Type*>* temp = $1;
+        temp->push_back($3->symbolType);
+        $$ = temp;
+    }
     ;
 
 parameter_declaration
-    : declaration_specifiers declarator
-    | declaration_specifiers abstract_declarator
+    : declaration_specifiers declarator {
+        $$ = $2;
+    }
     | declaration_specifiers
     ;
 
@@ -569,10 +636,18 @@ external_declaration
 	;
 
 function_definition
-    : declaration_specifiers declarator declaration_list compound_statement
-    | declaration_specifiers declarator compound_statement
-    | declarator declaration_list compound_statement
-    | declarator compound_statement
+    : declaration_specifiers declarator declaration_list change_table compound_statement {
+        switchTable(currentTable->parent);
+    }
+    | declaration_specifiers declarator change_table compound_statement {
+        switchTable(currentTable->parent);
+    }
+    | declarator declaration_list change_table compound_statement {
+        switchTable(currentTable->parent);
+    }
+    | declarator change_table compound_statement {
+        switchTable(currentTable->parent);
+    }
     ;
 
 %%
@@ -600,6 +675,7 @@ int main(int argc, char* argv[]) {
 
     globalTable = new SymbolTable("Global");
     currentTable = globalTable;
+    currentSymbol = new Symbol("");
     
     yyparse();
 

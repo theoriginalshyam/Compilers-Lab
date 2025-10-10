@@ -1,4 +1,11 @@
+SymbolTable: main_symbol_table
+  Parent: Global
+  Symbols (0):
+
+
 SymbolTable: Global
-  Parent:  Ò¥¨þ
+  Parent: NULL
   Symbols (1):
-  - id: main  type: int  size: 1
+  - id: main  type: int()  size: 1
+
+

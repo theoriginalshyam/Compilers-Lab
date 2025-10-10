@@ -3,6 +3,7 @@
 
 SymbolTable* currentTable;
 SymbolTable* globalTable;
+Symbol* currentSymbol;
 
 unordered_set<Type*> typeSet;
 Type* currentType;
@@ -23,6 +24,7 @@ Symbol::Symbol(string _id, Type* type) {
     size = sizeOfType(symbolType);
     arguments.clear();
     isStatic = false;
+    nestedTable = nullptr;
 }
 
 Symbol* Symbol::update(Type* _type) {
@@ -234,14 +236,21 @@ string typeToString(Type* t) {
 
 void printSymbolTable(SymbolTable* table, FILE* output_file) {
     if (!table) return;
+
+    for (auto& sym : table->table) {
+        if (sym.nestedTable) {
+            printSymbolTable(sym.nestedTable, output_file);
+        }
+    }
+
     fprintf(output_file, "SymbolTable: %s\n", (table->id.empty() ? "<anonymous>" : table->id).c_str());
-    fprintf(output_file, "  Parent: %s\n", (table->parent ? (table->parent->id.empty() ? "<anonymous>" : table->parent->id) : "NULL"));
+    fprintf(output_file, "  Parent: %s\n", (table->parent ? (table->parent->id.empty() ? "<anonymous>" : (table->parent->id).c_str()) : "NULL"));
     fprintf(output_file, "  Symbols (%zu):\n", table->table.size());
 
     for (auto &sym : table->table) {
         fprintf(output_file, "  - id: %s", sym.id.c_str());
         fprintf(output_file, "  type: %s", typeToString(sym.symbolType).c_str());
-        fprintf(output_file, "  size: %zu", sym.size);
+        fprintf(output_file, "  size: %d", sym.size);
         if (sym.isStatic) fprintf(output_file, "  [static]");
         if (!sym.initialValue.empty()) fprintf(output_file, "  init: \"%s\"", sym.initialValue.c_str());
         if (!sym.arguments.empty()) {
@@ -253,10 +262,6 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
             fprintf(output_file, ")");
         }
         fprintf(output_file, "\n");
-
-        if (sym.nestedTable) {
-            printSymbolTable(sym.nestedTable, output_file);
-        }
     }
 
     if (!table->labels.empty()) {
@@ -272,6 +277,8 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
             fprintf(output_file, "    - %s -> %d\n", g.first.c_str(), g.second);
         }
     }
+
+    fprintf(output_file, "\n\n");
 }
 
 void debugPrint(string msg, FILE* debug_file) {

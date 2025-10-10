@@ -1,5 +1,12 @@
-SymbolTable: Global
-  Parent:  A¡ü
-  Symbols (2):
-  - id: sw_demo  type: void  size: 1
+SymbolTable: sw_demo_symbol_table
+  Parent: Global
+  Symbols (1):
   - id: x  type: int  size: 1
+
+
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: sw_demo  type: void(int)  size: 1
+
+

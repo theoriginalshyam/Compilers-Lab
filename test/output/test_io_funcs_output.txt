@@ -1,6 +1,13 @@
-SymbolTable: Global
-  Parent:  g7ü
-  Symbols (3):
-  - id: io_example  type: void  size: 1
+SymbolTable: io_example_symbol_table
+  Parent: Global
+  Symbols (2):
   - id: a  type: int  size: 1
   - id: name  type: char[20]  size: 1
+
+
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: io_example  type: void()  size: 1
+
+

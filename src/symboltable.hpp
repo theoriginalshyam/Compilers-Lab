@@ -83,6 +83,8 @@ struct Type {
     bool isStatic;
 
     bool isStruct;
+    map<string, Type*> structMembers;
+    bool isDefined;
 
     Type();
 
@@ -100,6 +102,8 @@ struct SymbolTable {
     map<string, int> labels;
     map<string, int> gotos;
 
+    map<string, Type*> structs;
+
     SymbolTable(string _id);
 
     Symbol* findAndAddGlobal(string id);
@@ -113,8 +117,6 @@ struct SymbolTable {
     void handleStaticSymbols();
 
     static Symbol* generateTemp(Type* type_, string initialValue_ = "");
-
-    
 };
 
 #endif

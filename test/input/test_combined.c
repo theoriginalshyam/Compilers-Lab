@@ -1,5 +1,3 @@
-struct Node { int val; struct Node *next; };
-
 int compute(int n) {
     int arr[3] = {0,1,2};
     for (int i = 0; i < n; ++i) {

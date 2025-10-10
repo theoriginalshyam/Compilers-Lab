@@ -1,3 +1,5 @@
 SymbolTable: Global
-  Parent: би■
+  Parent: NULL
   Symbols (0):
+
+
