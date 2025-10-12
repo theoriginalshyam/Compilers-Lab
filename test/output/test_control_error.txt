@@ -1,1 +1,2 @@
+Error: int: hello
 Lexical error at line 11: Unterminated commentError: syntax error, unexpected end of file

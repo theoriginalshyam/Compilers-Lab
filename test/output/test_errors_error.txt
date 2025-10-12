@@ -1,3 +1,9 @@
+Error: int: hello
+Error: int: hello
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: int: hello
+Error: int: hello
 Error: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Error: int: hello
 Error: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Error: int: hello

@@ -21,6 +21,7 @@ extern int noOfSymbolTables;
 extern unordered_set<Type*> typeSet;
 bool isStatic = 0;
 extern Type* currentType;
+extern Type* currentStructType;
 
 %}
 
@@ -87,7 +88,7 @@ extern Type* currentType;
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
 %type <stmt> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
 %type <type> pointer
-%type <symbol> constant initializer direct_declarator init_declarator declarator parameter_declaration struct_identifier
+%type <symbol> constant initializer direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
 %type <array> postfix_expression unary_expression cast_expression
 %type <paramTypes> parameter_type_list parameter_list
 
@@ -320,23 +321,23 @@ unsigned_specifier
     }
     ;
 
-struct_identifier
-    : IDENTIFIER {
-        $$ = $1;
-    }
-    ;
-
 struct_or_union_specifier
     : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
-        if (currentTable->structs.find($2->id) != currentTable->structs.end() || currentTable->structs[$2->id]->isDefined) {
+        if ((currentTable->structs.find($2->id) != currentTable->structs.end()) && (currentTable->structs[$2->id]->isDefined)) {
             yyerror(("Redefinition of struct/union: " + string($2->id)).c_str());
             parse_errors++;
         } else {
+            currentStructType->isDefined = true;
+            currentType = currentStructType;
             currentTable->structs[$2->id] = currentType;
         }
     }
-    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE
+    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        currentStructType->isDefined = true;
+        currentType = currentStructType;
+    }
     | struct_or_union IDENTIFIER {
+        currentType = currentStructType;
         if (currentTable->structs.find($2->id) == currentTable->structs.end()) {
             currentTable->structs[$2->id] = currentType;
         } else {
@@ -346,7 +347,7 @@ struct_or_union_specifier
     ;
 
 struct_or_union
-    : KEYWORD_STRUCT { currentType = new Type(); currentType->isPrimitive = false; currentType->isStruct = true; currentType->isDefined = false; typeSet.insert(currentType); }
+    : KEYWORD_STRUCT { currentStructType = new Type(); currentStructType->isPrimitive = false; currentStructType->isStruct = true; currentStructType->isDefined = false; typeSet.insert(currentStructType); }
     | KEYWORD_UNION
     ;
 
@@ -365,15 +366,60 @@ specifier_qualifier_list
 	;
 
 struct_declarator_list
-	: declarator {
-        if (currentType->structMembers.find($1->id) != currentType->structMembers.end()) {
+	: struct_declarator {
+        if (currentStructType->structMembers.find($1->id) != currentStructType->structMembers.end()) {
             yyerror(("Redefinition of member in struct: " + $1->id).c_str());
             parse_errors++;
         }
-        currentType->structMembers[$1->id] = $1->symbolType;
+        currentStructType->structMembers[$1->id] = $1->symbolType;
     }
-	| struct_declarator_list COMMA declarator
+	| struct_declarator_list COMMA struct_declarator {
+        if (currentStructType->structMembers.find($3->id) != currentStructType->structMembers.end()) {
+            yyerror(("Redefinition of member in struct: " + $3->id).c_str());
+            parse_errors++;
+        }
+        currentStructType->structMembers[$3->id] = $3->symbolType;
+    }
 	;
+
+struct_declarator
+    : pointer struct_direct_declarator {
+        $$ = $2;
+    }
+    | struct_direct_declarator {
+        $$ = $1;
+    }
+    ;
+
+struct_direct_declarator
+    : IDENTIFIER {
+        $1->symbolType = currentType;
+        $$ = $1;
+        currentSymbol = $1;
+    }
+    | struct_direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = $3;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    | struct_direct_declarator LEFT_BRACKET RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = 0;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    ;
 
 enum_specifier
 	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
@@ -419,7 +465,12 @@ direct_declarator
         if (!currentTable->findForRedeclaration($1->id)) {
             $1 = currentTable->findAndAdd($1->id);
         } else {
-            yyerror(("Redefinition of variable '" + string($1->id) + "'").c_str());
+            yyerror(("Redefinition of variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+
+        if (currentType->isStruct && !currentType->isDefined) {
+            yyerror(("Use of undefined struct type for variable: " + string($1->id)).c_str());
             parse_errors++;
         }
 

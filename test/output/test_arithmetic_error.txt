@@ -1,2 +1,5 @@
-Error: Redefinition of variable 'a'
+Error: int: hello
+Error: int: hello
+Error: int: hello
+Error: Redefinition of variable: a
 Error: syntax error, unexpected TYPE_LONG

@@ -45,7 +45,7 @@
 extern int yydebug;
 #endif
 /* "%code requires" blocks.  */
-#line 29 "src/parser.y"
+#line 30 "src/parser.y"
 
   #include <vector>
   #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
@@ -175,7 +175,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 35 "src/parser.y"
+#line 36 "src/parser.y"
 
     int int_value;
     char* string_value;

@@ -1,7 +1,7 @@
 SymbolTable: Global
   Parent: NULL
   Symbols (2):
-  - id: x  type: int  size: 1
-  - id: y  type: int  size: 1
+  - id: p1  type: struct  size: 1
+  - id: p2  type: struct  size: 1
 
 

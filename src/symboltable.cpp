@@ -7,6 +7,7 @@ Symbol* currentSymbol;
 
 unordered_set<Type*> typeSet;
 Type* currentType;
+Type* currentStructType;
 
 void switchTable(SymbolTable* newTable) {
     currentTable = newTable;
