@@ -2146,10 +2146,10 @@ yyreduce:
 #line 339 "src/parser.y"
                                  {
         currentType = currentStructType;
-        if (currentTable->structs.find((yyvsp[0].symbol)->id) == currentTable->structs.end()) {
-            currentTable->structs[(yyvsp[0].symbol)->id] = currentType;
+        if (currentTable->findStruct((yyvsp[0].symbol)->id)) {
+            currentType = currentTable->findStruct((yyvsp[0].symbol)->id);
         } else {
-            currentType = currentTable->structs[(yyvsp[0].symbol)->id];
+            currentTable->structs[(yyvsp[0].symbol)->id] = currentType;
         }
     }
 #line 2156 "src/parser.tab.c"

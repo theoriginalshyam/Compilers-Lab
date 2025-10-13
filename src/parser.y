@@ -338,10 +338,10 @@ struct_or_union_specifier
     }
     | struct_or_union IDENTIFIER {
         currentType = currentStructType;
-        if (currentTable->structs.find($2->id) == currentTable->structs.end()) {
-            currentTable->structs[$2->id] = currentType;
+        if (currentTable->findStruct($2->id)) {
+            currentType = currentTable->findStruct($2->id);
         } else {
-            currentType = currentTable->structs[$2->id];
+            currentTable->structs[$2->id] = currentType;
         }
     }
     ;

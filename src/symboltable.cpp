@@ -155,6 +155,16 @@ bool SymbolTable::findForRedeclaration(const string& name) {
     return false;  // Not in current scope
 }
 
+Type* SymbolTable::findStruct(const string& name) {
+    if (structs.find(name) != structs.end()) {
+        return structs[name];
+    }
+    if (parent) {
+        return parent->findStruct(name);
+    }
+    return nullptr;
+}
+
 void printSymbolTable(SymbolTable* table, FILE* output_file) {
     if (!table) return;
     

@@ -100,6 +100,8 @@ public:
     
     // Check if a symbol exists in THIS scope only (for redeclaration checks)
     bool findForRedeclaration(const string& name);
+
+    Type* findStruct(const string& name);
     
     // Destructor to clean up
     ~SymbolTable();
