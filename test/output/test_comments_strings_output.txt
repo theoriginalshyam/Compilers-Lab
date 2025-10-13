@@ -5,4 +5,3 @@ SymbolTable: Global
   - id: c  type: char  size: 1
   - id: bad  type: char*  size: 1
 
-

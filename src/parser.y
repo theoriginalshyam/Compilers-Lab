@@ -17,7 +17,7 @@ extern int yyparse(void);
 extern Symbol* currentSymbol;
 extern SymbolTable* currentTable;
 extern SymbolTable* globalTable;
-extern int noOfSymbolTables;
+int noOfSymbolTables = 0;
 extern unordered_set<Type*> typeSet;
 bool isStatic = 0;
 extern Type* currentType;
@@ -450,23 +450,36 @@ change_table
     : %empty {
         SymbolTable* temp;
         if (currentSymbol->nestedTable == nullptr) {
-            temp = new SymbolTable((currentSymbol->id + "_symbol_table").c_str());
+            char table_name[100];
+            snprintf(table_name, sizeof(table_name), "%s_symbol_table", 
+                     currentSymbol->id.c_str());
+            temp = new SymbolTable(table_name);
+            noOfSymbolTables++;
+            temp->parent = currentTable;
+            currentSymbol->nestedTable = temp;
+        
+            // Add function's nested table to parent's children
+            currentTable->childScopes.push_back(temp);
         } else {
             temp = currentSymbol->nestedTable;
         }
-        temp->parent = currentTable;
-        currentSymbol->nestedTable = temp;
+
+        
         switchTable(currentSymbol->nestedTable);
     }
     ;
 
 direct_declarator
     : IDENTIFIER {
-        if (!currentTable->findForRedeclaration($1->id)) {
-            $1 = currentTable->findAndAdd($1->id);
-        } else {
+        // Check for redeclaration in current scope only
+        if (currentTable->findForRedeclaration($1->id)) {
             yyerror(("Redefinition of variable: " + string($1->id)).c_str());
             parse_errors++;
+            // Still add it to avoid cascade errors
+            $1 = currentTable->findAndAdd($1->id);
+        } else {
+            // Add to current scope
+            $1 = currentTable->findAndAdd($1->id);
         }
 
         if (currentType->isStruct && !currentType->isDefined) {
@@ -483,7 +496,9 @@ direct_declarator
         $$ = $1;
         currentSymbol = $1;
     }
-    | LEFT_PAREN declarator RIGHT_PAREN
+    | LEFT_PAREN declarator RIGHT_PAREN {
+        $$ = $2;
+    }
     | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -511,7 +526,7 @@ direct_declarator
         temp->isPrimitive = false;
         temp->baseType = $1->symbolType;
         temp->isFunction = true;
-        temp->argTypes = *($4); // safe line
+        temp->argTypes = *($4);
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
 
@@ -519,7 +534,9 @@ direct_declarator
         $$ = $1;
         currentSymbol = $$;
     }
-    | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN {} // todo: handle implicit int
+    | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN {
+        $$ = $1;
+    }
     | direct_declarator LEFT_PAREN change_table RIGHT_PAREN {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -533,6 +550,7 @@ direct_declarator
         currentSymbol = $$;
     }
     ;
+
 
 pointer
 	: MULTIPLY_OP { 
@@ -634,11 +652,34 @@ labeled_statement
 	;
 
 compound_statement
-	: LEFT_BRACE RIGHT_BRACE
-	| LEFT_BRACE statement_list RIGHT_BRACE
-	| LEFT_BRACE declaration_list RIGHT_BRACE
-	| LEFT_BRACE declaration_list statement_list RIGHT_BRACE
-	;
+    : LEFT_BRACE push_scope RIGHT_BRACE pop_scope
+    | LEFT_BRACE push_scope statement_list RIGHT_BRACE pop_scope
+    | LEFT_BRACE push_scope declaration_list RIGHT_BRACE pop_scope
+    | LEFT_BRACE push_scope declaration_list statement_list RIGHT_BRACE pop_scope
+    ;
+push_scope
+    : %empty {
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "Block_%d", noOfSymbolTables++);
+        
+        SymbolTable* newScope = new SymbolTable(scope_name);
+        newScope->parent = currentTable;
+        
+        // Add this new scope to parent's children
+        currentTable->childScopes.push_back(newScope);
+        
+        switchTable(newScope);
+    }
+    ;
+
+/* NEW: Pop scope when exiting a block */
+pop_scope
+    : %empty {
+        if (currentTable->parent != nullptr) {
+            switchTable(currentTable->parent);
+        }
+    }
+    ;
 
 declaration_list
 	: declaration

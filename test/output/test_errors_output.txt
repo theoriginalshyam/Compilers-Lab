@@ -1,16 +1,18 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: main  type: int()  size: 1
+
 SymbolTable: main_symbol_table
   Parent: Global
+  Symbols (0):
+
+SymbolTable: Block_1
+  Parent: main_symbol_table
   Symbols (5):
   - id: x  type: int  size: 1
   - id: y  type: int  size: 1
   - id: z  type: int  size: 1
   - id: k  type: int  size: 1
   - id: qwe  type: int[2]  size: 1
-
-
-SymbolTable: Global
-  Parent: NULL
-  Symbols (1):
-  - id: main  type: int()  size: 1
-
 

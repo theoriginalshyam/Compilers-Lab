@@ -1,6 +1,3 @@
 Error: syntax error, unexpected KEYWORD_USING
-Error: int: hello
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
-Error: int: hello
-Error: int: hello
 Error: syntax error, unexpected TYPE_CHAR

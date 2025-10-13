@@ -5,4 +5,3 @@ SymbolTable: Global
   - id: b  type: int  size: 1
   - id: c  type: int  size: 1
 
-

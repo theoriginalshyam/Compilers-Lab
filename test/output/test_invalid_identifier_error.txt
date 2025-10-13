@@ -1,2 +1,1 @@
-Error: int: hello
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON

@@ -1,8 +1,3 @@
 Error: syntax error, unexpected KEYWORD_NAMESPACE
-Error: int: hello
-Error: int: hello
-Error: int: hello
 Error: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
-Error: int: hello
 Error: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
-Error: int: hello

@@ -4,4 +4,3 @@ SymbolTable: Global
   - id: p1  type: struct  size: 1
   - id: p2  type: struct  size: 1
 
-
