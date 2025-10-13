@@ -2,20 +2,17 @@ SymbolTable: Global
   Parent: NULL
   Symbols (2):
   - id: a  type: int  size: 1
-  - id: foo  type: void()  size: 1
+  - id: foo  type: void(int)  size: 1
 
 SymbolTable: foo_symbol_table
   Parent: Global
-  Symbols (0):
-
-SymbolTable: Block_1
-  Parent: foo_symbol_table
-  Symbols (2):
+  Symbols (3):
+  - id: z  type: int  size: 1
   - id: a  type: int  size: 1
   - id: x  type: int  size: 1
 
-SymbolTable: Block_2
-  Parent: Block_1
+SymbolTable: Block_1
+  Parent: foo_symbol_table
   Symbols (2):
   - id: a  type: int  size: 1
   - id: y  type: int  size: 1

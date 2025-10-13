@@ -5,10 +5,6 @@ SymbolTable: Global
 
 SymbolTable: main_symbol_table
   Parent: Global
-  Symbols (0):
-
-SymbolTable: Block_1
-  Parent: main_symbol_table
   Symbols (5):
   - id: x  type: int  size: 1
   - id: y  type: int  size: 1

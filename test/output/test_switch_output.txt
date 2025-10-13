@@ -12,7 +12,3 @@ SymbolTable: Block_1
   Parent: sw_demo_symbol_table
   Symbols (0):
 
-SymbolTable: Block_2
-  Parent: Block_1
-  Symbols (0):
-

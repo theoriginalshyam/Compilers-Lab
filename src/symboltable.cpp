@@ -103,12 +103,10 @@ void switchTable(SymbolTable* table) {
 
 // SymbolTable destructor - clean up allocated memory
 SymbolTable::~SymbolTable() {
-    // Delete all symbols
     for (Symbol* sym : table) {
         delete sym;
     }
-    
-    // Delete all child scopes (recursive)
+
     for (SymbolTable* child : childScopes) {
         delete child;
     }

@@ -5,10 +5,6 @@ SymbolTable: Global
 
 SymbolTable: arr_ptr_symbol_table
   Parent: Global
-  Symbols (0):
-
-SymbolTable: Block_1
-  Parent: arr_ptr_symbol_table
   Symbols (5):
   - id: arr  type: int[5]  size: 1
   - id: str  type: char[]  size: 1

@@ -651,6 +651,13 @@ labeled_statement
 	| KEYWORD_DEFAULT COLON statement
 	;
 
+function_compound_statement
+    : LEFT_BRACE RIGHT_BRACE
+    | LEFT_BRACE statement_list RIGHT_BRACE
+    | LEFT_BRACE declaration_list RIGHT_BRACE
+    | LEFT_BRACE declaration_list statement_list RIGHT_BRACE
+    ;
+
 compound_statement
     : LEFT_BRACE push_scope RIGHT_BRACE pop_scope
     | LEFT_BRACE push_scope statement_list RIGHT_BRACE pop_scope
@@ -728,16 +735,16 @@ external_declaration
 	;
 
 function_definition
-    : declaration_specifiers declarator declaration_list change_table compound_statement {
+    : declaration_specifiers declarator declaration_list change_table function_compound_statement {
         switchTable(currentTable->parent);
     }
-    | declaration_specifiers declarator change_table compound_statement {
+    | declaration_specifiers declarator change_table function_compound_statement {
         switchTable(currentTable->parent);
     }
-    | declarator declaration_list change_table compound_statement {
+    | declarator declaration_list change_table function_compound_statement {
         switchTable(currentTable->parent);
     }
-    | declarator change_table compound_statement {
+    | declarator change_table function_compound_statement {
         switchTable(currentTable->parent);
     }
     ;

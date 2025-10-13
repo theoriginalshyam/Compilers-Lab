@@ -6,10 +6,6 @@ SymbolTable: Global
 
 SymbolTable: main_symbol_table
   Parent: Global
-  Symbols (0):
-
-SymbolTable: Block_1
-  Parent: main_symbol_table
   Symbols (3):
   - id: a  type: int  size: 1
   - id: b  type: int  size: 1

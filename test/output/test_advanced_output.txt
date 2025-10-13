@@ -10,18 +10,10 @@ SymbolTable: factorial_symbol_table
   Symbols (1):
   - id: n  type: int  size: 1
 
-SymbolTable: Block_1
-  Parent: factorial_symbol_table
-  Symbols (0):
-
 SymbolTable: sum_symbol_table
   Parent: Global
   Symbols (1):
   - id: count  type: int  size: 1
-
-SymbolTable: Block_3
-  Parent: sum_symbol_table
-  Symbols (0):
 
 SymbolTable: createArray_symbol_table
   Parent: Global
@@ -41,17 +33,9 @@ SymbolTable: add_symbol_table
   - id: a  type: int  size: 1
   - id: b  type: int  size: 1
 
-SymbolTable: Block_6
-  Parent: add_symbol_table
-  Symbols (0):
-
 SymbolTable: main_symbol_table
   Parent: createArray_symbol_table
   Symbols (2):
   - id: argc  type: int  size: 1
   - id: argv  type: char*[]  size: 1
-
-SymbolTable: Block_8
-  Parent: main_symbol_table
-  Symbols (0):
 

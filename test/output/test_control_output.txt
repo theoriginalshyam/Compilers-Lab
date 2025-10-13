@@ -5,26 +5,22 @@ SymbolTable: Global
 
 SymbolTable: jump_demo_symbol_table
   Parent: Global
-  Symbols (0):
+  Symbols (1):
+  - id: i  type: int  size: 1
 
 SymbolTable: Block_1
   Parent: jump_demo_symbol_table
-  Symbols (1):
-  - id: i  type: int  size: 1
+  Symbols (0):
 
 SymbolTable: Block_2
   Parent: Block_1
   Symbols (0):
 
 SymbolTable: Block_3
-  Parent: Block_2
+  Parent: jump_demo_symbol_table
   Symbols (0):
 
 SymbolTable: Block_4
-  Parent: Block_1
-  Symbols (0):
-
-SymbolTable: Block_5
-  Parent: Block_1
+  Parent: jump_demo_symbol_table
   Symbols (0):
 

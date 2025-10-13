@@ -6,10 +6,6 @@ SymbolTable: Global
 
 SymbolTable: f_symbol_table
   Parent: Global
-  Symbols (0):
-
-SymbolTable: Block_1
-  Parent: f_symbol_table
   Symbols (1):
   - id: local  type: int  size: 1  [static]
 
