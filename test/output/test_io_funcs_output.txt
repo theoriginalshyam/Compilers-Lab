@@ -5,7 +5,14 @@ SymbolTable: Global
 
 SymbolTable: io_example_symbol_table
   Parent: Global
-  Symbols (2):
+  Symbols (9):
   - id: a  type: int  size: 1
   - id: name  type: char[20]  size: 1
+  - id: printf  type: NULL  size: 1
+  - id: io_example_symbol_table$temp_3  type: char*  size: 1  init: ""Enter number: %d\n""
+  - id: io_example_symbol_table$temp_4  type: int  size: 1  init: "0"
+  - id: scanf  type: NULL  size: 1
+  - id: io_example_symbol_table$temp_6  type: char*  size: 1  init: ""%d %s""
+  - id: io_example_symbol_table$temp_7  type: int*  size: 1
+  - id: io_example_symbol_table$temp_8  type: char*  size: 1  init: ""You entered %d and %s\n""
 

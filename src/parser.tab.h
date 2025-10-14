@@ -45,7 +45,7 @@
 extern int yydebug;
 #endif
 /* "%code requires" blocks.  */
-#line 30 "src/parser.y"
+#line 31 "src/parser.y"
 
   #include <vector>
   #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
@@ -175,7 +175,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 36 "src/parser.y"
+#line 37 "src/parser.y"
 
     int int_value;
     char* string_value;
@@ -183,13 +183,12 @@ union YYSTYPE
     Type* type;
     Expression* expression;
     Statement* stmt;
-    Array* array;
     int instr_ind;
     char unary_op;
     vector<Symbol*>* params;
     vector<Type*>* paramTypes;
 
-#line 193 "src/parser.tab.h"
+#line 192 "src/parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

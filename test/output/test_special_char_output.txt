@@ -5,7 +5,8 @@ SymbolTable: Global
 
 SymbolTable: main_symbol_table
   Parent: Global
-  Symbols (2):
+  Symbols (3):
+  - id: string  type: NULL  size: 1
   - id: f  type: float  size: 1
   - id: a  type: int  size: 1
 

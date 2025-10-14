@@ -2,6 +2,6 @@ SymbolTable: Global
   Parent: NULL
   Symbols (3):
   - id: s  type: char*  size: 1
+  - id: Global$temp_1  type: char*  size: 1  init: ""A string with \"escaped quotes\" and \\ backslash""
   - id: c  type: char  size: 1
-  - id: bad  type: char*  size: 1
 

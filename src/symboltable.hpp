@@ -22,15 +22,8 @@ enum PrimitiveType {
     VOID_T,
     BOOL_T,
     CHAR_T,
-    SHORT_T,
     INT_T,
-    LONG_T,
-    FLOAT_T,
-    DOUBLE_T,
-    U_CHAR_T,
-    U_SHORT_T,
-    U_INT_T,
-    U_LONG_T
+    FLOAT_T
 };
 
 // Type class - represents all types in the language
@@ -49,6 +42,8 @@ public:
     Type* baseType;  // For pointers, arrays, functions
     vector<Type*> argTypes;  // For functions
     unordered_map<string, Type*> structMembers;  // For structs
+
+    int size;  // Size in bytes
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isDefined(false), 
@@ -56,6 +51,11 @@ public:
     
     string toString() const;
     bool operator==(const Type& other) const;
+
+    bool isInt();
+    bool isIntInt();
+    bool isFloat();
+    bool isBool();
 };
 
 // Symbol class - represents a declared entity
@@ -102,19 +102,35 @@ public:
     bool findForRedeclaration(const string& name);
 
     Type* findStruct(const string& name);
+
+    Symbol* generateTemp(Type* t, string initialValue);
     
     // Destructor to clean up
     ~SymbolTable();
 };
 
-// Expression class - represents expressions in the AST
+class Code {
+public:
+    string res;
+    string arg1;
+    string opcode;
+    string arg2;
+
+    Code(string res_, string arg1_, string op_, string arg2_);
+    Code(string res_, string arg1_, string op_);
+    Code(string res_, string arg1_);
+
+    void print();
+};
+
 class Expression {
 public:
     Type* type;
-    Symbol* symbol;  // If this expression is a variable reference
-    int value;       // If this expression is a constant
-    
-    Expression() : type(nullptr), symbol(nullptr), value(0) {}
+    Symbol* place;
+    bool isBool;
+    bool isLvalue;
+
+    Expression() : type(nullptr), place(nullptr), isBool(false), isLvalue(false) {}
 };
 
 // Statement class - represents statements in the AST
@@ -134,6 +150,7 @@ public:
 // Global functions
 void switchTable(SymbolTable* table);
 void printSymbolTable(SymbolTable* table, FILE* output_file);
+void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file);
 string typeToString(Type* type);
 
 // Global variables (declared here, defined in parser)

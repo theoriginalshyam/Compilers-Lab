@@ -1,0 +1,10 @@
+Global$temp_1 = 8
+Global$temp_2 = Global$temp_1
+Global$temp_1 = Global$temp_1 - 1
+Global$temp_4 = 8
+Global$temp_5 = 7
+Global$temp_6 = 0 - Global$temp_5
+Global$temp_7 = Global$temp_4 - Global$temp_6
+Global$temp_9 = 8
+Global$temp_10 = 7
+Global$temp_11 = 0 - Global$temp_10

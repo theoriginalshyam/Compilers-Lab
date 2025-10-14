@@ -6,7 +6,7 @@
 #include <iostream>
 #include "symboltable.hpp"
 
-extern FILE *yyin, *output_file, *error_file, *debug_file;
+extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
 
 void yyerror(const char* message);
 int parse_errors = 0;
@@ -22,6 +22,7 @@ extern unordered_set<Type*> typeSet;
 bool isStatic = 0;
 extern Type* currentType;
 extern Type* currentStructType;
+extern vector<Code> intermediateCode;
 
 %}
 
@@ -40,7 +41,6 @@ extern Type* currentStructType;
     Type* type;
     Expression* expression;
     Statement* stmt;
-    Array* array;
     int instr_ind;
     char unary_op;
     vector<Symbol*>* params;
@@ -81,7 +81,6 @@ extern Type* currentStructType;
 
 %token <string_value> WHITESPACE TOKEN_UNKNOWN
 
-%type <unary_op> unary_operator
 %type <params> argument_expression_list
 %type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
 %type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
@@ -89,8 +88,9 @@ extern Type* currentStructType;
 %type <stmt> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
 %type <type> pointer
 %type <symbol> constant initializer direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
-%type <array> postfix_expression unary_expression cast_expression
+%type <expression> postfix_expression unary_expression cast_expression
 %type <paramTypes> parameter_type_list parameter_list
+%type <string_value> assignment_operator unary_operator
 
 /* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
@@ -113,27 +113,160 @@ extern Type* currentStructType;
 %%
 
 primary_expression
-    : IDENTIFIER
-    | constant
-    | STRING_LITERAL
-    | LEFT_PAREN expression RIGHT_PAREN
+    : IDENTIFIER {
+        if ((currentTable->lookup($1->id) == nullptr) && ($1->id != "printf") && ($1->id != "scanf")) {
+            yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+        $1 = currentTable->findAndAdd($1->id);
+        $$ = new Expression();
+        $$->type = $1->symbolType;
+        $$->place = $1;
+        $$->isLvalue = true;
+    }
+    | constant {
+        $$ = new Expression();
+        $$->type = $1->symbolType;
+        $$->place = $1;
+        $$->isLvalue = false;
+    }
+    | STRING_LITERAL {
+        Type* tempType = new Type();
+        tempType->isPrimitive = false;
+        tempType->isPointer = true;
+        tempType->baseType = new Type();
+        tempType->baseType->isPrimitive = true;
+        tempType->baseType->primitiveType = CHAR_T;
+        typeSet.insert(tempType->baseType);
+        typeSet.insert(tempType);
+
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp(tempType, $1);
+        intermediateCode.push_back(Code($$->place->id, $1));
+        $$->type = tempType;
+        $$->isLvalue = false;
+    }
+    | LEFT_PAREN expression RIGHT_PAREN {
+        $$ = $2;
+    }
     ;
 
 constant
-    : CHAR_LITERAL
-    | NUMBER_FLOAT
-    | NUMBER_INT
+    : CHAR_LITERAL {
+        Type* tempType = new Type();
+        tempType->isPrimitive = true;
+        tempType->primitiveType = CHAR_T;
+        typeSet.insert(tempType);
+        $$ = currentTable->generateTemp(tempType, $1);
+
+        intermediateCode.push_back(Code($$->id, $1));
+    }
+    | NUMBER_FLOAT {
+        Type* tempType = new Type();
+        tempType->isPrimitive = true;
+        tempType->primitiveType = FLOAT_T;
+        typeSet.insert(tempType);
+        $$ = currentTable->generateTemp(tempType, $1);
+
+        intermediateCode.push_back(Code($$->id, $1));
+    }
+    | NUMBER_INT {
+        Type* tempType = new Type();
+        tempType->isPrimitive = true;
+        tempType->primitiveType = INT_T;
+        typeSet.insert(tempType);
+        $$ = currentTable->generateTemp(tempType, to_string($1));
+
+        intermediateCode.push_back(Code($$->id, to_string($1)));
+    }
     ;
 
 postfix_expression
-    : primary_expression
-    | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET
+    : primary_expression {
+        $$ = $1;
+    }
+    | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET {
+        if (!($1->type->isArray || $1->type->isPointer)) {
+            yyerror("Subscript operator requires array or pointer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Array subscript must be of integer type.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->isLvalue = true;
+
+        Type* tempType = new Type();
+        tempType = $1->type->baseType;
+        $$->type = tempType;
+
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+
+        Symbol* temp1 = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string($1->type->baseType->size)));
+        Symbol* temp2 = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(temp2->id, $1->place->id, "+", temp1->id));
+
+        Symbol* temp3 = currentTable->findAndAdd("*" + temp2->id);
+        temp3->symbolType = tempType;
+
+        $$->place = temp3;
+    }
     | postfix_expression LEFT_PAREN RIGHT_PAREN
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN
-    | postfix_expression DOT IDENTIFIER
-    | postfix_expression ARROW_OP IDENTIFIER
-    | postfix_expression INCREMENT_OP
-    | postfix_expression DECREMENT_OP
+    | postfix_expression DOT IDENTIFIER {
+        if (!($1->type->isStruct)) {
+            yyerror("Member access requires a struct type.");
+            parse_errors++;
+        } else if (!($1->isLvalue)) {
+            yyerror("Member access requires lvalue.");
+            parse_errors++;
+        } else if ($1->type->structMembers.find($3->id) == $1->type->structMembers.end()) {
+            yyerror(("Struct has no member named: " + string($3->id)).c_str());
+            parse_errors++;
+        }
+        Symbol* temp = currentTable->findAndAdd($1->place->id + "." + $3->id);
+        temp->symbolType = $1->type->structMembers[$3->id];
+
+        $$ = new Expression();
+        $$->type = temp->symbolType;
+        $$->place = temp;
+        $$->isLvalue = true;
+    }
+    | postfix_expression ARROW_OP IDENTIFIER { }
+    | postfix_expression INCREMENT_OP {
+        if (!($1->isLvalue)) {
+            yyerror("Postfix '++' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Postfix '++' operator requires integer or float type.");
+            parse_errors++;
+        }
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp($1->type, "");
+        intermediateCode.push_back(Code($$->place->id, $1->place->id));
+        intermediateCode.push_back(Code($1->place->id, $1->place->id, "+", "1"));
+        $$->isLvalue = false;
+        $$->type = $1->type;
+    }
+    | postfix_expression DECREMENT_OP {
+        if (!($1->isLvalue)) {
+            yyerror("Postfix '--' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Postfix '--' operator requires integer or float type.");
+            parse_errors++;
+        }
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp($1->type, "");
+        intermediateCode.push_back(Code($$->place->id, $1->place->id));
+        intermediateCode.push_back(Code($1->place->id, $1->place->id, "-", "1"));
+        $$->isLvalue = false;
+        $$->type = $1->type;
+    }
     ;
 
 argument_expression_list
@@ -142,45 +275,399 @@ argument_expression_list
     ;
 
 unary_expression
-    : postfix_expression
-    | INCREMENT_OP unary_expression
-    | DECREMENT_OP unary_expression
-    | unary_operator cast_expression
+    : postfix_expression { $$ = $1; }
+    | INCREMENT_OP unary_expression {
+        if (!($2->isLvalue)) {
+            yyerror("Prefix '++' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($2->type->isIntInt() || $2->type->isFloat())) {
+            yyerror("Prefix '++' operator requires integer or float type.");
+            parse_errors++;
+        }
+        intermediateCode.push_back(Code($2->place->id, $2->place->id, "+", "1"));
+        $$ = $2;
+        $$->isLvalue = false;
+        $$->type = $2->type;
+    }
+    | DECREMENT_OP unary_expression {
+        if (!($2->isLvalue)) {
+            yyerror("Prefix '--' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($2->type->isIntInt() || $2->type->isFloat())) {
+            yyerror("Prefix '--' operator requires integer or float type.");
+            parse_errors++;
+        }
+        intermediateCode.push_back(Code($2->place->id, $2->place->id, "-", "1"));
+
+        $$ = new Expression();
+        $$ = $2;
+        $$->isLvalue = false;
+        $$->type = $2->type;
+    }
+    | unary_operator cast_expression {
+        $$ = new Expression();
+        if (std::string($1) == "+") {
+            if (!($2->type->isIntInt() || $2->type->isFloat())) {
+                yyerror("Unary '+' operator requires integer or float type.");
+                parse_errors++;
+            }
+            $$ = $2;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "-") {
+            if (!($2->type->isIntInt() || $2->type->isFloat())) {
+                yyerror("Unary '-' operator requires integer or float type.");
+                parse_errors++;
+            }
+            Symbol* temp = currentTable->generateTemp($2->type, "");
+            intermediateCode.push_back(Code(temp->id, "0", "-", $2->place->id));
+            
+            $$ = new Expression();
+            $$->place = temp;
+            $$->type = $2->type;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "~") {
+            if (!($2->type->isIntInt())) {
+                yyerror("Bitwise NOT operator requires integer type.");
+                parse_errors++;
+            }
+            Symbol* temp2 = currentTable->generateTemp($2->type, "");
+            intermediateCode.push_back(Code(temp2->id, $2->place->id, "~"));
+            
+            $$ = new Expression();
+            $$->place = temp2;
+            $$->type = $2->type;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "!") {
+            if (!($2->type->isBool())) {
+                yyerror("Logical NOT operator requires boolean type.");
+                parse_errors++;
+            }
+            Symbol* temp3 = currentTable->generateTemp($2->type, "");
+            intermediateCode.push_back(Code(temp3->id, $2->place->id, "!"));
+            
+            $$ = new Expression();
+            $$->place = temp3;
+            $$->type = $2->type;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "&") {
+            if (!($2->isLvalue)) {
+                yyerror("Address-of operator requires lvalue.");
+                parse_errors++;
+            }
+
+            Type* tempType = new Type();
+            tempType->isPrimitive = false;
+            tempType->isPointer = true;
+            tempType->baseType = $2->type;
+            typeSet.insert(tempType);
+
+            Symbol* temp4 = currentTable->generateTemp(tempType, "");
+            intermediateCode.push_back(Code(temp4->id, $2->place->id, "&"));
+            
+            $$ = new Expression();
+            $$->place = temp4;
+            $$->type = tempType;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "*") {
+            if (!($2->type->isPointer)) {
+            yyerror("Dereference operator requires pointer type.");
+            parse_errors++;
+            }
+            
+            Symbol* temp5 = currentTable->findAndAdd("*" + $2->place->id);
+            temp5->symbolType = $2->type->baseType;
+
+            $$ = new Expression();
+            $$->place = temp5;
+            $$->type = temp5->symbolType;
+            $$->isLvalue = true;
+            break;
+        }
+    }
     | KEYWORD_SIZEOF unary_expression
     | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN
     ;
 
 unary_operator
-    : BITWISE_AND_OP
-    | MULTIPLY_OP
-    | PLUS_OP
-    | MINUS_OP
-    | LOGICAL_NOT_OP
-    | BITWISE_COMPLEMENT
+    : BITWISE_AND_OP {$$ = $1;}
+    | MULTIPLY_OP {$$ = $1;}
+    | PLUS_OP {$$ = $1;}
+    | MINUS_OP {$$ = $1;}
+    | LOGICAL_NOT_OP {$$ = $1;}
+    | BITWISE_COMPLEMENT {$$ = $1;}
     ;
 
 cast_expression
-    : unary_expression
-    | LEFT_PAREN type_name RIGHT_PAREN cast_expression
+    : unary_expression {$$ = $1;}
+    | LEFT_PAREN type_name RIGHT_PAREN cast_expression {
+        $$ = new Expression();
+
+        $$->place = currentTable->generateTemp(currentType, "");
+        $$->type = currentType;
+        $$->isLvalue = false;
+
+        if (($4->type->isFloat())) {
+            if (currentType->isInt()) {
+                if (currentType->primitiveType == INT_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "float_to_int"));
+                } else if (currentType->primitiveType == CHAR_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "float_to_char"));
+                }
+            } else if (!(currentType->isFloat())){
+                yyerror("Invalid type cast.");
+                parse_errors++;
+            }
+        } else if (($4->type->isInt())) {
+            if (currentType->isFloat()) {
+                if ($4->type->primitiveType == INT_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "int_to_float"));
+                } else if ($4->type->primitiveType == CHAR_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "char_to_float"));
+                }
+            } else if (currentType->isInt()) {
+                if (currentType->primitiveType == INT_T && $4->type->primitiveType == CHAR_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "char_to_int"));
+                } else if (currentType->primitiveType == CHAR_T && $4->type->primitiveType == INT_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "int_to_char"));
+                }
+            } else {
+                yyerror("Invalid type cast.");
+                parse_errors++;
+            }
+        } else {
+            yyerror("Invalid type cast.");
+            parse_errors++;
+        }
+    }
     ;
 
 multiplicative_expression
-    : cast_expression
-    | multiplicative_expression MULTIPLY_OP cast_expression
-    | multiplicative_expression DIVIDE_OP cast_expression
-    | multiplicative_expression MODULO_OP cast_expression
+    : cast_expression {
+        $$ = $1;
+    }
+    | multiplicative_expression MULTIPLY_OP cast_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Multiplication operator requires integer or float type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Multiplication operator requires integer or float type.");
+            parse_errors++;
+        } else if ($1->type->primitiveType != $3->type->primitiveType) {
+            yyerror("Multiplication operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        string opcode = $1->type->isIntInt() ? "*" : "*f";
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+    }
+    | multiplicative_expression DIVIDE_OP cast_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Division operator requires integer or float type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Division operator requires integer or float type.");
+            parse_errors++;
+        } else if ($1->type->primitiveType != $3->type->primitiveType) {
+            yyerror("Division operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        string opcode = $1->type->isIntInt() ? "/" : "/f";
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+    }
+    | multiplicative_expression MODULO_OP cast_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Modulo operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Modulo operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "%", $3->place->id));
+    }
     ;
 
 additive_expression
-    : multiplicative_expression
-    | additive_expression PLUS_OP multiplicative_expression
-    | additive_expression MINUS_OP multiplicative_expression
+    : multiplicative_expression { $$ = $1; }
+    | additive_expression PLUS_OP multiplicative_expression {
+        $$ = new Expression();
+
+        if ($1->type->isIntInt() && $3->type->isPointer) {
+            int sz = $3->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
+
+            $$->type = $3->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $3->place->id, "+", temp1->id));
+        } else if ($3->type->isIntInt() && $1->type->isPointer) {
+            int sz = $1->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "+", temp1->id));  
+        } else {
+            if (!($1->type->isIntInt() || $1->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if ($1->type->primitiveType != $3->type->primitiveType) {
+                yyerror("Addition operator requires both operands to be of same type. Use typecasting.");
+                parse_errors++;
+            }
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+
+            string opcode = $1->type->isIntInt() ? "+" : "+f";
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+        }
+    }
+    | additive_expression MINUS_OP multiplicative_expression {
+        $$ = new Expression();
+
+        if ($1->type->isIntInt() && $3->type->isPointer) {
+            int sz = $3->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
+
+            $$->type = $3->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $3->place->id, "-", temp1->id));
+        } else if ($3->type->isIntInt() && $1->type->isPointer) {
+            int sz = $1->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "-", temp1->id));  
+        } else if ($3->type->isPointer && $1->type->isPointer) {
+            if ($1->type != $3->type) {
+                yyerror("Subtraction operator requires both pointer operands to be of same type.");
+                parse_errors++;
+            }
+
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $1->place->id, "-", $3->place->id));
+
+            Symbol* temp2 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp2->id, temp1->id, "/", to_string($1->type->baseType->size)));
+
+            $$ = new Expression();
+            $$->place = temp2;
+            $$->type = intType;
+            $$->isLvalue = false;
+        } else {
+            if (!($1->type->isIntInt() || $1->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if ($1->type->primitiveType != $3->type->primitiveType) {
+                yyerror("Addition operator requires both operands to be of same type. Use typecasting.");
+                parse_errors++;
+            }
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+
+            string opcode = $1->type->isIntInt() ? "-" : "-f";
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+        }
+    }
     ;
 
 shift_expression
-    : additive_expression
-    | shift_expression LEFT_SHIFT_OP additive_expression
-    | shift_expression RIGHT_SHIFT_OP additive_expression
+    : additive_expression { $$ = $1; }
+    | shift_expression LEFT_SHIFT_OP additive_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Left shift operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Left shift operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "<<", $3->place->id));
+    }
+    | shift_expression RIGHT_SHIFT_OP additive_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Right shift operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Right shift operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, ">>", $3->place->id));
+    }
     ;
 
 relational_expression
@@ -198,18 +685,66 @@ equality_expression
     ;
 
 and_expression
-    : equality_expression
-    | and_expression BITWISE_AND_OP equality_expression
+    : equality_expression { $$ = $1; }
+    | and_expression BITWISE_AND_OP equality_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Bitwise AND operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Bitwise AND operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "&", $3->place->id));
+    }
     ;
 
 exclusive_or_expression
-    : and_expression
-    | exclusive_or_expression BITWISE_XOR_OP and_expression
+    : and_expression { $$ = $1; }
+    | exclusive_or_expression BITWISE_XOR_OP and_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Bitwise XOR operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Bitwise XOR operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "^", $3->place->id));
+    }
     ;
 
 inclusive_or_expression
-    : exclusive_or_expression
-    | inclusive_or_expression BITWISE_OR_OP exclusive_or_expression
+    : exclusive_or_expression { $$ = $1; }
+    | inclusive_or_expression BITWISE_OR_OP exclusive_or_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Bitwise OR operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Bitwise OR operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "|", $3->place->id));
+    }
     ;
 
 logical_and_expression
@@ -228,22 +763,56 @@ conditional_expression
     ;
 
 assignment_expression
-    : conditional_expression
-    | unary_expression assignment_operator assignment_expression
+    : conditional_expression { $$ = $1; }
+    | unary_expression assignment_operator assignment_expression {
+        if (!($1->isLvalue)) {
+            yyerror("Left-hand side of assignment must be an lvalue.");
+            parse_errors++;
+        } else if ($1->type->isArray) {
+            yyerror("Cannot assign to array type.");
+            parse_errors++;
+        } else if (!(*($1->type) == *($3->type))) {
+            yyerror(("Type mismatch in assignment. Use typecasting. Left side type: " + typeToString($1->type) + ", Right side type: " + typeToString($3->type)).c_str());
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->place = $1->place;
+        $$->type = $1->type;
+        $$->isLvalue = false;
+
+        if (std::string($2) == "=") {
+            intermediateCode.push_back(Code($1->place->id, $3->place->id));
+        } else {
+            string opcode;
+            if (std::string($2) == "+=") opcode = $1->type->isIntInt() ? "+" : "+f";
+            else if (std::string($2) == "-=") opcode = $1->type->isIntInt() ? "-" : "-f";
+            else if (std::string($2) == "*=") opcode = $1->type->isIntInt() ? "*" : "*f";
+            else if (std::string($2) == "/=") opcode = $1->type->isIntInt() ? "/" : "/f";
+            else if (std::string($2) == "%=") opcode = "%";
+            else if (std::string($2) == "&=") opcode = "&";
+            else if (std::string($2) == "|=") opcode = "|";
+            else if (std::string($2) == "^=") opcode = "^";
+            else if (std::string($2) == "<<=") opcode = "<<";
+            else if (std::string($2) == ">>=") opcode = ">>";
+
+            intermediateCode.push_back(Code($1->place->id, $1->place->id, opcode, $3->place->id));
+        }
+    }
     ;
 
 assignment_operator
-    : ASSIGNMENT_OP
-    | PLUS_ASSIGN_OP
-    | MINUS_ASSIGN_OP
-    | MUL_ASSIGN_OP
-    | DIV_ASSIGN_OP
-    | MOD_ASSIGN_OP
-    | AND_ASSIGN_OP
-    | OR_ASSIGN_OP
-    | XOR_ASSIGN_OP
-    | LEFT_SHIFT_ASSIGN_OP
-    | RIGHT_SHIFT_ASSIGN_OP
+    : ASSIGNMENT_OP {$$ = $1;}
+    | PLUS_ASSIGN_OP {$$ = $1;}
+    | MINUS_ASSIGN_OP {$$ = $1;}
+    | MUL_ASSIGN_OP {$$ = $1;}
+    | DIV_ASSIGN_OP {$$ = $1;}
+    | MOD_ASSIGN_OP {$$ = $1;}
+    | AND_ASSIGN_OP {$$ = $1;}
+    | OR_ASSIGN_OP {$$ = $1;}
+    | XOR_ASSIGN_OP {$$ = $1;}
+    | LEFT_SHIFT_ASSIGN_OP {$$ = $1;}
+    | RIGHT_SHIFT_ASSIGN_OP {$$ = $1;}
     ;
 
 expression
@@ -290,35 +859,14 @@ type_specifier
     : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; typeSet.insert(currentType);}
     | TYPE_BOOL { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = BOOL_T; typeSet.insert(currentType);}
     | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; typeSet.insert(currentType);}
-    | TYPE_DOUBLE { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = DOUBLE_T; typeSet.insert(currentType); }
     | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; typeSet.insert(currentType); }
     | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; typeSet.insert(currentType); }
-    | TYPE_LONG { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = LONG_T; typeSet.insert(currentType);}
-    | TYPE_SHORT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = SHORT_T; typeSet.insert(currentType); }
     | struct_or_union_specifier
     | enum_specifier
     ;
 
 unsigned_specifier
-    : TYPE_UNSIGNED {
-        if (!currentType) {
-            yyerror("No base type to apply 'unsigned' to.");
-            parse_errors++;
-        } else if (!currentType->isPrimitive) {
-            yyerror("Unsigned can only be applied to primitive types.");
-            parse_errors++;
-        } else {
-            switch (currentType->primitiveType) {
-                case CHAR_T:   currentType->primitiveType = U_CHAR_T;   break;
-                case SHORT_T:  currentType->primitiveType = U_SHORT_T;  break;
-                case INT_T:    currentType->primitiveType = U_INT_T;    break;
-                case LONG_T:   currentType->primitiveType = U_LONG_T;   break;
-                default:
-                    yyerror("Unsigned type does not make sense.");
-                    parse_errors++;
-            }
-        }
-    }
+    : TYPE_UNSIGNED {}
     ;
 
 struct_or_union_specifier
@@ -765,9 +1313,10 @@ int main(int argc, char* argv[]) {
     yyin = fopen(argv[1], "r");
     output_file = fopen(argv[2], "w");
     error_file = fopen(argv[3], "w");
+    IR_file = fopen(argv[4], "w");
     /* debug_file = fopen(argv[4], "w"); */
 
-    if (!yyin || !output_file || !error_file) {
+    if (!yyin || !output_file || !error_file || !IR_file) {
         printf("Error opening files\n");
         return 1;
     }
@@ -779,10 +1328,12 @@ int main(int argc, char* argv[]) {
     yyparse();
 
     printSymbolTable(globalTable, output_file);
+    printIntermediateCode(intermediateCode, IR_file);
 
     fclose(yyin);
     fclose(output_file);
     fclose(error_file);
+    fclose(IR_file);
     /* fclose(debug_file); */
     
     return 0;

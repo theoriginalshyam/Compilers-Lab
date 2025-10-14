@@ -8,6 +8,8 @@ Symbol* currentSymbol = nullptr;
 unordered_set<Type*> typeSet;
 Type* currentType = nullptr;
 Type* currentStructType = nullptr;
+vector<Code> intermediateCode;
+
 // Convert type to string for printing
 string typeToString(Type* type) {
     if (!type) return "NULL";
@@ -17,15 +19,8 @@ string typeToString(Type* type) {
             case VOID_T: return "void";
             case BOOL_T: return "bool";
             case CHAR_T: return "char";
-            case SHORT_T: return "short";
             case INT_T: return "int";
-            case LONG_T: return "long";
             case FLOAT_T: return "float";
-            case DOUBLE_T: return "double";
-            case U_CHAR_T: return "unsigned char";
-            case U_SHORT_T: return "unsigned short";
-            case U_INT_T: return "unsigned int";
-            case U_LONG_T: return "unsigned long";
             default: return "unknown";
         }
     }
@@ -78,7 +73,7 @@ bool Type::operator==(const Type& other) const {
     
     if (baseType && other.baseType) {
         if (!(*baseType == *other.baseType)) return false;
-    } else if (baseType != other.baseType) {
+    } else if (baseType || other.baseType) {
         return false;
     }
     
@@ -165,6 +160,28 @@ Type* SymbolTable::findStruct(const string& name) {
     return nullptr;
 }
 
+Symbol* SymbolTable::generateTemp(Type* t, string initialValue) {
+    string id = currentTable->id + "$temp_" + to_string(currentTable->table.size());
+    Symbol* tempSym = new Symbol(id);
+    tempSym->symbolType = t;
+    tempSym->initialValue = initialValue;
+
+    currentTable->table.push_back(tempSym);
+    return currentTable->table.back();
+}
+
+void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) {
+    for (const Code& code : intermediateCode) {
+        if (code.arg2 == "computer" && code.opcode == "computer") {
+            fprintf(IR_file, "%s = %s\n", code.res.c_str(), code.arg1.c_str());
+        } else if (code.arg2 == "computer") {
+            fprintf(IR_file, "%s = %s %s\n", code.res.c_str(), code.opcode.c_str(), code.arg1.c_str());
+        } else {
+            fprintf(IR_file, "%s = %s %s %s\n", code.res.c_str(), code.arg1.c_str(), code.opcode.c_str(), code.arg2.c_str());
+        }
+    }
+}
+
 void printSymbolTable(SymbolTable* table, FILE* output_file) {
     if (!table) return;
     
@@ -218,4 +235,61 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
     for (SymbolTable* child : table->childScopes) {
         printSymbolTable(child, output_file);
     }
+}
+
+enum OpcodeType {
+    OP_ASSIGN,          // "="
+    OP_PTR_ASSIGN,      // "*="
+    OP_ARRAY_ASSIGN,    // "[]="
+    OP_ARRAY_ACCESS,    // "=[]"
+    OP_GOTO,            // "goto"
+    OP_PARAM,           // "param"
+    OP_RETURN,          // "return"
+    OP_CALL,            // "call"
+    OP_LABEL,           // "label"
+    OP_ARITHMETIC,      // "+", "-", "*", "/", "%", "^", "|", "&", "<<", ">>"
+    OP_COMPARISON,      // "==", "!=", "<", ">", "<=", ">="
+    OP_UNARY,           // "= &", "= *", "= -", "= ~", "= !"
+    OP_UNKNOWN
+};
+
+// Helper function to map opcode strings to enum values
+OpcodeType getOpcodeType(const string& opcode) {
+    if (opcode == "=") return OP_ASSIGN;
+    if (opcode == "*=") return OP_PTR_ASSIGN;
+    if (opcode == "[]=") return OP_ARRAY_ASSIGN;
+    if (opcode == "=[]") return OP_ARRAY_ACCESS;
+    if (opcode == "goto") return OP_GOTO;
+    if (opcode == "param") return OP_PARAM;
+    if (opcode == "return") return OP_RETURN;
+    if (opcode == "call") return OP_CALL;
+    if (opcode == "label") return OP_LABEL;
+    if (opcode == "+" || opcode == "-" || opcode == "*" || opcode == "/" || 
+        opcode == "%" || opcode == "^" || opcode == "|" || opcode == "&" || 
+        opcode == "<<" || opcode == ">>") return OP_ARITHMETIC;
+    if (opcode == "==" || opcode == "!=" || opcode == "<" || opcode == ">" || 
+        opcode == "<=" || opcode == ">=") return OP_COMPARISON;
+    if (opcode == "= &" || opcode == "= *" || opcode == "= -" || 
+        opcode == "= ~" || opcode == "= !") return OP_UNARY;
+    return OP_UNKNOWN;
+}
+
+Code::Code(string res_, string arg1_, string op_, string arg2_) : res(res_), arg1(arg1_), opcode(op_), arg2(arg2_) {}
+Code::Code(string res_, string arg1_, string op_) : res(res_), arg1(arg1_), opcode(op_), arg2("computer") {}
+Code::Code(string res_, string arg1_) : res(res_), arg1(arg1_), opcode("computer"), arg2("computer") {}
+
+bool Type::isInt() {
+    return isPrimitive && (primitiveType == INT_T || primitiveType == CHAR_T);
+}
+
+bool Type::isIntInt() {
+    return isPrimitive && (primitiveType == INT_T);
+}
+
+bool Type::isFloat() {
+    return isPrimitive && (primitiveType == FLOAT_T);
+}
+
+bool Type::isBool() {
+    return isPrimitive && (primitiveType == BOOL_T);
 }

@@ -1,0 +1,4 @@
+main_symbol_table$temp_2 = 2
+main_symbol_table$temp_3 = 3
+main_symbol_table$temp_8 = 42
+main_symbol_table$temp_9 = z + add

@@ -55,13 +55,9 @@
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c5
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR_LITERAL         | ''
-[TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c6
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR_LITERAL         | 'AB'
-[TOKEN] SEMICOLON            | ;
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c7
 [TOKEN] ASSIGNMENT_OP        | =
@@ -69,8 +65,6 @@
 [TOKEN] TYPE_CHAR            | char
 [TOKEN] IDENTIFIER           | c8
 [TOKEN] ASSIGNMENT_OP        | =
-[TOKEN] CHAR_LITERAL         | 'Too long'
-[TOKEN] SEMICOLON            | ;
 [TOKEN] IDENTIFIER           | printf
 [TOKEN] LEFT_PAREN           | (
 [TOKEN] STRING_LITERAL       | "Test strings and chars.\n"

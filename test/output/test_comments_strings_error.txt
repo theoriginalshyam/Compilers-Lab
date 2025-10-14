@@ -1,1 +1,2 @@
-Lexical error at line 10: Unmatched stringError: syntax error, unexpected end of file
+Lexical error at line 6: Unmatched characterLexical error at line 6: Unmatched characterError: syntax error, unexpected TYPE_CHAR
+Lexical error at line 10: Unmatched string

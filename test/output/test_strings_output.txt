@@ -5,13 +5,18 @@ SymbolTable: Global
 
 SymbolTable: main_symbol_table
   Parent: Global
-  Symbols (8):
+  Symbols (13):
   - id: s1  type: char*  size: 1
+  - id: main_symbol_table$temp_1  type: char*  size: 1  init: ""Hello, World!""
   - id: s2  type: char*  size: 1
+  - id: main_symbol_table$temp_3  type: char*  size: 1  init: ""String with escape \\n tab \\t and quote \" inside""
   - id: s3  type: char*  size: 1
+  - id: main_symbol_table$temp_5  type: char*  size: 1  init: """"
   - id: s4  type: char*  size: 1
+  - id: main_symbol_table$temp_7  type: char*  size: 1  init: ""Unclosed string;""
   - id: c2  type: char  size: 1
+  - id: main_symbol_table$temp_9  type: char  size: 1  init: "'\n'"
   - id: c4  type: char  size: 1
-  - id: c6  type: char  size: 1
-  - id: c7  type: char  size: 1
+  - id: main_symbol_table$temp_11  type: int  size: 1  init: "0"
+  - id: main_symbol_table$temp_12  type: int  size: 1  init: "0"
 

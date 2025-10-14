@@ -5,9 +5,15 @@ SymbolTable: Global
 
 SymbolTable: main_symbol_table
   Parent: Global
-  Symbols (4):
+  Symbols (10):
   - id: x  type: int  size: 1
-  - id: y  type: int  size: 1
-  - id: z  type: int  size: 1
   - id: add  type: int  size: 1
+  - id: main_symbol_table$temp_2  type: int  size: 1  init: "2"
+  - id: main_symbol_table$temp_3  type: int  size: 1  init: "3"
+  - id: y  type: int  size: 1
+  - id: mathlib  type: NULL  size: 1
+  - id: z  type: int  size: 1
+  - id: advanced  type: NULL  size: 1
+  - id: main_symbol_table$temp_8  type: int  size: 1  init: "42"
+  - id: main_symbol_table$temp_9  type: int  size: 1
 

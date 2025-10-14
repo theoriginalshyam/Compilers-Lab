@@ -8,7 +8,7 @@
 #include "symboltable.hpp"
 
 int num_line = 1;
-FILE *output_file, *error_file;
+FILE *output_file, *error_file, *IR_file;
 void print_token(const char* token, const char* lexeme);
 void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
@@ -41,7 +41,7 @@ FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
 INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
 
 ESCAPE          \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
-CHAR_LITERAL            \'({ESCAPE}|[^\\"\n])*\'
+CHAR_LITERAL            \'({ESCAPE}|[^\\"\n])\'
 UNMATCHED_CHAR  \'({ESCAPE}|[^\\'\n])*
 STRING_LITERAL          \"({ESCAPE}|[^\\"\n])*\"
 UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*

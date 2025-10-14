@@ -6,13 +6,20 @@ SymbolTable: Global
 
 SymbolTable: sum_symbol_table
   Parent: Global
-  Symbols (2):
+  Symbols (3):
   - id: a  type: int  size: 1
   - id: b  type: int  size: 1
+  - id: sum_symbol_table$temp_2  type: int  size: 1
 
 SymbolTable: call_example_symbol_table
   Parent: Global
-  Symbols (2):
+  Symbols (8):
   - id: r  type: int  size: 1
+  - id: sum  type: NULL  size: 1
+  - id: call_example_symbol_table$temp_2  type: int  size: 1  init: "3"
+  - id: call_example_symbol_table$temp_3  type: int  size: 1  init: "4"
   - id: s  type: int  size: 1
+  - id: call_example_symbol_table$temp_5  type: int  size: 1  init: "1"
+  - id: call_example_symbol_table$temp_6  type: int  size: 1  init: "2"
+  - id: call_example_symbol_table$temp_7  type: int  size: 1  init: "3"
 

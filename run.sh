@@ -26,7 +26,7 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
   # Call parser with filenames (so parser can open/write them),
   # but capture stdout (lexer printf) into lexout and stderr into err.
   # Use '>' to overwrite previous runs.
-  "${BIN}" "$input_file" "$out" "$err" "$lexout" "$inter" "$asmout" > "$lexout" 2>> "$err" || {
+  "${BIN}" "$input_file" "$out" "$err" "$inter" "$lexout" "$asmout" > "$lexout" 2>> "$err" || {
       echo "Parser returned non-zero for $input_file (see ${err})"
       # continue to next file
   }
