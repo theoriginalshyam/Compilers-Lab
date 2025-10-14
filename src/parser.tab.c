@@ -695,28 +695,28 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   116,   116,   117,   118,   119,   123,   124,   125,   129,
-     130,   131,   132,   133,   134,   135,   136,   140,   141,   145,
-     146,   147,   148,   149,   150,   154,   155,   156,   157,   158,
-     159,   163,   164,   168,   169,   170,   171,   175,   176,   177,
-     181,   182,   183,   187,   188,   189,   190,   191,   195,   196,
-     197,   201,   202,   206,   207,   211,   212,   216,   217,   221,
-     222,   226,   227,   231,   232,   236,   237,   238,   239,   240,
-     241,   242,   243,   244,   245,   246,   250,   251,   255,   259,
-     260,   261,   265,   266,   267,   268,   269,   270,   274,   275,
-     279,   280,   284,   285,   286,   290,   291,   292,   293,   294,
-     295,   296,   297,   298,   299,   303,   325,   335,   339,   350,
-     351,   355,   356,   360,   364,   365,   369,   376,   386,   389,
-     395,   400,   411,   425,   426,   427,   431,   432,   436,   437,
-     441,   444,   450,   473,   499,   502,   513,   524,   537,   540,
-     556,   564,   575,   576,   580,   585,   593,   596,   600,   601,
-     605,   606,   610,   611,   612,   616,   617,   618,   619,   620,
-     621,   622,   623,   624,   628,   629,   630,   634,   635,   639,
-     640,   641,   642,   643,   644,   645,   649,   650,   651,   655,
-     656,   657,   658,   662,   663,   664,   665,   668,   684,   692,
-     693,   697,   698,   702,   703,   707,   708,   709,   713,   714,
-     715,   716,   720,   721,   722,   723,   724,   728,   729,   733,
-     734,   738,   741,   744,   747
+       0,   116,   116,   124,   125,   126,   130,   131,   132,   136,
+     137,   138,   139,   140,   141,   142,   143,   147,   148,   152,
+     153,   154,   155,   156,   157,   161,   162,   163,   164,   165,
+     166,   170,   171,   175,   176,   177,   178,   182,   183,   184,
+     188,   189,   190,   194,   195,   196,   197,   198,   202,   203,
+     204,   208,   209,   213,   214,   218,   219,   223,   224,   228,
+     229,   233,   234,   238,   239,   243,   244,   245,   246,   247,
+     248,   249,   250,   251,   252,   253,   257,   258,   262,   266,
+     267,   268,   272,   273,   274,   275,   276,   277,   281,   282,
+     286,   308,   341,   342,   343,   347,   348,   349,   350,   351,
+     352,   353,   354,   355,   356,   360,   382,   392,   396,   407,
+     408,   412,   413,   417,   421,   422,   426,   433,   443,   446,
+     452,   457,   468,   482,   483,   484,   488,   489,   493,   494,
+     498,   501,   507,   530,   556,   559,   570,   581,   594,   597,
+     613,   621,   632,   633,   637,   642,   650,   653,   657,   658,
+     662,   663,   667,   668,   669,   673,   674,   675,   676,   677,
+     678,   679,   680,   681,   685,   686,   687,   691,   692,   696,
+     697,   698,   699,   700,   701,   702,   706,   707,   708,   712,
+     713,   714,   715,   719,   720,   721,   722,   725,   741,   749,
+     750,   754,   755,   759,   760,   764,   765,   766,   770,   771,
+     772,   773,   777,   778,   779,   780,   781,   785,   786,   790,
+     791,   795,   798,   801,   804
 };
 #endif
 
@@ -2040,62 +2040,137 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 94: /* storage_class_specifier: KEYWORD_STATIC  */
+  case 2: /* primary_expression: IDENTIFIER  */
+#line 116 "src/parser.y"
+                 {
+        // Validate that identifier is declared
+        Symbol* sym = currentTable->lookup((yyvsp[0].symbol)->id);
+        if (!sym) {
+            yyerror(("Undeclared variable: " + string((yyvsp[0].symbol)->id)).c_str());
+            parse_errors++;
+        }
+    }
+#line 2054 "src/parser.tab.c"
+    break;
+
+  case 90: /* init_declarator: declarator  */
 #line 286 "src/parser.y"
+                 {
+        // Handle static variables
+        if ((yyvsp[0].symbol)->isStatic) {
+            // Only generate mangled name for local static variables (not in global scope)
+            if (currentTable != globalTable) {
+                // Generate mangled name for local static
+                (yyvsp[0].symbol)->mangledName = generateMangledName((yyvsp[0].symbol)->id, currentTable);
+                
+                // Add to global symbol table with mangled name
+                Symbol* globalStatic = globalTable->findAndAdd((yyvsp[0].symbol)->mangledName);
+                globalStatic->symbolType = (yyvsp[0].symbol)->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = false;
+                globalStatic->id = (yyvsp[0].symbol)->mangledName;
+                
+                // Keep local symbol as a reference/alias
+                // This allows local scope to still reference it
+            }
+            // For global static, just keep it as is in the global scope
+        }
+        (yyval.symbol) = (yyvsp[0].symbol);
+    }
+#line 2081 "src/parser.tab.c"
+    break;
+
+  case 91: /* init_declarator: declarator ASSIGNMENT_OP initializer  */
+#line 308 "src/parser.y"
+                                           {
+        // Handle static variables with initialization
+        if ((yyvsp[-2].symbol)->isStatic) {
+            // Only generate mangled name for local static variables (not in global scope)
+            if (currentTable != globalTable) {
+                // Generate mangled name for local static
+                (yyvsp[-2].symbol)->mangledName = generateMangledName((yyvsp[-2].symbol)->id, currentTable);
+                
+                // Add to global symbol table with mangled name
+                Symbol* globalStatic = globalTable->findAndAdd((yyvsp[-2].symbol)->mangledName);
+                globalStatic->symbolType = (yyvsp[-2].symbol)->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = true;  // Mark as initialized
+                globalStatic->id = (yyvsp[-2].symbol)->mangledName;
+                
+                // Store the initializer value if it's a simple constant
+                if ((yyvsp[0].symbol)) {
+                    globalStatic->initialValue = "initialized";
+                }
+                
+                // Keep local symbol as a reference/alias
+            } else {
+                // For global static with initialization
+                if ((yyvsp[0].symbol)) {
+                    (yyvsp[-2].symbol)->initialValue = "initialized";
+                }
+            }
+        }
+        (yyval.symbol) = (yyvsp[-2].symbol);
+    }
+#line 2116 "src/parser.tab.c"
+    break;
+
+  case 94: /* storage_class_specifier: KEYWORD_STATIC  */
+#line 343 "src/parser.y"
                          { isStatic = 1; }
-#line 2047 "src/parser.tab.c"
+#line 2122 "src/parser.tab.c"
     break;
 
   case 95: /* type_specifier: TYPE_VOID  */
-#line 290 "src/parser.y"
+#line 347 "src/parser.y"
                 { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; typeSet.insert(currentType);}
-#line 2053 "src/parser.tab.c"
+#line 2128 "src/parser.tab.c"
     break;
 
   case 96: /* type_specifier: TYPE_BOOL  */
-#line 291 "src/parser.y"
+#line 348 "src/parser.y"
                 { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = BOOL_T; typeSet.insert(currentType);}
-#line 2059 "src/parser.tab.c"
+#line 2134 "src/parser.tab.c"
     break;
 
   case 97: /* type_specifier: TYPE_CHAR  */
-#line 292 "src/parser.y"
+#line 349 "src/parser.y"
                 { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; typeSet.insert(currentType);}
-#line 2065 "src/parser.tab.c"
+#line 2140 "src/parser.tab.c"
     break;
 
   case 98: /* type_specifier: TYPE_DOUBLE  */
-#line 293 "src/parser.y"
+#line 350 "src/parser.y"
                   { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = DOUBLE_T; typeSet.insert(currentType); }
-#line 2071 "src/parser.tab.c"
+#line 2146 "src/parser.tab.c"
     break;
 
   case 99: /* type_specifier: TYPE_FLOAT  */
-#line 294 "src/parser.y"
+#line 351 "src/parser.y"
                  { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; typeSet.insert(currentType); }
-#line 2077 "src/parser.tab.c"
+#line 2152 "src/parser.tab.c"
     break;
 
   case 100: /* type_specifier: TYPE_INT  */
-#line 295 "src/parser.y"
+#line 352 "src/parser.y"
                { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; typeSet.insert(currentType); }
-#line 2083 "src/parser.tab.c"
+#line 2158 "src/parser.tab.c"
     break;
 
   case 101: /* type_specifier: TYPE_LONG  */
-#line 296 "src/parser.y"
+#line 353 "src/parser.y"
                 { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = LONG_T; typeSet.insert(currentType);}
-#line 2089 "src/parser.tab.c"
+#line 2164 "src/parser.tab.c"
     break;
 
   case 102: /* type_specifier: TYPE_SHORT  */
-#line 297 "src/parser.y"
+#line 354 "src/parser.y"
                  { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = SHORT_T; typeSet.insert(currentType); }
-#line 2095 "src/parser.tab.c"
+#line 2170 "src/parser.tab.c"
     break;
 
   case 105: /* unsigned_specifier: TYPE_UNSIGNED  */
-#line 303 "src/parser.y"
+#line 360 "src/parser.y"
                     {
         if (!currentType) {
             yyerror("No base type to apply 'unsigned' to.");
@@ -2115,11 +2190,11 @@ yyreduce:
             }
         }
     }
-#line 2119 "src/parser.tab.c"
+#line 2194 "src/parser.tab.c"
     break;
 
   case 106: /* struct_or_union_specifier: struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE  */
-#line 325 "src/parser.y"
+#line 382 "src/parser.y"
                                                                                 {
         if ((currentTable->structs.find((yyvsp[-3].symbol)->id) != currentTable->structs.end()) && (currentTable->structs[(yyvsp[-3].symbol)->id]->isDefined)) {
             yyerror(("Redefinition of struct/union: " + string((yyvsp[-3].symbol)->id)).c_str());
@@ -2130,20 +2205,20 @@ yyreduce:
             currentTable->structs[(yyvsp[-3].symbol)->id] = currentType;
         }
     }
-#line 2134 "src/parser.tab.c"
+#line 2209 "src/parser.tab.c"
     break;
 
   case 107: /* struct_or_union_specifier: struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE  */
-#line 335 "src/parser.y"
+#line 392 "src/parser.y"
                                                                      {
         currentStructType->isDefined = true;
         currentType = currentStructType;
     }
-#line 2143 "src/parser.tab.c"
+#line 2218 "src/parser.tab.c"
     break;
 
   case 108: /* struct_or_union_specifier: struct_or_union IDENTIFIER  */
-#line 339 "src/parser.y"
+#line 396 "src/parser.y"
                                  {
         currentType = currentStructType;
         if (currentTable->findStruct((yyvsp[0].symbol)->id)) {
@@ -2152,17 +2227,17 @@ yyreduce:
             currentTable->structs[(yyvsp[0].symbol)->id] = currentType;
         }
     }
-#line 2156 "src/parser.tab.c"
+#line 2231 "src/parser.tab.c"
     break;
 
   case 109: /* struct_or_union: KEYWORD_STRUCT  */
-#line 350 "src/parser.y"
+#line 407 "src/parser.y"
                      { currentStructType = new Type(); currentStructType->isPrimitive = false; currentStructType->isStruct = true; currentStructType->isDefined = false; typeSet.insert(currentStructType); }
-#line 2162 "src/parser.tab.c"
+#line 2237 "src/parser.tab.c"
     break;
 
   case 116: /* struct_declarator_list: struct_declarator  */
-#line 369 "src/parser.y"
+#line 426 "src/parser.y"
                             {
         if (currentStructType->structMembers.find((yyvsp[0].symbol)->id) != currentStructType->structMembers.end()) {
             yyerror(("Redefinition of member in struct: " + (yyvsp[0].symbol)->id).c_str());
@@ -2170,11 +2245,11 @@ yyreduce:
         }
         currentStructType->structMembers[(yyvsp[0].symbol)->id] = (yyvsp[0].symbol)->symbolType;
     }
-#line 2174 "src/parser.tab.c"
+#line 2249 "src/parser.tab.c"
     break;
 
   case 117: /* struct_declarator_list: struct_declarator_list COMMA struct_declarator  */
-#line 376 "src/parser.y"
+#line 433 "src/parser.y"
                                                          {
         if (currentStructType->structMembers.find((yyvsp[0].symbol)->id) != currentStructType->structMembers.end()) {
             yyerror(("Redefinition of member in struct: " + (yyvsp[0].symbol)->id).c_str());
@@ -2182,37 +2257,37 @@ yyreduce:
         }
         currentStructType->structMembers[(yyvsp[0].symbol)->id] = (yyvsp[0].symbol)->symbolType;
     }
-#line 2186 "src/parser.tab.c"
+#line 2261 "src/parser.tab.c"
     break;
 
   case 118: /* struct_declarator: pointer struct_direct_declarator  */
-#line 386 "src/parser.y"
+#line 443 "src/parser.y"
                                        {
         (yyval.symbol) = (yyvsp[0].symbol);
     }
-#line 2194 "src/parser.tab.c"
+#line 2269 "src/parser.tab.c"
     break;
 
   case 119: /* struct_declarator: struct_direct_declarator  */
-#line 389 "src/parser.y"
+#line 446 "src/parser.y"
                                {
         (yyval.symbol) = (yyvsp[0].symbol);
     }
-#line 2202 "src/parser.tab.c"
+#line 2277 "src/parser.tab.c"
     break;
 
   case 120: /* struct_direct_declarator: IDENTIFIER  */
-#line 395 "src/parser.y"
+#line 452 "src/parser.y"
                  {
         (yyvsp[0].symbol)->symbolType = currentType;
         (yyval.symbol) = (yyvsp[0].symbol);
         currentSymbol = (yyvsp[0].symbol);
     }
-#line 2212 "src/parser.tab.c"
+#line 2287 "src/parser.tab.c"
     break;
 
   case 121: /* struct_direct_declarator: struct_direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET  */
-#line 400 "src/parser.y"
+#line 457 "src/parser.y"
                                                                      {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2224,11 +2299,11 @@ yyreduce:
 
         (yyval.symbol) = (yyvsp[-3].symbol);
     }
-#line 2228 "src/parser.tab.c"
+#line 2303 "src/parser.tab.c"
     break;
 
   case 122: /* struct_direct_declarator: struct_direct_declarator LEFT_BRACKET RIGHT_BRACKET  */
-#line 411 "src/parser.y"
+#line 468 "src/parser.y"
                                                           {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2240,27 +2315,27 @@ yyreduce:
 
         (yyval.symbol) = (yyvsp[-2].symbol);
     }
-#line 2244 "src/parser.tab.c"
+#line 2319 "src/parser.tab.c"
     break;
 
   case 130: /* declarator: pointer direct_declarator  */
-#line 441 "src/parser.y"
+#line 498 "src/parser.y"
                                     {
         (yyval.symbol) = (yyvsp[0].symbol);
     }
-#line 2252 "src/parser.tab.c"
+#line 2327 "src/parser.tab.c"
     break;
 
   case 131: /* declarator: direct_declarator  */
-#line 444 "src/parser.y"
+#line 501 "src/parser.y"
                         {
         (yyval.symbol) = (yyvsp[0].symbol);
     }
-#line 2260 "src/parser.tab.c"
+#line 2335 "src/parser.tab.c"
     break;
 
   case 132: /* change_table: %empty  */
-#line 450 "src/parser.y"
+#line 507 "src/parser.y"
              {
         SymbolTable* temp;
         if (currentSymbol->nestedTable == nullptr) {
@@ -2281,11 +2356,11 @@ yyreduce:
         
         switchTable(currentSymbol->nestedTable);
     }
-#line 2285 "src/parser.tab.c"
+#line 2360 "src/parser.tab.c"
     break;
 
   case 133: /* direct_declarator: IDENTIFIER  */
-#line 473 "src/parser.y"
+#line 530 "src/parser.y"
                  {
         // Check for redeclaration in current scope only
         if (currentTable->findForRedeclaration((yyvsp[0].symbol)->id)) {
@@ -2312,19 +2387,19 @@ yyreduce:
         (yyval.symbol) = (yyvsp[0].symbol);
         currentSymbol = (yyvsp[0].symbol);
     }
-#line 2316 "src/parser.tab.c"
+#line 2391 "src/parser.tab.c"
     break;
 
   case 134: /* direct_declarator: LEFT_PAREN declarator RIGHT_PAREN  */
-#line 499 "src/parser.y"
+#line 556 "src/parser.y"
                                         {
         (yyval.symbol) = (yyvsp[-1].symbol);
     }
-#line 2324 "src/parser.tab.c"
+#line 2399 "src/parser.tab.c"
     break;
 
   case 135: /* direct_declarator: direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET  */
-#line 502 "src/parser.y"
+#line 559 "src/parser.y"
                                                               {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2336,11 +2411,11 @@ yyreduce:
 
         (yyval.symbol) = (yyvsp[-3].symbol);
     }
-#line 2340 "src/parser.tab.c"
+#line 2415 "src/parser.tab.c"
     break;
 
   case 136: /* direct_declarator: direct_declarator LEFT_BRACKET RIGHT_BRACKET  */
-#line 513 "src/parser.y"
+#line 570 "src/parser.y"
                                                    {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2352,11 +2427,11 @@ yyreduce:
 
         (yyval.symbol) = (yyvsp[-2].symbol);
     }
-#line 2356 "src/parser.tab.c"
+#line 2431 "src/parser.tab.c"
     break;
 
   case 137: /* direct_declarator: direct_declarator LEFT_PAREN change_table parameter_type_list RIGHT_PAREN  */
-#line 524 "src/parser.y"
+#line 581 "src/parser.y"
                                                                                 {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2370,19 +2445,19 @@ yyreduce:
         (yyval.symbol) = (yyvsp[-4].symbol);
         currentSymbol = (yyval.symbol);
     }
-#line 2374 "src/parser.tab.c"
+#line 2449 "src/parser.tab.c"
     break;
 
   case 138: /* direct_declarator: direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN  */
-#line 537 "src/parser.y"
+#line 594 "src/parser.y"
                                                                {
         (yyval.symbol) = (yyvsp[-3].symbol);
     }
-#line 2382 "src/parser.tab.c"
+#line 2457 "src/parser.tab.c"
     break;
 
   case 139: /* direct_declarator: direct_declarator LEFT_PAREN change_table RIGHT_PAREN  */
-#line 540 "src/parser.y"
+#line 597 "src/parser.y"
                                                             {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2395,11 +2470,11 @@ yyreduce:
         (yyval.symbol) = (yyvsp[-3].symbol);
         currentSymbol = (yyval.symbol);
     }
-#line 2399 "src/parser.tab.c"
+#line 2474 "src/parser.tab.c"
     break;
 
   case 140: /* pointer: MULTIPLY_OP  */
-#line 556 "src/parser.y"
+#line 613 "src/parser.y"
                       { 
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2408,11 +2483,11 @@ yyreduce:
         currentType = temp;
         typeSet.insert(currentType);
     }
-#line 2412 "src/parser.tab.c"
+#line 2487 "src/parser.tab.c"
     break;
 
   case 141: /* pointer: MULTIPLY_OP pointer  */
-#line 564 "src/parser.y"
+#line 621 "src/parser.y"
                               {
         Type* temp = new Type();
         temp->isPrimitive = false;
@@ -2421,39 +2496,39 @@ yyreduce:
         currentType = temp;
         typeSet.insert(currentType);
     }
-#line 2425 "src/parser.tab.c"
+#line 2500 "src/parser.tab.c"
     break;
 
   case 144: /* parameter_list: parameter_declaration  */
-#line 580 "src/parser.y"
+#line 637 "src/parser.y"
                             {
         vector<Type*>* temp = new vector<Type*>();
         temp->push_back((yyvsp[0].symbol)->symbolType);
         (yyval.paramTypes) = temp;
     }
-#line 2435 "src/parser.tab.c"
+#line 2510 "src/parser.tab.c"
     break;
 
   case 145: /* parameter_list: parameter_list COMMA parameter_declaration  */
-#line 585 "src/parser.y"
+#line 642 "src/parser.y"
                                                  {
         vector<Type*>* temp = (yyvsp[-2].paramTypes);
         temp->push_back((yyvsp[0].symbol)->symbolType);
         (yyval.paramTypes) = temp;
     }
-#line 2445 "src/parser.tab.c"
+#line 2520 "src/parser.tab.c"
     break;
 
   case 146: /* parameter_declaration: declaration_specifiers declarator  */
-#line 593 "src/parser.y"
+#line 650 "src/parser.y"
                                         {
         (yyval.symbol) = (yyvsp[0].symbol);
     }
-#line 2453 "src/parser.tab.c"
+#line 2528 "src/parser.tab.c"
     break;
 
   case 187: /* push_scope: %empty  */
-#line 668 "src/parser.y"
+#line 725 "src/parser.y"
              {
         char scope_name[100];
         snprintf(scope_name, sizeof(scope_name), "Block_%d", noOfSymbolTables++);
@@ -2466,53 +2541,53 @@ yyreduce:
         
         switchTable(newScope);
     }
-#line 2470 "src/parser.tab.c"
+#line 2545 "src/parser.tab.c"
     break;
 
   case 188: /* pop_scope: %empty  */
-#line 684 "src/parser.y"
+#line 741 "src/parser.y"
              {
         if (currentTable->parent != nullptr) {
             switchTable(currentTable->parent);
         }
     }
-#line 2480 "src/parser.tab.c"
+#line 2555 "src/parser.tab.c"
     break;
 
   case 211: /* function_definition: declaration_specifiers declarator declaration_list change_table function_compound_statement  */
-#line 738 "src/parser.y"
+#line 795 "src/parser.y"
                                                                                                   {
         switchTable(currentTable->parent);
     }
-#line 2488 "src/parser.tab.c"
+#line 2563 "src/parser.tab.c"
     break;
 
   case 212: /* function_definition: declaration_specifiers declarator change_table function_compound_statement  */
-#line 741 "src/parser.y"
+#line 798 "src/parser.y"
                                                                                  {
         switchTable(currentTable->parent);
     }
-#line 2496 "src/parser.tab.c"
+#line 2571 "src/parser.tab.c"
     break;
 
   case 213: /* function_definition: declarator declaration_list change_table function_compound_statement  */
-#line 744 "src/parser.y"
+#line 801 "src/parser.y"
                                                                            {
         switchTable(currentTable->parent);
     }
-#line 2504 "src/parser.tab.c"
+#line 2579 "src/parser.tab.c"
     break;
 
   case 214: /* function_definition: declarator change_table function_compound_statement  */
-#line 747 "src/parser.y"
+#line 804 "src/parser.y"
                                                           {
         switchTable(currentTable->parent);
     }
-#line 2512 "src/parser.tab.c"
+#line 2587 "src/parser.tab.c"
     break;
 
 
-#line 2516 "src/parser.tab.c"
+#line 2591 "src/parser.tab.c"
 
       default: break;
     }
@@ -2736,7 +2811,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 752 "src/parser.y"
+#line 809 "src/parser.y"
 
 
 /* ===== Helpers & driver ===== */

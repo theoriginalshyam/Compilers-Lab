@@ -1,3 +1,5 @@
 Error: syntax error, unexpected TYPE_CHAR, expecting COMMA or SEMICOLON
 Lexical error at line 7: Unmatched stringLexical error at line 7: Invalid characterLexical error at line 7: Unmatched stringLexical error at line 8: Unmatched stringLexical error at line 9: Unmatched stringLexical error at line 13: Unmatched characterLexical error at line 13: Invalid characterLexical error at line 13: Unmatched characterError: syntax error, unexpected TYPE_CHAR, expecting COMMA or SEMICOLON
-Lexical error at line 17: Unmatched characterLexical error at line 17: Invalid characterLexical error at line 17: Unmatched characterError: syntax error, unexpected TYPE_CHAR, expecting COMMA or SEMICOLON
+Lexical error at line 17: Unmatched characterLexical error at line 17: Invalid characterError: Undeclared variable: q
+Lexical error at line 17: Unmatched characterError: syntax error, unexpected TYPE_CHAR, expecting COMMA or SEMICOLON
+Error: Undeclared variable: printf

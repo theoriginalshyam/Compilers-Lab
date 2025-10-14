@@ -1,0 +1,2 @@
+Error: syntax error, unexpected TYPE_INT
+Error: Undeclared variable: result

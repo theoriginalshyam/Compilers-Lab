@@ -1,3 +1,7 @@
 Error: syntax error, unexpected KEYWORD_CLASS
 Error: syntax error, unexpected KEYWORD_PUBLIC
+Error: Undeclared variable: string
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: Undeclared variable: base
+Error: Undeclared variable: derived
+Error: Undeclared variable: der

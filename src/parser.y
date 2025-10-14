@@ -113,7 +113,13 @@ extern Type* currentStructType;
 %%
 
 primary_expression
-    : IDENTIFIER
+    : IDENTIFIER {
+        Symbol* sym = currentTable->lookup($1->id);
+        if (!sym) {
+            yyerror(("Undeclared variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+    }
     | constant
     | STRING_LITERAL
     | LEFT_PAREN expression RIGHT_PAREN
@@ -276,8 +282,47 @@ init_declarator_list
     ;
 
 init_declarator
-    : declarator
-    | declarator ASSIGNMENT_OP initializer
+    : declarator {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                // Generate mangled name for local static
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = false;
+                globalStatic->id = $1->mangledName;
+                
+                // Keep local symbol as a reference/alias
+                // This allows local scope to still reference it
+            }
+        }
+        $$ = $1;
+    }
+    | declarator ASSIGNMENT_OP initializer {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = true;  // Mark as initialized
+                globalStatic->id = $1->mangledName;
+                
+                if ($3) {
+                    globalStatic->initialValue = "initialized";
+                }
+                
+            } else {
+                if ($3) {
+                    $1->initialValue = "initialized";
+                }
+            }
+        }
+        $$ = $1;
+    }
     ;
 
 storage_class_specifier

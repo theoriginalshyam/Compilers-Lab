@@ -1,3 +1,6 @@
 Error: syntax error, unexpected KEYWORD_NAMESPACE
+Error: Undeclared variable: add
+Error: Undeclared variable: mathlib
 Error: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
+Error: Undeclared variable: advanced
 Error: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON

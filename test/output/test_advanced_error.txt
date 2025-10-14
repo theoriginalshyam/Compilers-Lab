@@ -1,15 +1,39 @@
 Error: syntax error, unexpected KEYWORD_CLASS
+Error: Undeclared variable: va_list
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: Undeclared variable: va_start
+Error: Undeclared variable: args
 Error: syntax error, unexpected TYPE_INT
 Error: syntax error, unexpected TYPE_INT
+Error: Undeclared variable: i
+Error: Undeclared variable: i
 Error: syntax error, unexpected RIGHT_PAREN, expecting COMMA or SEMICOLON
+Error: Undeclared variable: va_end
+Error: Undeclared variable: args
+Error: Undeclared variable: total
 Error: syntax error, unexpected TYPE_UNSIGNED
+Error: Undeclared variable: cout
+Error: Undeclared variable: MyClass
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: Undeclared variable: obj
+Error: Undeclared variable: Derived
 Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: Undeclared variable: dobj
+Error: Undeclared variable: cout
 Error: syntax error, unexpected TYPE_INT
+Error: Undeclared variable: cout
+Error: Undeclared variable: square
 Error: syntax error, unexpected TYPE_INT
+Error: Undeclared variable: cout
+Error: Undeclared variable: fp
+Error: Undeclared variable: cout
 Error: syntax error, unexpected KEYWORD_TYPEDEF
+Error: Undeclared variable: uint
+Error: Undeclared variable: ref
+Error: Undeclared variable: cout
+Error: Undeclared variable: y
 Error: syntax error, unexpected KEYWORD_ENUM
+Error: Undeclared variable: Color
 Error: syntax error, unexpected SEMICOLON
 Error: syntax error, unexpected KEYWORD_DO
 Error: syntax error, unexpected KEYWORD_RETURN

@@ -101,7 +101,34 @@ void switchTable(SymbolTable* table) {
     currentTable = table;
 }
 
-// SymbolTable destructor - clean up allocated memory
+// Generate a mangled name for static variables
+string generateMangledName(const string& varName, SymbolTable* scope) {
+    static int staticCounter = 0;
+    
+    // Global static variables don't need name mangling
+    if (scope == globalTable) {
+        return varName;
+    }
+    
+    // This function should only be called for local static variables
+    string scopePath;
+    SymbolTable* current = scope;
+    while (current && current != globalTable) {
+        if (!scopePath.empty()) {
+            scopePath = current->id + "_" + scopePath;
+        } else {
+            scopePath = current->id;
+        }
+        current = current->parent;
+    }
+    
+    // Create mangled name: scopePath_varName_static_counter
+    string mangledName = scopePath + "_" + varName + "_static_" + to_string(staticCounter++);
+    
+    return mangledName;
+}
+
+// SymbolTable destructor - for memory clean up
 SymbolTable::~SymbolTable() {
     for (Symbol* sym : table) {
         delete sym;
@@ -114,10 +141,9 @@ SymbolTable::~SymbolTable() {
 
 // Add symbol to THIS scope only (for declarations)
 Symbol* SymbolTable::findAndAdd(const string& name) {
-    // Check if already exists in THIS scope only
     for (Symbol* sym : table) {
         if (sym->id == name) {
-            return sym;  // Already exists in current scope
+            return sym;  
         }
     }
     
@@ -141,7 +167,6 @@ Symbol* SymbolTable::lookup(const string& name) {
         return parent->lookup(name);
     }
     
-    // Not found anywhere
     return nullptr;
 }
 
@@ -149,10 +174,10 @@ Symbol* SymbolTable::lookup(const string& name) {
 bool SymbolTable::findForRedeclaration(const string& name) {
     for (Symbol* sym : table) {
         if (sym->id == name) {
-            return true;  // Found in current scope
+            return true;  
         }
     }
-    return false;  // Not in current scope
+    return false;  
 }
 
 Type* SymbolTable::findStruct(const string& name) {
@@ -181,7 +206,15 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
         fprintf(output_file, "  - id: %s", sym->id.c_str());
         fprintf(output_file, "  type: %s", typeToString(sym->symbolType).c_str());
         fprintf(output_file, "  size: %d", sym->size);
-        if (sym->isStatic) fprintf(output_file, "  [static]");
+        if (sym->isStatic) {
+            fprintf(output_file, "  [static]");
+            if (!sym->mangledName.empty()) {
+                fprintf(output_file, "  mangled: %s", sym->mangledName.c_str());
+            }
+            if (sym->isStaticInitialized) {
+                fprintf(output_file, "  [initialized]");
+            }
+        }
         if (!sym->initialValue.empty()) {
             fprintf(output_file, "  init: \"%s\"", sym->initialValue.c_str());
         }
