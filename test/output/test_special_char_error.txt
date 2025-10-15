@@ -1,6 +1,0 @@
-Error: Use of undeclared variable: string
-Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
-Lexical error at line 4: Unmatched stringLexical error at line 6: Invalid characterError: syntax error, unexpected DIVIDE_OP, expecting COMMA or SEMICOLON
-Lexical error at line 6: Invalid characterError: syntax error, unexpected MINUS_OP, expecting COMMA or SEMICOLON
-Error: Redefinition of variable: a
-Error: syntax error, unexpected INCREMENT_OP, expecting COMMA or SEMICOLON

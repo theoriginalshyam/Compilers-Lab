@@ -1,7 +1,13 @@
 main_symbol_table$temp_1 = "Hello, World!"
+s1 = main_symbol_table$temp_1
 main_symbol_table$temp_3 = "String with escape \\n tab \\t and quote \" inside"
+s2 = main_symbol_table$temp_3
 main_symbol_table$temp_5 = ""
+s3 = main_symbol_table$temp_5
 main_symbol_table$temp_7 = "Unclosed string;"
+s4 = main_symbol_table$temp_7
 main_symbol_table$temp_9 = '\n'
+c2 = main_symbol_table$temp_9
 main_symbol_table$temp_11 = 0
+c4 = main_symbol_table$temp_11
 main_symbol_table$temp_12 = 0

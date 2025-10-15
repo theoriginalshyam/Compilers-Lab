@@ -1,7 +1,0 @@
-Error: syntax error, unexpected KEYWORD_CLASS
-Error: syntax error, unexpected KEYWORD_PUBLIC
-Error: Use of undeclared variable: string
-Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
-Error: Use of undeclared variable: base
-Error: Use of undeclared variable: derived
-Error: Use of undeclared variable: der

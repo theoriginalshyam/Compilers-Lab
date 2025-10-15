@@ -17,7 +17,6 @@ string typeToString(Type* type) {
     if (type->isPrimitive) {
         switch (type->primitiveType) {
             case VOID_T: return "void";
-            case BOOL_T: return "bool";
             case CHAR_T: return "char";
             case INT_T: return "int";
             case FLOAT_T: return "float";
@@ -197,7 +196,7 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
     for (Symbol* sym : table->table) {
         fprintf(output_file, "  - id: %s", sym->id.c_str());
         fprintf(output_file, "  type: %s", typeToString(sym->symbolType).c_str());
-        fprintf(output_file, "  size: %d", sym->size);
+        fprintf(output_file, "  size: %d", sym->symbolType->size);
         if (sym->isStatic) fprintf(output_file, "  [static]");
         if (!sym->initialValue.empty()) {
             fprintf(output_file, "  init: \"%s\"", sym->initialValue.c_str());
@@ -288,8 +287,4 @@ bool Type::isIntInt() {
 
 bool Type::isFloat() {
     return isPrimitive && (primitiveType == FLOAT_T);
-}
-
-bool Type::isBool() {
-    return isPrimitive && (primitiveType == BOOL_T);
 }

@@ -20,7 +20,6 @@ class Array;
 // Primitive type enumeration
 enum PrimitiveType {
     VOID_T,
-    BOOL_T,
     CHAR_T,
     INT_T,
     FLOAT_T
@@ -47,7 +46,7 @@ public:
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isDefined(false), 
-             width(0), baseType(nullptr) {}
+             width(0), size(0), baseType(nullptr) {}
     
     string toString() const;
     bool operator==(const Type& other) const;
@@ -55,7 +54,6 @@ public:
     bool isInt();
     bool isIntInt();
     bool isFloat();
-    bool isBool();
 };
 
 // Symbol class - represents a declared entity
@@ -63,19 +61,16 @@ class Symbol {
 public:
     string id;
     Type* symbolType;
-    int size;
-    int offset;
+
     bool isStatic;
     string initialValue;
     
     vector<Symbol*> arguments;  // For functions
     SymbolTable* nestedTable;   // For functions (their scope)
     
-    Symbol() : symbolType(nullptr), size(1), offset(0), 
-               isStatic(false), nestedTable(nullptr) {}
+    Symbol() : symbolType(nullptr), isStatic(false), nestedTable(nullptr) {}
     
-    Symbol(const string& name) : id(name), symbolType(nullptr), size(1), 
-                                  offset(0), isStatic(false), nestedTable(nullptr) {}
+    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), nestedTable(nullptr) {}
 };
 
 // SymbolTable class - represents a scope

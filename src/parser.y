@@ -87,8 +87,8 @@ extern vector<Code> intermediateCode;
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
 %type <stmt> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
 %type <type> pointer
-%type <symbol> constant initializer direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
-%type <expression> postfix_expression unary_expression cast_expression
+%type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
+%type <expression> postfix_expression unary_expression cast_expression initializer
 %type <paramTypes> parameter_type_list parameter_list
 %type <string_value> assignment_operator unary_operator
 
@@ -137,6 +137,8 @@ primary_expression
         tempType->baseType = new Type();
         tempType->baseType->isPrimitive = true;
         tempType->baseType->primitiveType = CHAR_T;
+        tempType->baseType->size = 1;
+        tempType->size = 4;
         typeSet.insert(tempType->baseType);
         typeSet.insert(tempType);
 
@@ -156,6 +158,7 @@ constant
         Type* tempType = new Type();
         tempType->isPrimitive = true;
         tempType->primitiveType = CHAR_T;
+        tempType->size = 1;
         typeSet.insert(tempType);
         $$ = currentTable->generateTemp(tempType, $1);
 
@@ -165,6 +168,7 @@ constant
         Type* tempType = new Type();
         tempType->isPrimitive = true;
         tempType->primitiveType = FLOAT_T;
+        tempType->size = 4;
         typeSet.insert(tempType);
         $$ = currentTable->generateTemp(tempType, $1);
 
@@ -174,6 +178,7 @@ constant
         Type* tempType = new Type();
         tempType->isPrimitive = true;
         tempType->primitiveType = INT_T;
+        tempType->size = 4;
         typeSet.insert(tempType);
         $$ = currentTable->generateTemp(tempType, to_string($1));
 
@@ -204,6 +209,7 @@ postfix_expression
         Type* intType = new Type();
         intType->isPrimitive = true;
         intType->primitiveType = INT_T;
+        intType->size = 4;
 
         Symbol* temp1 = currentTable->generateTemp(intType, "");
         intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string($1->type->baseType->size)));
@@ -338,7 +344,7 @@ unary_expression
             $$->type = $2->type;
             $$->isLvalue = false;
         } else if (std::string($1) == "!") {
-            if (!($2->type->isBool())) {
+            if (!($2->isBool)) {
                 yyerror("Logical NOT operator requires boolean type.");
                 parse_errors++;
             }
@@ -359,6 +365,7 @@ unary_expression
             tempType->isPrimitive = false;
             tempType->isPointer = true;
             tempType->baseType = $2->type;
+            tempType->size = 4;
             typeSet.insert(tempType);
 
             Symbol* temp4 = currentTable->generateTemp(tempType, "");
@@ -517,6 +524,8 @@ additive_expression
             Type* intType = new Type();
             intType->isPrimitive = true;
             intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
 
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
@@ -531,6 +540,8 @@ additive_expression
             Type* intType = new Type();
             intType->isPrimitive = true;
             intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
 
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
@@ -568,6 +579,8 @@ additive_expression
             Type* intType = new Type();
             intType->isPrimitive = true;
             intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
 
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
@@ -582,6 +595,8 @@ additive_expression
             Type* intType = new Type();
             intType->isPrimitive = true;
             intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
 
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
@@ -599,6 +614,8 @@ additive_expression
             Type* intType = new Type();
             intType->isPrimitive = true;
             intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
 
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $1->place->id, "-", $3->place->id));
@@ -841,12 +858,18 @@ declaration_specifiers
 
 init_declarator_list
     : init_declarator
-    | init_declarator_list COMMA init_declarator
     ;
 
 init_declarator
     : declarator
-    | declarator ASSIGNMENT_OP initializer
+    | declarator ASSIGNMENT_OP initializer {
+        if (!(*($1->symbolType) == *($3->type))) {
+            yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
+            parse_errors++;
+        }
+        intermediateCode.push_back(Code($1->id, $3->place->id));
+
+    }
     ;
 
 storage_class_specifier
@@ -856,11 +879,10 @@ storage_class_specifier
 	;
 
 type_specifier
-    : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; typeSet.insert(currentType);}
-    | TYPE_BOOL { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = BOOL_T; typeSet.insert(currentType);}
-    | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; typeSet.insert(currentType);}
-    | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; typeSet.insert(currentType); }
-    | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; typeSet.insert(currentType); }
+    : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; currentType->size = 0; typeSet.insert(currentType);}
+    | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; currentType->size = 1; typeSet.insert(currentType);}
+    | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; currentType->size = 4; typeSet.insert(currentType); }
+    | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; currentType->size = 4; typeSet.insert(currentType); }
     | struct_or_union_specifier
     | enum_specifier
     ;
@@ -920,6 +942,7 @@ struct_declarator_list
             parse_errors++;
         }
         currentStructType->structMembers[$1->id] = $1->symbolType;
+        currentStructType->size += $1->symbolType->size;
     }
 	| struct_declarator_list COMMA struct_declarator {
         if (currentStructType->structMembers.find($3->id) != currentStructType->structMembers.end()) {
@@ -927,6 +950,7 @@ struct_declarator_list
             parse_errors++;
         }
         currentStructType->structMembers[$3->id] = $3->symbolType;
+        currentStructType->size += $3->symbolType->size;
     }
 	;
 
@@ -951,17 +975,7 @@ struct_direct_declarator
         temp->baseType = $1->symbolType;
         temp->isArray = true;
         temp->width = $3;
-        $1->symbolType = temp;
-        typeSet.insert($1->symbolType);
-
-        $$ = $1;
-    }
-    | struct_direct_declarator LEFT_BRACKET RIGHT_BRACKET {
-        Type* temp = new Type();
-        temp->isPrimitive = false;
-        temp->baseType = $1->symbolType;
-        temp->isArray = true;
-        temp->width = 0;
+        temp->size = temp->width * temp->baseType->size;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
 
@@ -1053,17 +1067,7 @@ direct_declarator
         temp->baseType = $1->symbolType;
         temp->isArray = true;
         temp->width = $3;
-        $1->symbolType = temp;
-        typeSet.insert($1->symbolType);
-
-        $$ = $1;
-    }
-    | direct_declarator LEFT_BRACKET RIGHT_BRACKET {
-        Type* temp = new Type();
-        temp->isPrimitive = false;
-        temp->baseType = $1->symbolType;
-        temp->isArray = true;
-        temp->width = 0;
+        temp->size = temp->width * temp->baseType->size;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
 
@@ -1075,6 +1079,7 @@ direct_declarator
         temp->baseType = $1->symbolType;
         temp->isFunction = true;
         temp->argTypes = *($4);
+        temp->size = 1;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
 
@@ -1082,14 +1087,12 @@ direct_declarator
         $$ = $1;
         currentSymbol = $$;
     }
-    | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN {
-        $$ = $1;
-    }
     | direct_declarator LEFT_PAREN change_table RIGHT_PAREN {
         Type* temp = new Type();
         temp->isPrimitive = false;
         temp->baseType = $1->symbolType;
         temp->isFunction = true;
+        temp->size = 1;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
 
@@ -1106,6 +1109,7 @@ pointer
         temp->isPrimitive = false;
         temp->baseType = currentType;
         temp->isPointer = true;
+        temp->size = 4;
         currentType = temp;
         typeSet.insert(currentType);
     }
@@ -1114,6 +1118,7 @@ pointer
         temp->isPrimitive = false;
         temp->baseType = currentType;
         temp->isPointer = true;
+        temp->size = 4;
         currentType = temp;
         typeSet.insert(currentType);
     }
@@ -1173,14 +1178,7 @@ direct_abstract_declarator
 	;
 
 initializer
-	: assignment_expression
-	| LEFT_BRACE initializer_list RIGHT_BRACE
-	| LEFT_BRACE initializer_list COMMA RIGHT_BRACE
-	;
-
-initializer_list
-	: initializer
-	| initializer_list COMMA initializer
+	: assignment_expression {$$ = $1;}
 	;
 
 statement

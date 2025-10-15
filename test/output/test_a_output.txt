@@ -1,13 +1,13 @@
 SymbolTable: Global
   Parent: NULL
   Symbols (9):
-  - id: a  type: int*  size: 1
-  - id: b  type: int  size: 1
-  - id: c  type: int  size: 1
-  - id: d  type: int***  size: 1
-  - id: e  type: int[][][]  size: 1
-  - id: f  type: int  size: 1
-  - id: x  type: int  size: 1
-  - id: y  type: int  size: 1
-  - id: p  type: int*[]  size: 1
+  - id: a  type: int*  size: 4
+  - id: b  type: int  size: 4
+  - id: c  type: int  size: 4
+  - id: d  type: int***  size: 4
+  - id: e  type: int  size: 4
+  - id: f  type: int  size: 4
+  - id: x  type: int  size: 4
+  - id: y  type: int  size: 4
+  - id: p  type: int*  size: 4
 

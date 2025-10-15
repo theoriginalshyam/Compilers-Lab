@@ -1,16 +1,16 @@
 SymbolTable: Global
   Parent: NULL
   Symbols (12):
-  - id: a  type: int  size: 1
-  - id: Global$temp_1  type: int  size: 1  init: "8"
-  - id: Global$temp_2  type: int  size: 1
-  - id: b  type: int  size: 1
-  - id: Global$temp_4  type: int  size: 1  init: "8"
-  - id: Global$temp_5  type: int  size: 1  init: "7"
-  - id: Global$temp_6  type: int  size: 1
-  - id: Global$temp_7  type: int  size: 1
-  - id: c  type: int  size: 1
-  - id: Global$temp_9  type: int  size: 1  init: "8"
-  - id: Global$temp_10  type: int  size: 1  init: "7"
-  - id: Global$temp_11  type: int  size: 1
+  - id: a  type: int  size: 4
+  - id: Global$temp_1  type: int  size: 4  init: "8"
+  - id: Global$temp_2  type: int  size: 4
+  - id: b  type: int  size: 4
+  - id: Global$temp_4  type: int  size: 4  init: "8"
+  - id: Global$temp_5  type: int  size: 4  init: "7"
+  - id: Global$temp_6  type: int  size: 4
+  - id: Global$temp_7  type: int  size: 4
+  - id: c  type: int  size: 4
+  - id: Global$temp_9  type: int  size: 4  init: "8"
+  - id: Global$temp_10  type: int  size: 4  init: "7"
+  - id: Global$temp_11  type: int  size: 4
 

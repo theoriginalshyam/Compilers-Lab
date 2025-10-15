@@ -1,3 +1,0 @@
-main_symbol_table$temp_1 = 2
-main_symbol_table$temp_3 = 3
-main_symbol_table$temp_5 = 10

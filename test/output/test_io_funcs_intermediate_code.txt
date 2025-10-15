@@ -1,5 +1,0 @@
-io_example_symbol_table$temp_3 = "Enter number: %d\n"
-io_example_symbol_table$temp_4 = 0
-io_example_symbol_table$temp_6 = "%d %s"
-io_example_symbol_table$temp_7 = & a
-io_example_symbol_table$temp_8 = "You entered %d and %s\n"

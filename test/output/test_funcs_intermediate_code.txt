@@ -1,6 +1,0 @@
-sum_symbol_table$temp_2 = a + b
-call_example_symbol_table$temp_2 = 3
-call_example_symbol_table$temp_3 = 4
-call_example_symbol_table$temp_5 = 1
-call_example_symbol_table$temp_6 = 2
-call_example_symbol_table$temp_7 = 3

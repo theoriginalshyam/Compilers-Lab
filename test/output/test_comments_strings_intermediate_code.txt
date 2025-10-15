@@ -1,1 +1,2 @@
 Global$temp_1 = "A string with \"escaped quotes\" and \\ backslash"
+s = Global$temp_1
