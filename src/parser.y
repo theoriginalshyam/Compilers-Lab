@@ -41,7 +41,7 @@ extern vector<Code> intermediateCode;
     Type* type;
     Expression* expression;
     Statement* stmt;
-    int instr_ind;
+    int instruction;
     char unary_op;
     vector<Symbol*>* params;
     vector<Type*>* paramTypes;
@@ -91,6 +91,7 @@ extern vector<Code> intermediateCode;
 %type <expression> postfix_expression unary_expression cast_expression initializer
 %type <paramTypes> parameter_type_list parameter_list
 %type <string_value> assignment_operator unary_operator
+%type <instruction> M
 
 /* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
@@ -688,17 +689,167 @@ shift_expression
     ;
 
 relational_expression
-    : shift_expression
-    | relational_expression LESS_THAN shift_expression
-    | relational_expression GREATER_THAN shift_expression
-    | relational_expression LESS_EQUAL_OP shift_expression
-    | relational_expression GREATER_EQUAL_OP shift_expression
+    : shift_expression {$$ = $1;}
+    | relational_expression LESS_THAN shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '<' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '<' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code($1->place->id, $3->place->id, "<"));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | relational_expression GREATER_THAN shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '>' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '>' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code($1->place->id, $3->place->id, ">"));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | relational_expression LESS_EQUAL_OP shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '<=' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '<=' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code($1->place->id, $3->place->id, "<="));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | relational_expression GREATER_EQUAL_OP shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '>=' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '>=' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code($1->place->id, $3->place->id, ">="));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
     ;
 
 equality_expression
-    : relational_expression
-    | equality_expression EQUALITY_OP relational_expression
-    | equality_expression INEQUALITY_OP relational_expression
+    : relational_expression {$$ = $1;}
+    | equality_expression EQUALITY_OP relational_expression {
+        if (!($1->type->isArray || $1->type->isPointer || $1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Equality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        } else if (!($3->type->isArray || $3->type->isPointer || $3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Equality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        }
+
+        if (!(checkPointerArray($1->type, $3->type) || checkPointerArray($3->type, $1->type))) {
+            yyerror("Incompatible types for equality operator.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code($1->place->id, $3->place->id, "=="));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | equality_expression INEQUALITY_OP relational_expression {
+        if (!($1->type->isArray || $1->type->isPointer || $1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Inequality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        } else if (!($3->type->isArray || $3->type->isPointer || $3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Inequality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        }
+
+        if (!(checkPointerArray($1->type, $3->type) || checkPointerArray($3->type, $1->type))) {
+            yyerror("Incompatible types for inequality operator.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code($1->place->id, $3->place->id, "!="));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
     ;
 
 and_expression
@@ -764,19 +915,63 @@ inclusive_or_expression
     }
     ;
 
+M
+    : %empty { $$ = intermediateCode.size(); }
+
 logical_and_expression
-    : inclusive_or_expression
-    | logical_and_expression LOGICAL_AND_OP inclusive_or_expression
+    : inclusive_or_expression {$$ = $1;}
+    | logical_and_expression LOGICAL_AND_OP M inclusive_or_expression {
+        if (!($1->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        } else if (!($3->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+
+        backpatch($1->trueList, $3);
+        $$->trueList = $4->trueList;
+        $$->falseList = $1->falseList;
+        $$->falseList.merge($4->falseList);
+
+        $$->place = new Symbol("garbage");
+    }
     ;
 
 logical_or_expression
-    : logical_and_expression
-    | logical_or_expression LOGICAL_OR_OP logical_and_expression
+    : logical_and_expression { $$ = $1; }
+    | logical_or_expression LOGICAL_OR_OP M logical_and_expression {
+        if (!($1->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        } else if (!($3->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+
+        backpatch($1->falseList, $3);
+        $$->falseList = $4->falseList;
+        $$->trueList = $1->trueList;
+        $$->trueList.merge($4->trueList);
+
+        $$->place = new Symbol("garbage");
+    }
     ;
 
 conditional_expression
-    : logical_or_expression
-    | logical_or_expression QUESTION_MARK expression COLON conditional_expression
+    : logical_or_expression { $$ = $1;}
     ;
 
 assignment_expression
@@ -788,12 +983,13 @@ assignment_expression
         } else if ($1->type->isArray) {
             yyerror("Cannot assign to array type.");
             parse_errors++;
-        } else if (!(*($1->type) == *($3->type))) {
+        } else if (!(*($1->type) == *($3->type)) && !checkPointerArray($1->type, $3->type)) {
             yyerror(("Type mismatch in assignment. Use typecasting. Left side type: " + typeToString($1->type) + ", Right side type: " + typeToString($3->type)).c_str());
             parse_errors++;
         }
 
         $$ = new Expression();
+
         $$->place = $1->place;
         $$->type = $1->type;
         $$->isLvalue = false;
@@ -833,12 +1029,11 @@ assignment_operator
     ;
 
 expression
-    : assignment_expression
-    | expression COMMA assignment_expression
+    : assignment_expression { $$ = $1;}
     ;
 
 constant_expression
-    : conditional_expression
+    : conditional_expression { $$ = $1; }
     ;
 
 declaration
@@ -863,7 +1058,7 @@ init_declarator_list
 init_declarator
     : declarator
     | declarator ASSIGNMENT_OP initializer {
-        if (!(*($1->symbolType) == *($3->type))) {
+        if (!(*($1->symbolType) == *($3->type)) && !checkPointerArray($1->symbolType, $3->type)) {
             yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
             parse_errors++;
         }

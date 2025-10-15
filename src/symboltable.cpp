@@ -171,7 +171,10 @@ Symbol* SymbolTable::generateTemp(Type* t, string initialValue) {
 
 void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) {
     for (const Code& code : intermediateCode) {
-        if (code.arg2 == "computer" && code.opcode == "computer") {
+        if (code.opcode == "goto") {
+            fprintf(IR_file, "goto %s\n", code.res.c_str());
+        }
+        else if (code.arg2 == "computer" && code.opcode == "computer") {
             fprintf(IR_file, "%s = %s\n", code.res.c_str(), code.arg1.c_str());
         } else if (code.arg2 == "computer") {
             fprintf(IR_file, "%s = %s %s\n", code.res.c_str(), code.opcode.c_str(), code.arg1.c_str());
@@ -288,3 +291,22 @@ bool Type::isIntInt() {
 bool Type::isFloat() {
     return isPrimitive && (primitiveType == FLOAT_T);
 }
+
+bool checkPointerArray(Type* t1, Type* t2) {
+    if (*t1 == *t2) return true;
+
+    if (!(t1->isPointer && t2->isArray)) return false;
+
+    t1 = t1->baseType;
+    t2 = t2->baseType;
+
+    return checkPointerArray(t1, t2);
+}
+
+void backpatch(list<int>& lst, int target) {
+    string targetStr = to_string(target);
+    for (auto it = lst.begin(); it != lst.end(); ++it) {
+        intermediateCode[*it].res = targetStr;
+    }
+}
+

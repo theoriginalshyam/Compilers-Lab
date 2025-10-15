@@ -125,6 +125,10 @@ public:
     bool isBool;
     bool isLvalue;
 
+    list<int> trueList;
+    list<int> falseList;
+    list<int> nextList;
+
     Expression() : type(nullptr), place(nullptr), isBool(false), isLvalue(false) {}
 };
 
