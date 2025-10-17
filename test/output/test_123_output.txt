@@ -1,19 +1,18 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (1):
+  Symbols (2):
+  - id: f  type: float(int, int)  size: 1
   - id: main  type: int()  size: 1
+
+SymbolTable: f_t
+  Parent: Global
+  Symbols (4):
+  - id: x  type: int  size: 4
+  - id: y  type: int  size: 4
+  - id: z  type: int  size: 4
+  - id: f_t$temp_3  type: int  size: 4
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (5):
-  - id: i  type: int  size: 4
-  - id: x  type: int  size: 4
-  - id: main_t$temp_2  type: int  size: 4  init: "0"
-  - id: main_t$temp_3  type: int  size: 4  init: "10"
-  - id: main_t$temp_4  type: int  size: 4
-
-SymbolTable: Block_1
-  Parent: main_t
-  Symbols (1):
-  - id: Block_1$temp_0  type: int  size: 4
+  Symbols (0):
 

@@ -1,0 +1,6 @@
+0: io_example_t$temp_3 = "Enter number: %d\n"
+1: io_example_t$temp_4 = 0
+2: io_example_t$temp_6 = "%d %s"
+3: io_example_t$temp_7 = & a
+4: io_example_t$temp_8 = "You entered %d and %s\n"
+5: nop

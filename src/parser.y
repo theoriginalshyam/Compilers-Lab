@@ -122,7 +122,15 @@ primary_expression
             yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
             parse_errors++;
         }
-        $1 = ((currentTable->lookup($1->id) != nullptr) ? currentTable->lookup($1->id) : currentTable->findAndAdd($1->id));
+        if (currentTable->lookup($1->id) != nullptr) {
+            $1 = currentTable->lookup($1->id);
+        } else {
+            $1 = currentTable->findAndAdd($1->id);
+            $1->symbolType = new Type();
+            $1->symbolType->isPrimitive = true;
+            $1->symbolType->primitiveType = INT_T;
+            $1->symbolType->size = 4;
+        }
         $$ = new Expression();
         $$->type = $1->symbolType;
         $$->place = $1;
@@ -354,12 +362,14 @@ unary_expression
                 parse_errors++;
             }
             Symbol* temp3 = currentTable->generateTemp($2->type, "");
-            intermediateCode.push_back(Code(temp3->id, $2->place->id, "!"));
-            
             $$ = new Expression();
-            $$->place = temp3;
-            $$->type = $2->type;
+            $$->isBool = true;
             $$->isLvalue = false;
+            $$->trueList = $2->falseList;
+            $$->falseList = $2->trueList;
+            $$->type = $2->type;
+            $$->place = $2->place;
+            $$->nextList = $2->nextList;
         } else if (std::string($1) == "&") {
             if (!($2->isLvalue)) {
                 yyerror("Address-of operator requires lvalue.");
@@ -1557,6 +1567,20 @@ iteration_statement
         backpatch($7->breakList, intermediateCode.size());
         backpatch($7->continueList, $3);
     }
+    | KEYWORD_UNTIL LEFT_PAREN M expression RIGHT_PAREN M statement {
+        if (!($4->isBool)) {
+            yyerror("Condition in until statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        backpatch($7->nextList, $3);
+        backpatch($4->falseList, $6);
+        $$->nextList = $4->trueList;
+        intermediateCode.push_back(Code(to_string($3), "", "goto"));
+        backpatch($7->breakList, intermediateCode.size());
+        backpatch($7->continueList, $3);
+    }
 	| KEYWORD_DO M statement M KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON {
         if (!($7->isBool)) {
             yyerror("Condition in do while statement must be boolean.");
@@ -1607,11 +1631,57 @@ iteration_statement
 	;
 
 jump_statement
-	: KEYWORD_GOTO IDENTIFIER SEMICOLON
-	| KEYWORD_CONTINUE SEMICOLON
-	| KEYWORD_BREAK SEMICOLON
-	| KEYWORD_RETURN SEMICOLON
-	| KEYWORD_RETURN expression SEMICOLON
+	: KEYWORD_GOTO IDENTIFIER SEMICOLON {
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+        temp->gotos[$2->id] = intermediateCode.size();
+        intermediateCode.push_back(Code("", "", "goto"));
+        $$ = new Statement();
+    }
+	| KEYWORD_CONTINUE SEMICOLON {
+        $$ = new Statement();
+        list<int> temp = list<int>(1, intermediateCode.size());
+        $$->continueList = temp;
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+	| KEYWORD_BREAK SEMICOLON {
+        $$ = new Statement();
+        list<int> temp = list<int>(1, intermediateCode.size());
+        $$->breakList = temp;
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+	| KEYWORD_RETURN SEMICOLON {
+        $$ = new Statement();
+        intermediateCode.push_back(Code("", "", "return"));
+
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+
+        Type* returnType = globalTable->lookup(currentTable->id.substr(0, currentTable->id.size() - 2))->symbolType->baseType;
+        if (!(returnType->isPrimitive && returnType->primitiveType == VOID_T)) {
+            yyerror("Cannot return empty value in non-void function.");
+            parse_errors++;
+        }
+    }
+	| KEYWORD_RETURN expression SEMICOLON {
+        $$ = new Statement();
+        intermediateCode.push_back(Code($2->place->id, "", "return"));
+
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+
+        Type* returnType = globalTable->lookup(currentTable->id.substr(0, currentTable->id.size() - 2))->symbolType->baseType;
+        if (!(*returnType == *($2->type))) {
+            yyerror("Cannot return value of different type in function.");
+            parse_errors++;
+        }
+    }
 	;
 
 translation_unit

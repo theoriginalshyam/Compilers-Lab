@@ -1,0 +1,16 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (2):
+  - id: tp  type: int  size: 4
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (6):
+  - id: a  type: int  size: 4
+  - id: main_t$temp_1  type: int  size: 4  init: "2"
+  - id: string  type: int  size: 4
+  - id: base  type: int  size: 4
+  - id: derived  type: int  size: 4
+  - id: der  type: int  size: 4
+

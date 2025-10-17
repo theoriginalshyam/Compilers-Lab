@@ -180,6 +180,8 @@ void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) 
             fprintf(IR_file, "if %s %s %s goto %s\n", code.arg1.c_str(), code.opcode.c_str(), code.arg2.c_str(), code.res.c_str());
         } else if (code.opcode == "nop") {
             fprintf(IR_file, "nop\n");
+        } else if (code.opcode == "return") {
+            fprintf(IR_file, "return %s\n", code.res.c_str());
         } else if (code.arg2 == "computer" && code.opcode == "computer") {
             fprintf(IR_file, "%s = %s\n", code.res.c_str(), code.arg1.c_str());
         } else if (code.arg2 == "computer") {

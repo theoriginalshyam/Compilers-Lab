@@ -1,7 +1,8 @@
+float f(int x, int y) {
+    z = x + y;
+    return ++z;
+}
+
 int main() {
-    int i; int x;
-    for (i = 0; i < 10; i++) {
-        x = i;
-        i++;
-    }
+    
 }

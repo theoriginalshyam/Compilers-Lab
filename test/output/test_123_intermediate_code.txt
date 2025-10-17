@@ -1,14 +1,6 @@
-0: main_t$temp_2 = 0
-1: i = main_t$temp_2
-2: main_t$temp_3 = 10
-3: if i < main_t$temp_3 goto 8
-4: goto 13
-5: main_t$temp_4 = i
-6: i = i + 1
-7: goto 2
-8: x = i
-9: Block_1$temp_0 = i
-10: i = i + 1
-11: nop
-12: goto 5
-13: nop
+0: f_t$temp_3 = x + y
+1: z = f_t$temp_3
+2: z = z + 1
+3: return z
+4: nop
+5: nop

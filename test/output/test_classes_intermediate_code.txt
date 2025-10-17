@@ -1,0 +1,3 @@
+0: main_t$temp_1 = 2
+1: a = main_t$temp_1
+2: nop
