@@ -1,3 +1,0 @@
-Error: Undeclared variable: printf
-Error: Undeclared variable: scanf
-Error: Undeclared variable: printf

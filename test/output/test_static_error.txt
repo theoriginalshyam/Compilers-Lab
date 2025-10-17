@@ -1,1 +1,1 @@
-Error: Undeclared variable: cnt
+Error at line 7: Use of undeclared variable: cnt

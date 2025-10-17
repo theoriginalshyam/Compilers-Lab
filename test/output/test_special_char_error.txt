@@ -1,0 +1,8 @@
+Error at line 3: Use of undeclared variable: string
+Error at line 3: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
+Error at line 4: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
+Lexical error at line 4: Unmatched stringLexical error at line 6: Invalid characterError at line 6: syntax error, unexpected DIVIDE_OP, expecting SEMICOLON
+Lexical error at line 6: Invalid characterError at line 7: syntax error, unexpected MINUS_OP, expecting SEMICOLON
+Error at line 8: Redefinition of variable: a
+Error at line 8: syntax error, unexpected INCREMENT_OP, expecting SEMICOLON
+Error at line 9: syntax error, unexpected SEMICOLON
