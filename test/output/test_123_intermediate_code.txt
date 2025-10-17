@@ -1,6 +1,0 @@
-0: f_t$temp_3 = x + y
-1: z = f_t$temp_3
-2: z = z + 1
-3: return z
-4: nop
-5: nop

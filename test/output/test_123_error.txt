@@ -1,2 +1,0 @@
-Error at line 2: Use of undeclared variable: z
-Error at line 3: Cannot return value of different type in function.

@@ -1,2 +1,0 @@
-Error at line 4: Type mismatch in initialization. Use typecasting. Variable type: int, Initializer type: int(int, int)
-Error at line 5: Type mismatch in initialization. Use typecasting. Variable type: int, Initializer type: int(int, int)

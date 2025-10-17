@@ -5,3 +5,8 @@ lexer
 /src/parser.tab.h
 /src/parser
 
+/.vscode/settings.json
+/.vscode/tasks.json
+
+
+

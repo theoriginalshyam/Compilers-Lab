@@ -1,7 +1,0 @@
-SymbolTable: Global
-  Parent: NULL
-  Symbols (3):
-  - id: s  type: char*  size: 4
-  - id: Global$temp_1  type: char[52]  size: 52  init: ""A string with \"escaped quotes\" and \\ backslash""
-  - id: c  type: char  size: 1
-
