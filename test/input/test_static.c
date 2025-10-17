@@ -1,7 +1,9 @@
-static int counter = 0; /* file scope static */
 
-void f() {
-    static int local = 5; /* function static */
-    local++;
-    counter += local;
+
+int main() {
+    {
+        static int count = 2;
+        count++;
+        cnt++;
+    }
 }

@@ -1,0 +1,14 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: sw_demo  type: void(int)  size: 1
+
+SymbolTable: sw_demo_symbol_table
+  Parent: Global
+  Symbols (1):
+  - id: x  type: int  size: 1
+
+SymbolTable: Block_1
+  Parent: sw_demo_symbol_table
+  Symbols (0):
+

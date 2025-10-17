@@ -1,0 +1,6 @@
+Error: syntax error, unexpected TYPE_INT
+Error: Undeclared variable: i
+Error: Undeclared variable: i
+Error: syntax error, unexpected RIGHT_PAREN, expecting COMMA or SEMICOLON
+Error: Undeclared variable: i
+Error: syntax error, unexpected KEYWORD_RETURN

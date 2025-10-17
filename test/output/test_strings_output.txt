@@ -1,0 +1,17 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_symbol_table
+  Parent: Global
+  Symbols (8):
+  - id: s1  type: char*  size: 1
+  - id: s2  type: char*  size: 1
+  - id: s3  type: char*  size: 1
+  - id: s4  type: char*  size: 1
+  - id: c2  type: char  size: 1
+  - id: c4  type: char  size: 1
+  - id: c6  type: char  size: 1
+  - id: c7  type: char  size: 1
+

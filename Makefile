@@ -1,6 +1,6 @@
 # Compiler and flags
 CC = g++
-CXXFLAGS = -std=c++17 -w
+CXXFLAGS = -std=c++17 -Wall
 BISON = bison
 FLEX = flex
 
@@ -16,7 +16,8 @@ PARSER = $(SRC_DIR)/parser.y
 LEXER_C = $(SRC_DIR)/lex.yy.c
 PARSER_C = $(SRC_DIR)/parser.tab.c
 PARSER_H = $(SRC_DIR)/parser.tab.h
-
+SYMBOLTABLE_CPP = $(SRC_DIR)/symboltable.cpp
+SYMBOLTABLE_HPP = $(SRC_DIR)/symboltable.hpp
 
 # Output binary
 PARSER_BIN = $(SRC_DIR)/parser
@@ -46,10 +47,10 @@ compile-lexer: $(LEXER)
 	$(FLEX) -o $(LEXER_C) $<
 
 compile-parser: $(PARSER)
-	$(BISON) -d -Wno-other $< -o $(PARSER_C)
+	$(BISON) -d $< -o $(PARSER_C)
 
 compile: compile-parser compile-lexer
-	$(CC) $(CXXFLAGS) -I$(INCLUDE_DIR) $(PARSER_C) $(LEXER_C) -o $(PARSER_BIN) $(LEXLIB)
+	$(CC) $(CXXFLAGS) -I$(INCLUDE_DIR) $(SYMBOLTABLE_HPP) $(SYMBOLTABLE_CPP) $(PARSER_C) $(LEXER_C) -o $(PARSER_BIN) $(LEXLIB)
 
 # Run tests
 run-tests: compile

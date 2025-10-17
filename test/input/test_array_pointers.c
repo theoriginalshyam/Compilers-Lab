@@ -1,8 +1,9 @@
 using namespace std;
+
 void arr_ptr() {
     int arr[5] = {1,2,3,4,5};
     char str[] = "hello";
-    char* s = "world";
+    string s = "world";
     char c = 'a';
     int *p = arr;
     int **pp = *p;

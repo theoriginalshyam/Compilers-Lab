@@ -1,0 +1,56 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (14):
+  - id: global_static  type: int  size: 1  [static]  init: "initialized"
+  - id: normal_global  type: int  size: 1
+  - id: function1  type: void()  size: 1
+  - id: function1_symbol_table_func1_static_static_0  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: function2  type: void()  size: 1
+  - id: function2_symbol_table_func2_static_static_1  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: function2_symbol_table_another_static_static_2  type: int  size: 1  [static]
+  - id: nested_scopes  type: void()  size: 1
+  - id: nested_scopes_symbol_table_outer_static_static_3  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: nested_scopes_symbol_table_Block_3_inner_static_static_4  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: nested_scopes_symbol_table_Block_4_another_inner_static_5  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: same_name_different_scopes  type: void()  size: 1
+  - id: same_name_different_scopes_symbol_table_counter_static_6  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: same_name_different_scopes_symbol_table_Block_6_counter_static_7  type: int  size: 1  [static]  [initialized]  init: "initialized"
+
+SymbolTable: function1_symbol_table
+  Parent: Global
+  Symbols (2):
+  - id: func1_static  type: int  size: 1  [static]  mangled: function1_symbol_table_func1_static_static_0
+  - id: local_var  type: int  size: 1
+
+SymbolTable: function2_symbol_table
+  Parent: Global
+  Symbols (2):
+  - id: func2_static  type: int  size: 1  [static]  mangled: function2_symbol_table_func2_static_static_1
+  - id: another_static  type: int  size: 1  [static]  mangled: function2_symbol_table_another_static_static_2
+
+SymbolTable: nested_scopes_symbol_table
+  Parent: Global
+  Symbols (1):
+  - id: outer_static  type: int  size: 1  [static]  mangled: nested_scopes_symbol_table_outer_static_static_3
+
+SymbolTable: Block_3
+  Parent: nested_scopes_symbol_table
+  Symbols (2):
+  - id: inner_static  type: int  size: 1  [static]  mangled: nested_scopes_symbol_table_Block_3_inner_static_static_4
+  - id: regular_var  type: int  size: 1
+
+SymbolTable: Block_4
+  Parent: nested_scopes_symbol_table
+  Symbols (1):
+  - id: another_inner  type: int  size: 1  [static]  mangled: nested_scopes_symbol_table_Block_4_another_inner_static_5
+
+SymbolTable: same_name_different_scopes_symbol_table
+  Parent: Global
+  Symbols (1):
+  - id: counter  type: int  size: 1  [static]  mangled: same_name_different_scopes_symbol_table_counter_static_6
+
+SymbolTable: Block_6
+  Parent: same_name_different_scopes_symbol_table
+  Symbols (1):
+  - id: counter  type: int  size: 1  [static]  mangled: same_name_different_scopes_symbol_table_Block_6_counter_static_7
+

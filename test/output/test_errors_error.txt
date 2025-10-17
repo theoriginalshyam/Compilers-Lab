@@ -1,0 +1,4 @@
+Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Error: Undeclared variable: cout

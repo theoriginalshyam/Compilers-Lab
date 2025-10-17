@@ -2,163 +2,97 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <iostream>
+#include "symboltable.hpp"
 
-extern FILE *yyin, *output_file, *error_file;
+extern FILE *yyin, *output_file, *error_file, *debug_file;
 
 void yyerror(const char* message);
 int parse_errors = 0;
 
 extern int yylex(void);
 extern int yyparse(void);
-extern int yylineno;
-extern int yydebug;
-extern void add_typedef(const char *name, const char *type);
-extern const char* get_typedef_underlying_type(const char *typedef_name);
-extern void add_class_name(const char *name);
 
-#define MAX_SYMBOLS 10000
-
-typedef struct {
-    char *name;
-    char *type;
-} Symbol;
-
-Symbol symbol_table[MAX_SYMBOLS];
-int symbol_count = 0;
-char *current_declaration_type = NULL;
-void add_symbol( char *name,char *type) {
-    if (symbol_count < MAX_SYMBOLS) {
-        symbol_table[symbol_count].name = name;
-        symbol_table[symbol_count].type = type;
-        symbol_count++;
-    }
-}
-
-void display_symbol_table() {
-    fprintf(output_file, "\n+------------------------------+----------------------+\n");
-    fprintf(output_file, "| %-28s | %-20s |\n", "Symbol", "Type");
-    fprintf(output_file, "+------------------------------+----------------------+\n");
-
-    for (int i = 0; i < symbol_count; i++) {
-        fprintf(output_file, "| %-28s | %-20s |\n",
-                symbol_table[i].name,
-                symbol_table[i].type);
-    }
-
-    fprintf(output_file, "+------------------------------+----------------------+\n");
-}
-
-char* extract_variable_name(char* declarator_str) {
-    if (!declarator_str) return NULL;
-    
-    char *result = strdup(declarator_str);
-    char *original = result;
-    
-    // Skip leading modifiers
-    while (*result == '*' || *result == '&' || *result == '[') {
-        result++;
-    }
-    
-    // Handle comma-separated names like "*,var" -> "var"
-    char *comma_pos = strchr(result, ',');
-    if (comma_pos) {
-        result = comma_pos + 1;
-        // Skip any leading whitespace or modifiers after comma
-        while (*result == ' ' || *result == '*' || *result == '&' || *result == '[') {
-            result++;
-        }
-    }
-    
-    // Handle function calls like "var(args)" -> "var"
-    char *paren_pos = strchr(result, '(');
-    if (paren_pos) {
-        *paren_pos = '\0';
-    }
-    
-    // Create clean result
-    char *clean_result = strdup(result);
-    free(original);
-    return clean_result;
-}
-
-
-// Helper function to process declarator and add to symbol table
-void process_declarator(char *declarator_str, char *base_type) {
-    if (!declarator_str || !base_type) return;
-    
-    char *var_name = extract_variable_name(declarator_str);
-    if (var_name && strlen(var_name) > 0) {
-        // Handle array types
-        if (declarator_str[0] == '[') {
-            int cnt = 0;
-            char *temp = declarator_str;
-            while (temp && temp[0] == '[') {
-                temp = strchr(temp + 1, '[');
-                cnt++;
-            }
-            char *array_type = (char *)malloc(strlen(base_type) + 20);
-            sprintf(array_type, "array %d-D %s", cnt, base_type);
-            add_symbol(var_name, array_type);
-        }
-        // Handle pointer types  
-        else if (strchr(declarator_str, '*')) {
-            char *ptr_type = (char *)malloc(strlen(base_type) + 10);
-            strcpy(ptr_type, base_type);
-            strcat(ptr_type, "*");
-            add_symbol(var_name, ptr_type);
-        }
-        // Handle regular types
-        else {
-            add_symbol(var_name, base_type);
-        }
-    }
-}
+extern Symbol* currentSymbol;
+extern SymbolTable* currentTable;
+extern SymbolTable* globalTable;
+int noOfSymbolTables = 0;
+extern unordered_set<Type*> typeSet;
+bool isStatic = 0;
+extern Type* currentType;
+extern Type* currentStructType;
 
 %}
 
 %define parse.error verbose
 
-%union {
-    char* string_value;
+%code requires {
+  #include <vector>
+  #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
+  /* Optionally: using std::vector;  but prefer fully-qualified below */
 }
 
-%token <string_value> IDENTIFIER CHAR_LITERAL STRING_LITERAL
-%token ELLIPSIS
-%token KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
-%token KEYWORD_CASE KEYWORD_DEFAULT KEYWORD_BREAK KEYWORD_CONTINUE KEYWORD_GOTO KEYWORD_RETURN
-%token KEYWORD_UNTIL KEYWORD_CLASS KEYWORD_PUBLIC KEYWORD_PRIVATE KEYWORD_PROTECTED
-%token KEYWORD_NEW KEYWORD_DELETE KEYWORD_MALLOC KEYWORD_CALLOC KEYWORD_REALLOC KEYWORD_FREE
-%token KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
-%token KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
-%token KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_CONST KEYWORD_VOLATILE KEYWORD_STRUCT KEYWORD_UNION
-%token KEYWORD_TYPEDEF KEYWORD_SIZEOF
-%token <string_value> TYPEDEF_NAME
-%token <string_value> CLASS_NAME
-%token <string_value> TYPE_NAME  /* New unified token for all user-defined types */
-%token IO_PRINTF IO_SCANF IO_FOPEN IO_FCLOSE IO_FREAD IO_FWRITE IO_FPRINTF IO_FSCANF
+%union {
+    int int_value;
+    char* string_value;
+    Symbol* symbol;
+    Type* type;
+    Expression* expression;
+    Statement* stmt;
+    Array* array;
+    int instr_ind;
+    char unary_op;
+    vector<Symbol*>* params;
+    vector<Type*>* paramTypes;
+}
 
-%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED TYPE_AUTO
+%token <symbol> IDENTIFIER
+%token <int_value> NUMBER_INT
 
-%token <string_value> NUMBER_HEX NUMBER_OCT NUMBER_FLOAT NUMBER_INT
+%token <string_value> CHAR_LITERAL STRING_LITERAL
+%token <string_value> ELLIPSIS
+%token <string_value> KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
+%token <string_value> KEYWORD_CASE KEYWORD_DEFAULT KEYWORD_BREAK KEYWORD_CONTINUE KEYWORD_GOTO KEYWORD_RETURN
+%token <string_value> KEYWORD_UNTIL KEYWORD_CLASS KEYWORD_PUBLIC KEYWORD_PRIVATE KEYWORD_PROTECTED
+%token <string_value> KEYWORD_NEW KEYWORD_DELETE KEYWORD_MALLOC KEYWORD_CALLOC KEYWORD_REALLOC KEYWORD_FREE
+%token <string_value> KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
+%token <string_value> KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
+%token <string_value> KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_STRUCT KEYWORD_UNION
+%token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF
 
-%token UNMATCHED_CHAR UNMATCHED_STRING
+%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED
 
-%token INCREMENT_OP DECREMENT_OP
-%token EQUALITY_OP INEQUALITY_OP LESS_EQUAL_OP GREATER_EQUAL_OP
-%token ASSIGNMENT_OP PLUS_ASSIGN_OP MINUS_ASSIGN_OP MUL_ASSIGN_OP DIV_ASSIGN_OP MOD_ASSIGN_OP
-%token AND_ASSIGN_OP OR_ASSIGN_OP XOR_ASSIGN_OP LEFT_SHIFT_ASSIGN_OP RIGHT_SHIFT_ASSIGN_OP
-%token LEFT_SHIFT_OP RIGHT_SHIFT_OP
-%token LOGICAL_AND_OP LOGICAL_OR_OP LOGICAL_NOT_OP
-%token BITWISE_AND_OP BITWISE_OR_OP BITWISE_XOR_OP BITWISE_COMPLEMENT
-%token LESS_THAN GREATER_THAN PLUS_OP MINUS_OP MULTIPLY_OP DIVIDE_OP MODULO_OP
+%token <string_value> NUMBER_FLOAT
 
-%token COMMA SEMICOLON LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE LEFT_BRACKET RIGHT_BRACKET
-%token DOT ARROW_OP SCOPE COLON QUESTION_MARK
+%token <string_value> UNMATCHED_CHAR UNMATCHED_STRING
 
-%token WHITESPACE TOKEN_UNKNOWN
+%token <string_value> INCREMENT_OP DECREMENT_OP
+%token <string_value> EQUALITY_OP INEQUALITY_OP LESS_EQUAL_OP GREATER_EQUAL_OP
+%token <string_value> ASSIGNMENT_OP PLUS_ASSIGN_OP MINUS_ASSIGN_OP MUL_ASSIGN_OP DIV_ASSIGN_OP MOD_ASSIGN_OP
+%token <string_value> AND_ASSIGN_OP OR_ASSIGN_OP XOR_ASSIGN_OP LEFT_SHIFT_ASSIGN_OP RIGHT_SHIFT_ASSIGN_OP
+%token <string_value> LEFT_SHIFT_OP RIGHT_SHIFT_OP
+%token <string_value> LOGICAL_AND_OP LOGICAL_OR_OP LOGICAL_NOT_OP
+%token <string_value> BITWISE_AND_OP BITWISE_OR_OP BITWISE_XOR_OP BITWISE_COMPLEMENT
+%token <string_value> LESS_THAN GREATER_THAN PLUS_OP MINUS_OP MULTIPLY_OP DIVIDE_OP MODULO_OP
 
-%type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
+%token <string_value> COMMA SEMICOLON LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE LEFT_BRACKET RIGHT_BRACKET
+%token <string_value> DOT ARROW_OP SCOPE COLON QUESTION_MARK
+
+%token <string_value> WHITESPACE TOKEN_UNKNOWN
+
+%type <unary_op> unary_operator
+%type <params> argument_expression_list
+%type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
+%type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
+%type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
+%type <stmt> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
+%type <type> pointer
+%type <symbol> constant initializer direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
+%type <array> postfix_expression unary_expression cast_expression
+%type <paramTypes> parameter_type_list parameter_list
+
+/* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
 %type <string_value> relational_expression equality_expression and_expression exclusive_or_expression
 %type <string_value> inclusive_or_expression logical_and_expression logical_or_expression conditional_expression
@@ -166,44 +100,35 @@ void process_declarator(char *declarator_str, char *base_type) {
 %type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
 %type <string_value> storage_class_specifier type_specifier struct_or_union_specifier struct_or_union
 %type <string_value> struct_declaration_list struct_declaration specifier_qualifier_list struct_declarator_list
-%type <string_value> struct_declarator enum_specifier enumerator_list enumerator type_qualifier
-%type <string_value> declarator direct_declarator pointer type_qualifier_list parameter_type_list
+%type <string_value> struct_declarator enum_specifier enumerator_list enumerator
+%type <string_value> declarator direct_declarator pointer parameter_type_list
 %type <string_value> parameter_list parameter_declaration identifier_list type_name abstract_declarator
 %type <string_value> direct_abstract_declarator initializer initializer_list statement
 %type <string_value> labeled_statement compound_statement declaration_list statement_list expression_statement
 %type <string_value> selection_statement iteration_statement jump_statement
-%type <string_value> translation_unit external_declaration function_definition
-%type <string_value> block_item_list block_item
-%type <string_value> lambda_expression lambda_introducer capture_list capture parameter_declaration_clause
-%type <string_value> any_identifier
-%type <string_value> qualified_name using_declaration using_directive type_alias_declaration
-%type <string_value> namespace_definition namespace_body namespace_body_list
-%type <string_value> parameter_declarator parameter_direct_declarator
-%type <string_value> base_class_list base_class
-%type <string_value> class_specifier class_member_list class_member access_specifier
-%type <string_value> member_declaration constructor_declaration
-%type <string_value> constructor_initializer_list_opt constructor_initializer_list constructor_initializer
-%type <string_value> constructor_style_declaration
+%type <string_value> translation_unit external_declaration function_definition */
 
 %start translation_unit
 
 %%
 
 primary_expression
-    : IDENTIFIER
-    | CHAR_LITERAL
-    | qualified_name   
-    | NUMBER_HEX
+    : IDENTIFIER {
+        Symbol* sym = currentTable->lookup($1->id);
+        if (!sym) {
+            yyerror(("Undeclared variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+    }
+    | constant
+    | STRING_LITERAL
+    | LEFT_PAREN expression RIGHT_PAREN
+    ;
+
+constant
+    : CHAR_LITERAL
     | NUMBER_FLOAT
     | NUMBER_INT
-    | NUMBER_OCT
-    | STRING_LITERAL
-    | KEYWORD_TRUE
-    | KEYWORD_FALSE
-    | KEYWORD_NULL
-    | KEYWORD_NULLPTR
-    | lambda_expression                   
-    | LEFT_PAREN expression RIGHT_PAREN
     ;
 
 postfix_expression
@@ -211,52 +136,10 @@ postfix_expression
     | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET
     | postfix_expression LEFT_PAREN RIGHT_PAREN
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN
-    | postfix_expression DOT any_identifier
-    | postfix_expression ARROW_OP any_identifier
+    | postfix_expression DOT IDENTIFIER
+    | postfix_expression ARROW_OP IDENTIFIER
     | postfix_expression INCREMENT_OP
     | postfix_expression DECREMENT_OP
-    | qualified_name LEFT_PAREN argument_expression_list RIGHT_PAREN { 
-        $$ = strdup("qualified_function_call");
-    }
-    | qualified_name LEFT_PAREN RIGHT_PAREN {                            
-        $$ = strdup("qualified_function_call");
-    }
-    | KEYWORD_MALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   
-        $$ = strdup("malloc_call");
-    }
-    | KEYWORD_CALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   
-        $$ = strdup("calloc_call");
-    }
-    | KEYWORD_REALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {  
-        $$ = strdup("realloc_call");
-    }
-    | KEYWORD_FREE LEFT_PAREN argument_expression_list RIGHT_PAREN {     
-        $$ = strdup("free_call");
-    }
-    | IO_PRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {     
-        $$ = strdup("printf_call");
-    }
-    | IO_SCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {       
-        $$ = strdup("scanf_call");
-    }
-    | IO_FPRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {       
-        $$ = strdup("fprintf_call");
-    }
-    | IO_FSCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {        
-        $$ = strdup("fscanf_call");
-    }
-    | IO_FOPEN LEFT_PAREN argument_expression_list RIGHT_PAREN {        
-        $$ = strdup("fopen_call");
-    }
-    | IO_FCLOSE LEFT_PAREN argument_expression_list RIGHT_PAREN {       
-        $$ = strdup("fclose_call");
-    }
-    | IO_FREAD LEFT_PAREN argument_expression_list RIGHT_PAREN {          
-        $$ = strdup("fread_call");
-    }
-    | IO_FWRITE LEFT_PAREN argument_expression_list RIGHT_PAREN {     
-        $$ = strdup("fwrite_call");
-    }
     ;
 
 argument_expression_list
@@ -271,18 +154,6 @@ unary_expression
     | unary_operator cast_expression
     | KEYWORD_SIZEOF unary_expression
     | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN
-    | KEYWORD_NEW type_name {
-        $$ = strdup("new expression");
-    }
-    | KEYWORD_NEW LEFT_PAREN type_name RIGHT_PAREN {
-        $$ = strdup("new expression");
-    }
-    | KEYWORD_DELETE cast_expression {
-        $$ = strdup("delete expression");
-    }
-    | KEYWORD_DELETE LEFT_BRACKET RIGHT_BRACKET cast_expression {
-        $$ = strdup("delete[] expression");
-    }
     ;
 
 unary_operator
@@ -390,251 +261,139 @@ constant_expression
     : conditional_expression
     ;
 
-declaration 
-    : declaration_specifiers SEMICOLON 
-      { 
-        fprintf(output_file, "Warning: No variable declared for type %s\n", $1); 
-      }
-    | declaration_specifiers init_declarator_list SEMICOLON 
-      { 
-        current_declaration_type = $1;  // Set the current type
-        
-        if (strstr($1, "typedef") != NULL) {
-            // Handle typedef declarations
-            char *base_type = strdup($1);
-            char *typedef_pos = strstr(base_type, "typedef");
-            if (typedef_pos == base_type) {
-                memmove(base_type, base_type + 8, strlen(base_type) - 7);
-            }
-            char *var = strtok($2, ", ");
-            while (var) {
-                char *clean_name = extract_variable_name(var);
-                if (clean_name) {
-                    add_typedef(clean_name, base_type);
-                    fprintf(output_file, "Typedef: %s -> %s\n", clean_name, base_type);
-                }
-                var = strtok(NULL, ", ");
-            }
-        } else {
-            // Handle regular variable declarations
-            char *var_list = strdup($2);
-            char *var = strtok(var_list, ", ");
-            while (var) {
-                char *clean_name = extract_variable_name(var);
-                if (clean_name && strlen(clean_name) > 0) {
-                    char *var_type = strdup($1);
-                    
-                    // Handle array declarations
-                    if (strchr(var, '[')) {
-                        int cnt = 0;
-                        char *temp = var;
-                        while ((temp = strchr(temp, '['))) {
-                            cnt++;
-                            temp++;
-                        }
-                        char *array_type = (char*)malloc(strlen($1) + 20);
-                        sprintf(array_type, "array %d-D %s", cnt, $1);
-                        var_type = array_type;
-                    }
-                    // Handle pointer declarations  
-                    else if (strchr(var, '*')) {
-                        int ptr_count = 0;
-                        for (int i = 0; var[i]; i++) {
-                            if (var[i] == '*') ptr_count++;
-                        }
-                        char *ptr_type = (char*)malloc(strlen($1) + ptr_count + 2);
-                        strcpy(ptr_type, $1);
-                        for (int i = 0; i < ptr_count; i++) {
-                            strcat(ptr_type, "*");
-                        }
-                        var_type = ptr_type;
-                    }
-                    
-                    add_symbol(clean_name, var_type);
-                }
-                var = strtok(NULL, ", ");
-            }
-        }
-        
-        current_declaration_type = NULL;  // Reset after processing
-      }
-    | constructor_style_declaration SEMICOLON
-    | error SEMICOLON 
-    ;
-
-
-
-constructor_style_declaration
-    : any_identifier IDENTIFIER {
-        add_symbol($2, $1);
-        $$ = $2;
-    }
-    | any_identifier IDENTIFIER LEFT_PAREN RIGHT_PAREN {
-        add_symbol($2, $1);
-        $$ = $2;
-    }
-    | any_identifier IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
-        add_symbol($2, $1);
-        $$ = $2;
-    }
+declaration
+    : declaration_specifiers SEMICOLON
+    | declaration_specifiers init_declarator_list SEMICOLON
+    | error SEMICOLON
     ;
 
 declaration_specifiers
-	: storage_class_specifier {$$=$1;}
-	| storage_class_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
-	| type_specifier {$$=$1;}
-	| type_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
-	| type_qualifier {$$=$1;}
-	| type_qualifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
+	: storage_class_specifier
+	| storage_class_specifier declaration_specifiers
+    | type_specifier
+	| type_specifier unsigned_specifier
+    | type_specifier declaration_specifiers
+	| type_specifier unsigned_specifier declaration_specifiers
 	;
 
 init_declarator_list
-	: init_declarator { $$ = strdup($1); }
-	| init_declarator_list COMMA init_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($3) + 3);
-        sprintf($$, "%s, %s", $1, $3);
-    }
-	;
+    : init_declarator
+    | init_declarator_list COMMA init_declarator
+    ;
 
 init_declarator
-    : declarator { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
+    : declarator {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                // Generate mangled name for local static
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = false;
+                globalStatic->id = $1->mangledName;
+                
+                // Keep local symbol as a reference/alias
+                // This allows local scope to still reference it
+            }
         }
-        $$ = $1; 
-    }  
-    | declarator ASSIGNMENT_OP initializer { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
-        }
-        $$ = $1; 
+        $$ = $1;
     }
-    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
+    | declarator ASSIGNMENT_OP initializer {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = true;  // Mark as initialized
+                globalStatic->id = $1->mangledName;
+                
+                if ($3) {
+                    globalStatic->initialValue = "initialized";
+                }
+                
+            } else {
+                if ($3) {
+                    $1->initialValue = "initialized";
+                }
+            }
         }
-        $$ = $1; 
-    }  
-    | declarator LEFT_PAREN RIGHT_PAREN { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
-        }
-        $$ = $1; 
+        $$ = $1;
     }
     ;
 
 storage_class_specifier
-    : KEYWORD_TYPEDEF   { $$ = strdup("typedef"); }
-    | KEYWORD_EXTERN    { $$ = strdup("extern"); }
-    | KEYWORD_STATIC    { $$ = strdup("static"); }
-    ;
+	: KEYWORD_TYPEDEF
+	| KEYWORD_EXTERN
+	| KEYWORD_STATIC { isStatic = 1; }
+	;
 
-type_specifier 
-    : TYPE_VOID { $$ = strdup("void"); }
-    | TYPE_AUTO { $$ = strdup("auto"); }
-    | TYPE_BOOL { $$ = strdup("bool"); }
-    | TYPE_CHAR { $$ = strdup("char"); }
-    | TYPE_DOUBLE { $$ = strdup("double"); }
-    | TYPE_FLOAT { $$ = strdup("float"); }
-    | TYPE_INT { $$ = strdup("int"); }
-    | TYPE_LONG { $$ = strdup("long"); }
-    | TYPE_SHORT { $$ = strdup("short"); }
-    | TYPE_UNSIGNED { $$ = strdup("unsigned"); }
-    | struct_or_union_specifier { $$ = $1; }  // This will now be "struct Point"
-    | class_specifier
+type_specifier
+    : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; typeSet.insert(currentType);}
+    | TYPE_BOOL { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = BOOL_T; typeSet.insert(currentType);}
+    | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; typeSet.insert(currentType);}
+    | TYPE_DOUBLE { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = DOUBLE_T; typeSet.insert(currentType); }
+    | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; typeSet.insert(currentType); }
+    | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; typeSet.insert(currentType); }
+    | TYPE_LONG { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = LONG_T; typeSet.insert(currentType);}
+    | TYPE_SHORT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = SHORT_T; typeSet.insert(currentType); }
+    | struct_or_union_specifier
     | enum_specifier
-    | TYPE_NAME { 
-        const char *underlying = get_typedef_underlying_type($1);
-        if (underlying) {
-            $$ = strdup(underlying);
+    ;
+
+unsigned_specifier
+    : TYPE_UNSIGNED {
+        if (!currentType) {
+            yyerror("No base type to apply 'unsigned' to.");
+            parse_errors++;
+        } else if (!currentType->isPrimitive) {
+            yyerror("Unsigned can only be applied to primitive types.");
+            parse_errors++;
         } else {
-            // Check if it's a struct/class type
-            char* full_type = (char*)malloc(strlen($1) + 20);
-            sprintf(full_type, "struct %s", $1);  // Assume struct if not typedef
-            $$ = full_type;
+            switch (currentType->primitiveType) {
+                case CHAR_T:   currentType->primitiveType = U_CHAR_T;   break;
+                case SHORT_T:  currentType->primitiveType = U_SHORT_T;  break;
+                case INT_T:    currentType->primitiveType = U_INT_T;    break;
+                case LONG_T:   currentType->primitiveType = U_LONG_T;   break;
+                default:
+                    yyerror("Unsigned type does not make sense.");
+                    parse_errors++;
+            }
         }
-      }
-    ;
-
-lambda_expression
-    : lambda_introducer compound_statement {
-        $$ = strdup("lambda_expression");
-    }
-    | lambda_introducer parameter_declaration_clause compound_statement {
-        $$ = strdup("lambda_expression");
-    }
-    | lambda_introducer parameter_declaration_clause ARROW_OP type_specifier compound_statement {
-        $$ = strdup("lambda_expression");
     }
     ;
 
-lambda_introducer
-    : LEFT_BRACKET RIGHT_BRACKET {
-        $$ = strdup("lambda_capture");
+struct_or_union_specifier
+    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        if ((currentTable->structs.find($2->id) != currentTable->structs.end()) && (currentTable->structs[$2->id]->isDefined)) {
+            yyerror(("Redefinition of struct/union: " + string($2->id)).c_str());
+            parse_errors++;
+        } else {
+            currentStructType->isDefined = true;
+            currentType = currentStructType;
+            currentTable->structs[$2->id] = currentType;
+        }
     }
-    | LEFT_BRACKET capture_list RIGHT_BRACKET {
-        $$ = strdup("lambda_capture");
+    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        currentStructType->isDefined = true;
+        currentType = currentStructType;
     }
-    ;
-
-capture_list
-    : capture {
-        $$ = $1;
-    }
-    | capture_list COMMA capture {
-        $$ = $1;
-    }
-    ;
-
-capture
-    : IDENTIFIER {
-        $$ = strdup("capture_by_copy");
-    }
-    | BITWISE_AND_OP IDENTIFIER {
-        $$ = strdup("capture_by_reference");
-    }
-    | ASSIGNMENT_OP {
-        $$ = strdup("capture_by_copy_default");
-    }
-    | BITWISE_AND_OP {
-        $$ = strdup("capture_by_reference_default");
+    | struct_or_union IDENTIFIER {
+        currentType = currentStructType;
+        if (currentTable->findStruct($2->id)) {
+            currentType = currentTable->findStruct($2->id);
+        } else {
+            currentTable->structs[$2->id] = currentType;
+        }
     }
     ;
-
-parameter_declaration_clause
-    : LEFT_PAREN RIGHT_PAREN {
-        $$ = strdup("empty_params");
-    }
-    | LEFT_PAREN parameter_list RIGHT_PAREN {
-        $$ = $2;
-    }
-    ;
-
-struct_or_union_specifier 
-    : struct_or_union any_identifier LEFT_BRACE struct_declaration_list RIGHT_BRACE 
-      { 
-        char* struct_type = (char*)malloc(strlen($1) + strlen($2) + 2);
-        sprintf(struct_type, "%s %s", $1, $2);
-        add_symbol($2, $1);  // Only add once here
-        add_class_name($2);
-        $$ = struct_type;    // Return "struct Point" not just "struct"
-      }
-    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE 
-      { 
-        $$ = $1; 
-      }
-    | struct_or_union any_identifier 
-      { 
-        char* struct_type = (char*)malloc(strlen($1) + strlen($2) + 2);
-        sprintf(struct_type, "%s %s", $1, $2);
-        $$ = struct_type;    // Return full type name
-      }
-    ;
-
 
 struct_or_union
-    : KEYWORD_STRUCT { $$ = strdup("struct"); }
-    | KEYWORD_UNION { $$ = strdup("union"); }
+    : KEYWORD_STRUCT { currentStructType = new Type(); currentStructType->isPrimitive = false; currentStructType->isStruct = true; currentStructType->isDefined = false; typeSet.insert(currentStructType); }
+    | KEYWORD_UNION
     ;
 
 struct_declaration_list
@@ -643,44 +402,75 @@ struct_declaration_list
     ;
 
 struct_declaration
-    : specifier_qualifier_list struct_declarator_list SEMICOLON
-    | specifier_qualifier_list SEMICOLON                     
-    ;
+	: specifier_qualifier_list struct_declarator_list SEMICOLON
+	;
 
 specifier_qualifier_list
 	: type_specifier specifier_qualifier_list
 	| type_specifier
-	| type_qualifier specifier_qualifier_list
-	| type_qualifier
 	;
 
 struct_declarator_list
-	: struct_declarator
-	| struct_declarator_list COMMA struct_declarator
-    | /* empty */     
+	: struct_declarator {
+        if (currentStructType->structMembers.find($1->id) != currentStructType->structMembers.end()) {
+            yyerror(("Redefinition of member in struct: " + $1->id).c_str());
+            parse_errors++;
+        }
+        currentStructType->structMembers[$1->id] = $1->symbolType;
+    }
+	| struct_declarator_list COMMA struct_declarator {
+        if (currentStructType->structMembers.find($3->id) != currentStructType->structMembers.end()) {
+            yyerror(("Redefinition of member in struct: " + $3->id).c_str());
+            parse_errors++;
+        }
+        currentStructType->structMembers[$3->id] = $3->symbolType;
+    }
 	;
 
 struct_declarator
-	: declarator
-	| COLON constant_expression
-	| declarator COLON constant_expression
-	;
-
-enum_specifier
-    : KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE {
-        add_symbol($2, "enum");  
-        add_class_name($2);  // Ensure enum names are recognized as types
-        $$ = strdup("enum");
+    : pointer struct_direct_declarator {
+        $$ = $2;
     }
-    | KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE {
-        $$ = strdup("enum");
-    }
-    | KEYWORD_ENUM IDENTIFIER {
-        add_symbol($2, "enum");  
-        add_class_name($2);  
-        $$ = strdup("enum");
+    | struct_direct_declarator {
+        $$ = $1;
     }
     ;
+
+struct_direct_declarator
+    : IDENTIFIER {
+        $1->symbolType = currentType;
+        $$ = $1;
+        currentSymbol = $1;
+    }
+    | struct_direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = $3;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    | struct_direct_declarator LEFT_BRACKET RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = 0;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    ;
+
+enum_specifier
+	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM IDENTIFIER
+	;
 
 enumerator_list
 	: enumerator
@@ -692,128 +482,165 @@ enumerator
 	| IDENTIFIER ASSIGNMENT_OP constant_expression
 	;
 
-type_qualifier
-	: KEYWORD_CONST  { $$ = strdup("const"); }
-	| KEYWORD_VOLATILE { $$ = strdup("volatile"); }
-	;
-
 declarator
-	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 2 );sprintf($$, "%s,%s", $1, $2);}
-	| direct_declarator { $$ = strdup($1); }
-    | BITWISE_AND_OP direct_declarator { 
-        $$ = (char*) malloc(strlen($2) + 2);
-        sprintf($$, "&%s", $2);
+	: pointer direct_declarator {
+        $$ = $2;
+    }
+    | direct_declarator {
+        $$ = $1;
     }
 	;
 
-direct_declarator
-	: IDENTIFIER { $$ = strdup($1); }  
-	| LEFT_PAREN declarator RIGHT_PAREN { $$ = $2; } 
-	| direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 2);
-		char *p="[";
-		strcpy(result,p);
-		strcat(result,$1);
-        $$ = result; 
-    }  
-	| direct_declarator LEFT_BRACKET RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 2);
-		char *p="[";
-		strcpy(result,p);
-		strcat(result,$1);
-        $$ = result; 
-    } 
-	| direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { $$ = $1; }
-	| direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { $$ = $1; }
-	| direct_declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }
-	;
+change_table
+    : %empty {
+        SymbolTable* temp;
+        if (currentSymbol->nestedTable == nullptr) {
+            char table_name[100];
+            snprintf(table_name, sizeof(table_name), "%s_symbol_table", 
+                     currentSymbol->id.c_str());
+            temp = new SymbolTable(table_name);
+            noOfSymbolTables++;
+            temp->parent = currentTable;
+            currentSymbol->nestedTable = temp;
+        
+            // Add function's nested table to parent's children
+            currentTable->childScopes.push_back(temp);
+        } else {
+            temp = currentSymbol->nestedTable;
+        }
 
-pointer
-	: MULTIPLY_OP { $$="*";}
-	| MULTIPLY_OP type_qualifier_list { $$ = "*";}
-	| MULTIPLY_OP pointer { $$ = (char*) malloc(strlen($2) + 2); sprintf($$, "*%s", $2);  }
-	| MULTIPLY_OP type_qualifier_list pointer {$$ = "*";}
-	; 
-
-type_qualifier_list
-	: type_qualifier
-	| type_qualifier_list type_qualifier
-	;
-
-parameter_type_list
-	: parameter_list
-	| parameter_list COMMA ELLIPSIS
-	;
-
-parameter_list
-	: parameter_declaration
-	| parameter_list COMMA parameter_declaration
-	;
-
-parameter_declarator
-    : pointer parameter_direct_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
-        sprintf($$, "%s%s", $1, $2);
-    }
-    | parameter_direct_declarator { 
-        $$ = strdup($1); 
-    }
-    | BITWISE_AND_OP parameter_direct_declarator { 
-        $$ = (char*) malloc(strlen($2) + 2);
-        sprintf($$, "&%s", $2);
+        
+        switchTable(currentSymbol->nestedTable);
     }
     ;
 
-parameter_direct_declarator
-    : IDENTIFIER { 
-        $$ = strdup($1); 
+direct_declarator
+    : IDENTIFIER {
+        // Check for redeclaration in current scope only
+        if (currentTable->findForRedeclaration($1->id)) {
+            yyerror(("Redefinition of variable: " + string($1->id)).c_str());
+            parse_errors++;
+            // Still add it to avoid cascade errors
+            $1 = currentTable->findAndAdd($1->id);
+        } else {
+            // Add to current scope
+            $1 = currentTable->findAndAdd($1->id);
+        }
+
+        if (currentType->isStruct && !currentType->isDefined) {
+            yyerror(("Use of undefined struct type for variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+
+        $1->symbolType = currentType;
+        if (isStatic) {
+            $1->isStatic = true;
+            isStatic = 0;
+        }
+
+        $$ = $1;
+        currentSymbol = $1;
     }
-    | parameter_direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 10);
-        sprintf(result, "%s[]", $1);
-        $$ = result; 
-    }  
-    | parameter_direct_declarator LEFT_BRACKET RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 10);
-        sprintf(result, "%s[]", $1);
-        $$ = result; 
-    } 
-    | parameter_direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { 
-        $$ = $1; 
+    | LEFT_PAREN declarator RIGHT_PAREN {
+        $$ = $2;
     }
-    | parameter_direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { 
-        $$ = $1; 
+    | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = $3;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
     }
-    | parameter_direct_declarator LEFT_PAREN RIGHT_PAREN { 
-        $$ = $1; 
+    | direct_declarator LEFT_BRACKET RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = 0;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
     }
-    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN { 
-        $$ = (char*) malloc(strlen($3) + 5);
-        sprintf($$, "(*%s)", $3);
+    | direct_declarator LEFT_PAREN change_table parameter_type_list RIGHT_PAREN {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        temp->argTypes = *($4);
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
     }
-    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN parameter_type_list RIGHT_PAREN {
-        $$ = (char*) malloc(strlen($3) + 10);
-        sprintf($$, "(*%s)", $3);
+    | direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN {
+        $$ = $1;
     }
-    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN RIGHT_PAREN {
-        $$ = (char*) malloc(strlen($3) + 10);
-        sprintf($$, "(*%s)", $3);
+    | direct_declarator LEFT_PAREN change_table RIGHT_PAREN {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
+    }
+    ;
+
+
+pointer
+	: MULTIPLY_OP { 
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = currentType;
+        temp->isPointer = true;
+        currentType = temp;
+        typeSet.insert(currentType);
+    }
+	| MULTIPLY_OP pointer {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = currentType;
+        temp->isPointer = true;
+        currentType = temp;
+        typeSet.insert(currentType);
+    }
+	;
+
+parameter_type_list
+    : parameter_list
+    | parameter_list COMMA ELLIPSIS
+    ;
+
+parameter_list
+    : parameter_declaration {
+        vector<Type*>* temp = new vector<Type*>();
+        temp->push_back($1->symbolType);
+        $$ = temp;
+    }
+    | parameter_list COMMA parameter_declaration {
+        vector<Type*>* temp = $1;
+        temp->push_back($3->symbolType);
+        $$ = temp;
     }
     ;
 
 parameter_declaration
-    : declaration_specifiers parameter_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
-        sprintf($$, "%s %s", $1, $2);
+    : declaration_specifiers declarator {
+        $$ = $2;
     }
-    | declaration_specifiers abstract_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
-        sprintf($$, "%s %s", $1, $2);
-    }
-    | declaration_specifiers {
-        $$ = strdup($1);
-    }
+    | declaration_specifiers
     ;
+
 identifier_list
 	: IDENTIFIER
 	| identifier_list COMMA IDENTIFIER
@@ -849,13 +676,9 @@ initializer
 	;
 
 initializer_list
-    : initializer
-    | initializer_list COMMA initializer
-    | DOT IDENTIFIER ASSIGNMENT_OP initializer                    
-    | initializer_list COMMA DOT IDENTIFIER ASSIGNMENT_OP initializer  
-    | LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer  
-    | initializer_list COMMA LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer
-    ;
+	: initializer
+	| initializer_list COMMA initializer
+	;
 
 statement
 	: labeled_statement
@@ -865,9 +688,6 @@ statement
 	| iteration_statement
 	| jump_statement
     | error SEMICOLON
-    | using_declaration          
-    | using_directive          
-    | type_alias_declaration    
 	;
 
 labeled_statement
@@ -876,22 +696,41 @@ labeled_statement
 	| KEYWORD_DEFAULT COLON statement
 	;
 
-block_item_list
-    : block_item
-    | block_item_list block_item
-    ;
-
-block_item
-    : declaration
-    | statement
-    | using_declaration         
-    | using_directive          
-    | type_alias_declaration
+function_compound_statement
+    : LEFT_BRACE RIGHT_BRACE
+    | LEFT_BRACE statement_list RIGHT_BRACE
+    | LEFT_BRACE declaration_list RIGHT_BRACE
+    | LEFT_BRACE declaration_list statement_list RIGHT_BRACE
     ;
 
 compound_statement
-    : LEFT_BRACE RIGHT_BRACE
-    | LEFT_BRACE block_item_list RIGHT_BRACE
+    : LEFT_BRACE push_scope RIGHT_BRACE pop_scope
+    | LEFT_BRACE push_scope statement_list RIGHT_BRACE pop_scope
+    | LEFT_BRACE push_scope declaration_list RIGHT_BRACE pop_scope
+    | LEFT_BRACE push_scope declaration_list statement_list RIGHT_BRACE pop_scope
+    ;
+push_scope
+    : %empty {
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "Block_%d", noOfSymbolTables++);
+        
+        SymbolTable* newScope = new SymbolTable(scope_name);
+        newScope->parent = currentTable;
+        
+        // Add this new scope to parent's children
+        currentTable->childScopes.push_back(newScope);
+        
+        switchTable(newScope);
+    }
+    ;
+
+/* NEW: Pop scope when exiting a block */
+pop_scope
+    : %empty {
+        if (currentTable->parent != nullptr) {
+            switchTable(currentTable->parent);
+        }
+    }
     ;
 
 declaration_list
@@ -916,13 +755,11 @@ selection_statement
 	;
 
 iteration_statement
-    : KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-    | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
-    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement expression RIGHT_PAREN statement 
-    ;
+	: KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
+	| KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
+	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
+	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
+	;
 
 jump_statement
 	: KEYWORD_GOTO IDENTIFIER SEMICOLON
@@ -940,252 +777,28 @@ translation_unit
 external_declaration
 	: function_definition
 	| declaration
-    | class_specifier SEMICOLON    
-    | namespace_definition                  
-    | using_declaration                     
-    | using_directive                       
-    | type_alias_declaration                  
 	;
-using_declaration
-    : KEYWORD_USING qualified_name SEMICOLON {
-        char *using_type = (char*)malloc(strlen($2) + 20);
-        sprintf(using_type, "using %s", $2);
-        add_symbol($2, using_type);
-        $$ = using_type;
-    }
-    ;
-
-using_directive
-    : KEYWORD_USING KEYWORD_NAMESPACE qualified_name SEMICOLON {
-        char *using_ns = (char*)malloc(strlen($3) + 30);
-        sprintf(using_ns, "using namespace %s", $3);
-        add_symbol($3, using_ns);
-        $$ = using_ns;
-    }
-    ;
-
-type_alias_declaration
-    : KEYWORD_USING IDENTIFIER ASSIGNMENT_OP type_name SEMICOLON {
-        add_typedef($2, $4);
-        char *alias_type = (char*)malloc(strlen($2) + strlen($4) + 20);
-        sprintf(alias_type, "type alias %s = %s", $2, $4);
-        fprintf(output_file, "Type alias: %s -> %s\n", $2, $4);
-        $$ = alias_type;
-    }
-    ;
-
-qualified_name
-    : any_identifier {
-        $$ = $1;
-    }
-    | qualified_name SCOPE any_identifier {
-        $$ = (char*)malloc(strlen($1) + strlen($3) + 3);
-        sprintf($$, "%s::%s", $1, $3);
-    }
-    ;
-
-namespace_definition
-    : KEYWORD_NAMESPACE any_identifier LEFT_BRACE namespace_body RIGHT_BRACE {
-        add_symbol($2, "namespace");
-        $$ = strdup("namespace");
-    }
-    | KEYWORD_NAMESPACE LEFT_BRACE namespace_body RIGHT_BRACE {
-        $$ = strdup("anonymous_namespace");
-    }
-    ;
-
-namespace_body
-    : /* empty */ {
-        $$ = strdup("");
-    }
-    | namespace_body_list {
-        $$ = $1;
-    }
-    ;
-
-namespace_body_list
-    : external_declaration {
-        $$ = $1;
-    }
-    | namespace_body_list external_declaration {
-        $$ = $1; 
-    }
-    ;
 
 function_definition
-	: declaration_specifiers declarator declaration_list compound_statement {add_symbol($2,"function");}
-	| declaration_specifiers declarator compound_statement {$$ = (char*) malloc(strlen($1) + strlen("function") + 1);sprintf($$, "%s function", $1); add_symbol($2,$$ );}
-	| declarator declaration_list compound_statement {add_symbol($1,"function");}
-	| declarator compound_statement {add_symbol($1,"function");}
-	;
-
-class_specifier
-    : KEYWORD_CLASS IDENTIFIER LEFT_BRACE class_member_list RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);    
-        $$ = strdup("class");
+    : declaration_specifiers declarator declaration_list change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
-    | KEYWORD_CLASS IDENTIFIER LEFT_BRACE RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);    
-        $$ = strdup("class");
+    | declaration_specifiers declarator change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
-    | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE class_member_list RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);    
-        $$ = strdup("class");
+    | declarator declaration_list change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
-    | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);   
-        $$ = strdup("class");
-    }
-    | KEYWORD_CLASS IDENTIFIER {
-        add_symbol($2, "class");
-        add_class_name($2);   
-        $$ = strdup("class");
+    | declarator change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
     ;
-
-class_member_list
-    : class_member {
-        $$ = $1;
-    }
-    | class_member_list class_member {
-        $$ = $1;  
-    }
-    ;
-
-class_member
-    : access_specifier COLON {
-        $$ = strdup("access_specifier");
-    }
-    | member_declaration {
-        $$ = $1; 
-    }
-    | declaration {
-        $$ = $1;  
-    }
-    ;
-
-access_specifier
-    : KEYWORD_PUBLIC {
-        $$ = strdup("public");
-    }
-    | KEYWORD_PRIVATE {
-        $$ = strdup("private");
-    }
-    | KEYWORD_PROTECTED {
-        $$ = strdup("protected");
-    }
-    ;
-
-member_declaration
-    : declaration {
-        $$ = $1;
-    }
-    | function_definition {
-        $$ = $1;
-    }
-    | constructor_declaration {
-        $$ = $1;
-    }
-    ;
-
-constructor_declaration
-    : IDENTIFIER LEFT_PAREN parameter_type_list RIGHT_PAREN constructor_initializer_list_opt compound_statement {
-        char *constructor_type = (char*)malloc(strlen($1) + 20);
-        sprintf(constructor_type, "%s constructor", $1);
-        add_symbol($1, constructor_type);
-        $$ = constructor_type;
-    }
-    | IDENTIFIER LEFT_PAREN RIGHT_PAREN constructor_initializer_list_opt compound_statement {
-        char *constructor_type = (char*)malloc(strlen($1) + 20);
-        sprintf(constructor_type, "%s constructor", $1);
-        add_symbol($1, constructor_type);
-        $$ = constructor_type;
-    }
-    ;
-
-constructor_initializer_list_opt
-    : /* empty */ {
-        $$ = strdup("");
-    }
-    | COLON constructor_initializer_list {
-        $$ = $2;
-    }
-    ;
-
-constructor_initializer_list
-    : constructor_initializer {
-        $$ = $1;
-    }
-    | constructor_initializer_list COMMA constructor_initializer {
-        $$ = $1;  
-    }
-    ;
-
-constructor_initializer
-    : any_identifier LEFT_PAREN expression RIGHT_PAREN {
-        $$ = strdup("member_initializer");
-    }
-    | any_identifier LEFT_PAREN argument_expression_list RIGHT_PAREN {
-        $$ = strdup("member_initializer");
-    }
-    | any_identifier LEFT_PAREN RIGHT_PAREN {
-        $$ = strdup("member_initializer");
-    }
-    ;
-
-base_class_list
-    : base_class
-    | base_class_list COMMA base_class
-    ;
-
-any_identifier
-    : IDENTIFIER
-    | TYPE_NAME   /* Add this line */
-    ;
-
-base_class
-    : access_specifier any_identifier
-    | any_identifier
-    ;
-
-
-
-destructor_declaration
-    : LOGICAL_NOT_OP IDENTIFIER LEFT_PAREN RIGHT_PAREN compound_statement {
-        char *destructor_type = (char*)malloc(strlen($2) + 20);
-        sprintf(destructor_type, "%s destructor", $2);
-        add_symbol($2, destructor_type);
-    }
-    ;
-
-namespace_definition
-    : KEYWORD_NAMESPACE IDENTIFIER LEFT_BRACE translation_unit RIGHT_BRACE {
-        add_symbol($2, "namespace");
-    }
-    | KEYWORD_NAMESPACE LEFT_BRACE translation_unit RIGHT_BRACE
-    ;
-
-using_declaration
-    : KEYWORD_USING IDENTIFIER SEMICOLON {
-        add_symbol($2, "using declaration");
-    }
-    | KEYWORD_USING KEYWORD_NAMESPACE IDENTIFIER SEMICOLON {
-        add_symbol($3, "using namespace");
-    }
-    ;
-
-
-
 
 %%
 
+/* ===== Helpers & driver ===== */
 void yyerror(const char *message) {
-    fprintf(error_file, "Error on line %d: %s\n", yylineno, message);
-    parse_errors++;
+    fprintf(error_file, "Error: %s\n", message);
 }
 
 int main(int argc, char* argv[]) {
@@ -1193,21 +806,29 @@ int main(int argc, char* argv[]) {
         printf("Usage: %s <input file> <output file> <error file>\n", argv[0]);
         return 1;
     }
+    
     yyin = fopen(argv[1], "r");
     output_file = fopen(argv[2], "w");
     error_file = fopen(argv[3], "w");
-    
+    /* debug_file = fopen(argv[4], "w"); */
+
     if (!yyin || !output_file || !error_file) {
         printf("Error opening files\n");
         return 1;
     }
+
+    globalTable = new SymbolTable("Global");
+    currentTable = globalTable;
+    currentSymbol = new Symbol("");
     
     yyparse();
-	display_symbol_table();
+
+    printSymbolTable(globalTable, output_file);
 
     fclose(yyin);
     fclose(output_file);
     fclose(error_file);
+    /* fclose(debug_file); */
     
     return 0;
 }

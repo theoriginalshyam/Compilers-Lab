@@ -1,0 +1,6 @@
+Error: syntax error, unexpected KEYWORD_USING
+Error: Undeclared variable: string
+Error: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error: syntax error, unexpected TYPE_CHAR
+Error: Undeclared variable: s
+Error: Undeclared variable: s

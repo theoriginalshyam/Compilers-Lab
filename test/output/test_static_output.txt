@@ -1,0 +1,15 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (2):
+  - id: main  type: int()  size: 1
+  - id: main_symbol_table_Block_1_count_static_0  type: int  size: 1  [static]  [initialized]  init: "initialized"
+
+SymbolTable: main_symbol_table
+  Parent: Global
+  Symbols (0):
+
+SymbolTable: Block_1
+  Parent: main_symbol_table
+  Symbols (1):
+  - id: count  type: int  size: 1  [static]  mangled: main_symbol_table_Block_1_count_static_0
+
