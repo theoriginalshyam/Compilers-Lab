@@ -13,6 +13,7 @@ int parse_errors = 0;
 
 extern int yylex(void);
 extern int yyparse(void);
+extern int yylineno;
 
 extern Symbol* currentSymbol;
 extern SymbolTable* currentTable;
@@ -81,14 +82,16 @@ extern vector<Code> intermediateCode;
 
 %token <string_value> WHITESPACE TOKEN_UNKNOWN
 
+%right THEN KEYWORD_ELSE
+
 %type <params> argument_expression_list
 %type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
 %type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
-%type <stmt> statement labeled_statement compound_statement selection_statement iteration_statement jump_statement
+%type <stmt> statement labeled_statement compound_statement function_compound_statement selection_statement iteration_statement jump_statement block_item block_item_list block_item_list_optional N
 %type <type> pointer
 %type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
-%type <expression> postfix_expression unary_expression cast_expression initializer
+%type <expression> postfix_expression unary_expression cast_expression initializer expression_semicolon
 %type <paramTypes> parameter_type_list parameter_list
 %type <string_value> assignment_operator unary_operator
 %type <instruction> M
@@ -119,7 +122,7 @@ primary_expression
             yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
             parse_errors++;
         }
-        $1 = currentTable->findAndAdd($1->id);
+        $1 = ((currentTable->lookup($1->id) != nullptr) ? currentTable->lookup($1->id) : currentTable->findAndAdd($1->id));
         $$ = new Expression();
         $$->type = $1->symbolType;
         $$->place = $1;
@@ -134,12 +137,13 @@ primary_expression
     | STRING_LITERAL {
         Type* tempType = new Type();
         tempType->isPrimitive = false;
-        tempType->isPointer = true;
+        tempType->isArray = true;
         tempType->baseType = new Type();
         tempType->baseType->isPrimitive = true;
         tempType->baseType->primitiveType = CHAR_T;
         tempType->baseType->size = 1;
-        tempType->size = 4;
+        tempType->size = strlen($1) + 1;
+        tempType->width = strlen($1) + 1;
         typeSet.insert(tempType->baseType);
         typeSet.insert(tempType);
 
@@ -215,7 +219,7 @@ postfix_expression
         Symbol* temp1 = currentTable->generateTemp(intType, "");
         intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string($1->type->baseType->size)));
         Symbol* temp2 = currentTable->generateTemp(intType, "");
-        intermediateCode.push_back(Code(temp2->id, $1->place->id, "+", temp1->id));
+        intermediateCode.push_back(Code(temp2->id, ((($1->place->id)[0] == '*') ? ($1->place->id).substr(1) : $1->place->id), "+", temp1->id));
 
         Symbol* temp3 = currentTable->findAndAdd("*" + temp2->id);
         temp3->symbolType = tempType;
@@ -712,7 +716,7 @@ relational_expression
         $$->falseList = l2;
         $$->place = new Symbol("garbage");
 
-        intermediateCode.push_back(Code($1->place->id, $3->place->id, "<"));
+        intermediateCode.push_back(Code("", $1->place->id, "<", $3->place->id));
         intermediateCode.push_back(Code("", "", "goto"));
     }
     | relational_expression GREATER_THAN shift_expression {
@@ -737,7 +741,7 @@ relational_expression
         $$->falseList = l2;
         $$->place = new Symbol("garbage");
 
-        intermediateCode.push_back(Code($1->place->id, $3->place->id, ">"));
+        intermediateCode.push_back(Code("", $1->place->id, ">", $3->place->id));
         intermediateCode.push_back(Code("", "", "goto"));
     }
     | relational_expression LESS_EQUAL_OP shift_expression {
@@ -762,7 +766,7 @@ relational_expression
         $$->falseList = l2;
         $$->place = new Symbol("garbage");
 
-        intermediateCode.push_back(Code($1->place->id, $3->place->id, "<="));
+        intermediateCode.push_back(Code("", $1->place->id, "<=", $3->place->id));
         intermediateCode.push_back(Code("", "", "goto"));
     }
     | relational_expression GREATER_EQUAL_OP shift_expression {
@@ -787,7 +791,7 @@ relational_expression
         $$->falseList = l2;
         $$->place = new Symbol("garbage");
 
-        intermediateCode.push_back(Code($1->place->id, $3->place->id, ">="));
+        intermediateCode.push_back(Code("", $1->place->id, ">=", $3->place->id));
         intermediateCode.push_back(Code("", "", "goto"));
     }
     ;
@@ -819,7 +823,7 @@ equality_expression
         $$->falseList = l2;
         $$->place = new Symbol("garbage");
 
-        intermediateCode.push_back(Code($1->place->id, $3->place->id, "=="));
+        intermediateCode.push_back(Code("", $1->place->id, "==", $3->place->id));
         intermediateCode.push_back(Code("", "", "goto"));
     }
     | equality_expression INEQUALITY_OP relational_expression {
@@ -847,7 +851,7 @@ equality_expression
         $$->falseList = l2;
         $$->place = new Symbol("garbage");
 
-        intermediateCode.push_back(Code($1->place->id, $3->place->id, "!="));
+        intermediateCode.push_back(Code("", $1->place->id, "!=", $3->place->id));
         intermediateCode.push_back(Code("", "", "goto"));
     }
     ;
@@ -924,7 +928,7 @@ logical_and_expression
         if (!($1->isBool)) {
             yyerror("Logical AND operator requires boolean type.");
             parse_errors++;
-        } else if (!($3->isBool)) {
+        } else if (!($4->isBool)) {
             yyerror("Logical AND operator requires boolean type.");
             parse_errors++;
         }
@@ -950,7 +954,7 @@ logical_or_expression
         if (!($1->isBool)) {
             yyerror("Logical AND operator requires boolean type.");
             parse_errors++;
-        } else if (!($3->isBool)) {
+        } else if (!($4->isBool)) {
             yyerror("Logical AND operator requires boolean type.");
             parse_errors++;
         }
@@ -1039,7 +1043,7 @@ constant_expression
 declaration
     : declaration_specifiers SEMICOLON
     | declaration_specifiers init_declarator_list SEMICOLON
-    | error SEMICOLON
+    | error SEMICOLON {yyclearin; yyerrok;}
     ;
 
 declaration_specifiers
@@ -1063,7 +1067,6 @@ init_declarator
             parse_errors++;
         }
         intermediateCode.push_back(Code($1->id, $3->place->id));
-
     }
     ;
 
@@ -1208,7 +1211,7 @@ change_table
         SymbolTable* temp;
         if (currentSymbol->nestedTable == nullptr) {
             char table_name[100];
-            snprintf(table_name, sizeof(table_name), "%s_symbol_table", 
+            snprintf(table_name, sizeof(table_name), "%s_t", 
                      currentSymbol->id.c_str());
             temp = new SymbolTable(table_name);
             noOfSymbolTables++;
@@ -1344,11 +1347,6 @@ parameter_declaration
     | declaration_specifiers
     ;
 
-identifier_list
-	: IDENTIFIER
-	| identifier_list COMMA IDENTIFIER
-	;
-
 type_name
 	: specifier_qualifier_list
 	| specifier_qualifier_list abstract_declarator
@@ -1377,34 +1375,80 @@ initializer
 	;
 
 statement
-	: labeled_statement
-	| compound_statement
-	| expression_statement
-	| selection_statement
-	| iteration_statement
-	| jump_statement
-    | error SEMICOLON
+	: labeled_statement {$$ = $1;}
+	| compound_statement {$$ = $1;}
+	| expression_statement {
+        $$ = new Statement();
+        $$->nextList = $1->nextList;
+    }
+	| selection_statement {$$ = $1;}
+	| iteration_statement {$$ = $1;}
+	| jump_statement {$$ = $1;}
+    | error SEMICOLON {$$ = new Statement(); yyclearin; yyerrok;}
 	;
 
 labeled_statement
-	: IDENTIFIER COLON statement
-	| KEYWORD_CASE constant_expression COLON statement
-	| KEYWORD_DEFAULT COLON statement
+	: IDENTIFIER COLON M statement {
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+        if (temp->labels.find($1->id) != temp->labels.end()) {
+            yyerror(("Redefinition of label: " + $1->id).c_str());
+            parse_errors++;
+        }
+        temp->labels[$1->id] = $3;
+        $$ = new Statement();
+    }
+	| KEYWORD_CASE constant_expression COLON M statement {
+        $$ = new Statement();
+        backpatch($2->trueList, $4);
+        backpatch($2->falseList, intermediateCode.size());
+        $$->nextList = $5->nextList;
+        $$->breakList = $5->breakList;
+    }
+	| KEYWORD_DEFAULT COLON statement {
+        $$ = new Statement();
+        $$->nextList = $3->nextList;
+    }
 	;
 
+block_item_list_optional
+    : %empty { $$ = new Statement(); intermediateCode.push_back(Code("", "", "nop")); }
+    | block_item_list { $$ = $1; intermediateCode.push_back(Code("", "", "nop")); }
+    ;
+
+block_item_list
+    : block_item { $$ = $1; backpatch($1->nextList, intermediateCode.size()); }
+    | block_item_list M block_item {
+        $$ = $3;
+        $$->breakList = $1->breakList;
+        $$->breakList.merge($3->breakList);
+        $$->continueList = $1->continueList;
+        $$->continueList.merge($3->continueList);
+        // backpatch($1->nextList, $2);
+        backpatch($3->nextList, intermediateCode.size());
+    }
+    ;
+
+block_item
+    : declaration { $$ = new Statement(); }
+    | statement { $$ = $1; }
+    | error RIGHT_BRACE { $$ = new Statement(); yyclearin; yyerrok; }
+    ;
+
 function_compound_statement
-    : LEFT_BRACE RIGHT_BRACE
-    | LEFT_BRACE statement_list RIGHT_BRACE
-    | LEFT_BRACE declaration_list RIGHT_BRACE
-    | LEFT_BRACE declaration_list statement_list RIGHT_BRACE
+    : LEFT_BRACE block_item_list_optional RIGHT_BRACE {
+        $$ = $2;
+    }
     ;
 
 compound_statement
-    : LEFT_BRACE push_scope RIGHT_BRACE pop_scope
-    | LEFT_BRACE push_scope statement_list RIGHT_BRACE pop_scope
-    | LEFT_BRACE push_scope declaration_list RIGHT_BRACE pop_scope
-    | LEFT_BRACE push_scope declaration_list statement_list RIGHT_BRACE pop_scope
+    : LEFT_BRACE push_scope block_item_list_optional RIGHT_BRACE pop_scope {
+        $$ = $3;
+    }
     ;
+
 push_scope
     : %empty {
         char scope_name[100];
@@ -1413,14 +1457,12 @@ push_scope
         SymbolTable* newScope = new SymbolTable(scope_name);
         newScope->parent = currentTable;
         
-        // Add this new scope to parent's children
         currentTable->childScopes.push_back(newScope);
         
         switchTable(newScope);
     }
     ;
 
-/* NEW: Pop scope when exiting a block */
 pop_scope
     : %empty {
         if (currentTable->parent != nullptr) {
@@ -1434,27 +1476,134 @@ declaration_list
 	| declaration_list declaration
 	;
 
-statement_list
-	: statement
-	| statement_list statement
+expression_statement
+	: SEMICOLON { $$ = new Expression(); }
+	| expression SEMICOLON { $$ = $1; }
 	;
 
-expression_statement
-	: SEMICOLON
-	| expression SEMICOLON
-	;
+N
+    : %empty {
+        $$ = new Statement();
+        list<int> temp = list<int>(1, intermediateCode.size());
+        $$->nextList = temp;
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    ;
 
 selection_statement
-	: KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement
-	| KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement KEYWORD_ELSE statement
-	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement
+	: KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN M statement N %prec THEN {
+        if (!($3->isBool)) {
+            yyerror("Condition in if statement must be boolean.");
+            parse_errors++;
+        }
+        
+        $$ = new Statement();
+        backpatch($3->trueList, $5);
+        $$->nextList = $3->falseList;
+        $$->nextList.merge($7->nextList);
+        $$->nextList.merge($6->nextList);
+        $$->breakList = $6->breakList;
+        $$->continueList = $6->continueList;
+    }
+	| KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN M statement N KEYWORD_ELSE M statement {
+        if (!($3->isBool)) {
+            yyerror("Condition in if statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        backpatch($3->trueList, $5);
+        backpatch($3->falseList, $9);
+        $$->nextList = $6->nextList;
+        $$->nextList.merge($10->nextList);
+        $$->nextList = $7->nextList;
+        $$->breakList = $6->breakList;
+        $$->breakList.merge($10->breakList);
+        $$->continueList = $6->continueList;
+        $$->continueList.merge($10->continueList);
+    }
+	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement {
+        if (!($3->type->isInt())) {
+            yyerror("Condition in switch statement must be of integer or char type.");
+            parse_errors++;
+        }
+
+        $$ = $5;
+        for (auto it = intermediateCode.begin(); it != intermediateCode.end(); ++it) {
+            if (it->arg1 == "@case") {
+                it->arg1 = $3->place->id;
+            }
+        }
+        backpatch($5->breakList, intermediateCode.size());
+    }
 	;
 
+expression_semicolon
+    : expression SEMICOLON { $$ = $1; }
+    ;
+
 iteration_statement
-	: KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-	| KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
-	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
-	| KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
+	: KEYWORD_WHILE LEFT_PAREN M expression RIGHT_PAREN M statement {
+        if (!($4->isBool)) {
+            yyerror("Condition in while statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        backpatch($7->nextList, $3);
+        backpatch($4->trueList, $6);
+        $$->nextList = $4->falseList;
+        intermediateCode.push_back(Code(to_string($3), "", "goto"));
+        backpatch($7->breakList, intermediateCode.size());
+        backpatch($7->continueList, $3);
+    }
+	| KEYWORD_DO M statement M KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON {
+        if (!($7->isBool)) {
+            yyerror("Condition in do while statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        $$->nextList = $7->falseList;
+
+        backpatch($7->trueList, $2);
+        backpatch($3->nextList, $4);
+        backpatch($3->breakList, intermediateCode.size());
+        backpatch($3->continueList, $4);
+    }
+	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon RIGHT_PAREN M statement {
+        if (!($5->isBool)) {
+            yyerror("Condition in for statement must be boolean.");
+            parse_errors++;
+        }
+
+        intermediateCode.push_back(Code(to_string($4), "", "goto"));
+
+        $$ = new Statement();
+        $$->nextList = $5->falseList;
+
+        backpatch($5->trueList, $7);
+        backpatch($8->nextList, $4);
+        backpatch($8->breakList, intermediateCode.size());
+        backpatch($8->continueList, $4);
+    }
+	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon M expression N RIGHT_PAREN M statement {
+        if (!($5->isBool)) {
+            yyerror("Condition in for statement must be boolean.");
+            parse_errors++;
+        }
+
+        intermediateCode.push_back(Code(to_string($6), "", "goto"));
+
+        $$ = new Statement();
+        $$->nextList = $5->falseList;
+
+        backpatch($5->trueList, $10);
+        backpatch($8->nextList, $4);
+        backpatch($11->nextList, $6);
+        backpatch($11->breakList, intermediateCode.size());
+        backpatch($11->continueList, $6);
+    }
 	;
 
 jump_statement
@@ -1494,7 +1643,7 @@ function_definition
 
 /* ===== Helpers & driver ===== */
 void yyerror(const char *message) {
-    fprintf(error_file, "Error: %s\n", message);
+    fprintf(error_file, "Error at line %d: %s\n", yylineno, message);
 }
 
 int main(int argc, char* argv[]) {

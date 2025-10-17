@@ -1,11 +1,7 @@
 #ifndef SYMBOLTABLE_HPP
 #define SYMBOLTABLE_HPP
 
-#include <string>
-#include <vector>
-#include <unordered_map>
-#include <unordered_set>
-#include <cstdio>
+#include <bits/stdc++.h>
 
 using namespace std;
 
@@ -46,7 +42,7 @@ public:
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isDefined(false), 
-             width(0), size(0), baseType(nullptr) {}
+             width(0), baseType(nullptr), size(0) {}
     
     string toString() const;
     bool operator==(const Type& other) const;
@@ -135,7 +131,11 @@ public:
 // Statement class - represents statements in the AST
 class Statement {
 public:
-    // Add statement-specific fields as needed
+    list<int> nextList;
+    list<int> breakList;
+    list<int> continueList;
+    list<int> gotoList;
+
     Statement() {}
 };
 
@@ -150,6 +150,8 @@ public:
 void switchTable(SymbolTable* table);
 void printSymbolTable(SymbolTable* table, FILE* output_file);
 void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file);
+void backpatch(list<int>& lst, int target);
+bool checkPointerArray(Type* t1, Type* t2);
 string typeToString(Type* type);
 
 // Global variables (declared here, defined in parser)

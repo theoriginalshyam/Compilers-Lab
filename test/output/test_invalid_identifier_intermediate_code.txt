@@ -1,1 +1,2 @@
-main_symbol_table$temp_0 = 1
+0: main_t$temp_0 = 1
+1: nop

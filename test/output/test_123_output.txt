@@ -1,34 +1,19 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (2):
-  - id: func  type: int()  size: 1
+  Symbols (1):
   - id: main  type: int()  size: 1
 
-SymbolTable: func_symbol_table
+SymbolTable: main_t
   Parent: Global
-  Symbols (1):
-  - id: func_symbol_table$temp_0  type: int  size: 4  init: "9"
-
-SymbolTable: main_symbol_table
-  Parent: Global
-  Symbols (19):
+  Symbols (5):
+  - id: i  type: int  size: 4
   - id: x  type: int  size: 4
-  - id: f  type: float  size: 4
-  - id: s  type: struct  size: 9
-  - id: c  type: char  size: 1
-  - id: str  type: char*  size: 4
-  - id: main_symbol_table$temp_5  type: char*  size: 4  init: ""Hello, world!""
-  - id: a  type: int[10]  size: 40
-  - id: ptr  type: int***  size: 4
-  - id: main_symbol_table$temp_8  type: int  size: 4  init: "2"
-  - id: main_symbol_table$temp_9  type: int  size: 4
-  - id: main_symbol_table$temp_10  type: int  size: 4
-  - id: *main_symbol_table$temp_10  type: int  size: 4
-  - id: main_symbol_table$temp_12  type: int  size: 4  init: "5"
-  - id: main_symbol_table$temp_13  type: int  size: 4  init: "10"
-  - id: main_symbol_table$temp_14  type: int  size: 4  init: "4"
-  - id: main_symbol_table$temp_15  type: int  size: 4
-  - id: main_symbol_table$temp_16  type: int  size: 4
-  - id: *main_symbol_table$temp_16  type: int  size: 4
-  - id: main_symbol_table$temp_18  type: int  size: 4  init: "0"
+  - id: main_t$temp_2  type: int  size: 4  init: "0"
+  - id: main_t$temp_3  type: int  size: 4  init: "10"
+  - id: main_t$temp_4  type: int  size: 4
+
+SymbolTable: Block_1
+  Parent: main_t
+  Symbols (1):
+  - id: Block_1$temp_0  type: int  size: 4
 

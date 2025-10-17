@@ -1,1 +1,0 @@
-main_symbol_table$temp_0 = "0@1"

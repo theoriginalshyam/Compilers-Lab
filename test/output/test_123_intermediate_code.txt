@@ -1,15 +1,14 @@
-func_symbol_table$temp_0 = 9
-main_symbol_table$temp_5 = "Hello, world!"
-str = main_symbol_table$temp_5
-main_symbol_table$temp_8 = 2
-main_symbol_table$temp_9 = main_symbol_table$temp_8 * 4
-main_symbol_table$temp_10 = a + main_symbol_table$temp_9
-main_symbol_table$temp_12 = 5
-*main_symbol_table$temp_10 = main_symbol_table$temp_12
-main_symbol_table$temp_13 = 10
-x = main_symbol_table$temp_13
-main_symbol_table$temp_14 = 4
-main_symbol_table$temp_15 = main_symbol_table$temp_14 * 4
-main_symbol_table$temp_16 = a + main_symbol_table$temp_15
-x = *main_symbol_table$temp_16
-main_symbol_table$temp_18 = 0
+0: main_t$temp_2 = 0
+1: i = main_t$temp_2
+2: main_t$temp_3 = 10
+3: if i < main_t$temp_3 goto 8
+4: goto 13
+5: main_t$temp_4 = i
+6: i = i + 1
+7: goto 2
+8: x = i
+9: Block_1$temp_0 = i
+10: i = i + 1
+11: nop
+12: goto 5
+13: nop

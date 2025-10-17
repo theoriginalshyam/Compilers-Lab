@@ -45,7 +45,7 @@
 extern int yydebug;
 #endif
 /* "%code requires" blocks.  */
-#line 31 "src/parser.y"
+#line 32 "src/parser.y"
 
   #include <vector>
   #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
@@ -166,7 +166,8 @@ extern int yydebug;
     COLON = 359,                   /* COLON  */
     QUESTION_MARK = 360,           /* QUESTION_MARK  */
     WHITESPACE = 361,              /* WHITESPACE  */
-    TOKEN_UNKNOWN = 362            /* TOKEN_UNKNOWN  */
+    TOKEN_UNKNOWN = 362,           /* TOKEN_UNKNOWN  */
+    THEN = 363                     /* THEN  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -175,7 +176,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 37 "src/parser.y"
+#line 38 "src/parser.y"
 
     int int_value;
     char* string_value;
@@ -183,12 +184,12 @@ union YYSTYPE
     Type* type;
     Expression* expression;
     Statement* stmt;
-    int instr_ind;
+    int instruction;
     char unary_op;
     vector<Symbol*>* params;
     vector<Type*>* paramTypes;
 
-#line 192 "src/parser.tab.h"
+#line 193 "src/parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

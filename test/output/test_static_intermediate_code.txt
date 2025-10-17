@@ -1,0 +1,8 @@
+0: Global$temp_1 = 0
+1: counter = Global$temp_1
+2: f_t$temp_1 = 5
+3: local = f_t$temp_1
+4: f_t$temp_2 = local
+5: local = local + 1
+6: counter = counter + local
+7: nop
