@@ -1070,13 +1070,51 @@ init_declarator_list
     ;
 
 init_declarator
-    : declarator
+    : declarator {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                // Generate mangled name for local static
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = false;
+                globalStatic->id = $1->mangledName;
+                
+                // Keep local symbol as a reference/alias
+                // This allows local scope to still reference it
+            }
+        }
+        $$ = $1;
+    }
     | declarator ASSIGNMENT_OP initializer {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = true;  // Mark as initialized
+                globalStatic->id = $1->mangledName;
+                
+                if ($3) {
+                    globalStatic->initialValue = "initialized";
+                }
+                
+            } else {
+                if ($3) {
+                    $1->initialValue = "initialized";
+                }
+            }
+        }
         if (!(*($1->symbolType) == *($3->type)) && !checkPointerArray($1->symbolType, $3->type)) {
             yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
             parse_errors++;
         }
         intermediateCode.push_back(Code($1->id, $3->place->id));
+        $$ = $1;
     }
     ;
 

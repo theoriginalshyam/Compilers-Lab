@@ -1,0 +1,18 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (2):
+  - id: sum  type: int(int, int)  size: 1
+  - id: call_example  type: void()  size: 1
+
+SymbolTable: sum_symbol_table
+  Parent: Global
+  Symbols (2):
+  - id: a  type: int  size: 1
+  - id: b  type: int  size: 1
+
+SymbolTable: call_example_symbol_table
+  Parent: Global
+  Symbols (2):
+  - id: r  type: int  size: 1
+  - id: s  type: int  size: 1
+

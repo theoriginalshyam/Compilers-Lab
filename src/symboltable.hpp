@@ -59,44 +59,45 @@ public:
     Type* symbolType;
 
     bool isStatic;
+    bool isStaticInitialized;  
+    string mangledName;         
     string initialValue;
     
     vector<Symbol*> arguments;  // For functions
     SymbolTable* nestedTable;   // For functions (their scope)
     
-    Symbol() : symbolType(nullptr), isStatic(false), nestedTable(nullptr) {}
+    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr) {}
     
-    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), nestedTable(nullptr) {}
+    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr) {}
 };
 
 // SymbolTable class - represents a scope
 class SymbolTable {
 public:
-    string id;                              // Name of this scope
-    SymbolTable* parent;                     // Parent scope
-    vector<Symbol*> table;                   // Symbols in this scope (CHANGED to pointers)
-    vector<SymbolTable*> childScopes;        // Child block scopes
+    string id;                              
+    SymbolTable* parent;                     
+    vector<Symbol*> table;                   
+    vector<SymbolTable*> childScopes;        
     
-    unordered_map<string, int> labels;       // Labels for goto
-    unordered_map<string, int> gotos;        // Goto statements
-    unordered_map<string, Type*> structs;    // Struct definitions
+    unordered_map<string, int> labels;       
+    unordered_map<string, int> gotos;        
+    unordered_map<string, Type*> structs;    
     
     SymbolTable(const string& name) : id(name), parent(nullptr) {}
     
     // Add a symbol to THIS scope only (for declarations)
     Symbol* findAndAdd(const string& name);
     
-    // Look up a symbol in this scope and parent scopes (for usage/references)
+    // To Look up a symbol in this scope and parent scopes (for usage/references)
     Symbol* lookup(const string& name);
     
-    // Check if a symbol exists in THIS scope only (for redeclaration checks)
+    // To Check if a symbol exists in THIS scope only (for redeclaration checks)
     bool findForRedeclaration(const string& name);
 
     Type* findStruct(const string& name);
 
     Symbol* generateTemp(Type* t, string initialValue);
     
-    // Destructor to clean up
     ~SymbolTable();
 };
 
@@ -153,6 +154,7 @@ void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file);
 void backpatch(list<int>& lst, int target);
 bool checkPointerArray(Type* t1, Type* t2);
 string typeToString(Type* type);
+string generateMangledName(const string& varName, SymbolTable* scope);
 
 // Global variables (declared here, defined in parser)
 extern SymbolTable* currentTable;

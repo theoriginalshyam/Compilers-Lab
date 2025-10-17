@@ -1,0 +1,65 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (16):
+  - id: global_counter  type: int  size: 1  [static]  init: "initialized"
+  - id: regular_global  type: int  size: 1
+  - id: increment_counters  type: void()  size: 1
+  - id: increment_counters_symbol_table_func_counter_static_0  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: increment_counters_symbol_table_accumulator_static_1  type: int  size: 1  [static]
+  - id: nested_function  type: void()  size: 1
+  - id: nested_function_symbol_table_outer_static_2  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: nested_function_symbol_table_Block_2_inner_block1_static_3  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: nested_function_symbol_table_Block_2_Block_3_deeply_nested_static_4  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: nested_function_symbol_table_Block_4_inner_block2_static_5  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: function_a  type: void()  size: 1
+  - id: function_a_symbol_table_shared_name_static_6  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: function_b  type: void()  size: 1
+  - id: function_b_symbol_table_shared_name_static_7  type: int  size: 1  [static]  [initialized]  init: "initialized"
+  - id: calculate  type: int(int, int)  size: 1
+  - id: calculate_symbol_table_call_count_static_8  type: int  size: 1  [static]  [initialized]  init: "initialized"
+
+SymbolTable: increment_counters_symbol_table
+  Parent: Global
+  Symbols (3):
+  - id: func_counter  type: int  size: 1  [static]  mangled: increment_counters_symbol_table_func_counter_static_0
+  - id: accumulator  type: int  size: 1  [static]  mangled: increment_counters_symbol_table_accumulator_static_1
+  - id: temp  type: int  size: 1
+
+SymbolTable: nested_function_symbol_table
+  Parent: Global
+  Symbols (1):
+  - id: outer  type: int  size: 1  [static]  mangled: nested_function_symbol_table_outer_static_2
+
+SymbolTable: Block_2
+  Parent: nested_function_symbol_table
+  Symbols (2):
+  - id: inner_block1  type: int  size: 1  [static]  mangled: nested_function_symbol_table_Block_2_inner_block1_static_3
+  - id: regular_var  type: int  size: 1
+
+SymbolTable: Block_3
+  Parent: Block_2
+  Symbols (1):
+  - id: deeply_nested  type: int  size: 1  [static]  mangled: nested_function_symbol_table_Block_2_Block_3_deeply_nested_static_4
+
+SymbolTable: Block_4
+  Parent: nested_function_symbol_table
+  Symbols (1):
+  - id: inner_block2  type: int  size: 1  [static]  mangled: nested_function_symbol_table_Block_4_inner_block2_static_5
+
+SymbolTable: function_a_symbol_table
+  Parent: Global
+  Symbols (1):
+  - id: shared_name  type: int  size: 1  [static]  mangled: function_a_symbol_table_shared_name_static_6
+
+SymbolTable: function_b_symbol_table
+  Parent: Global
+  Symbols (1):
+  - id: shared_name  type: int  size: 1  [static]  mangled: function_b_symbol_table_shared_name_static_7
+
+SymbolTable: calculate_symbol_table
+  Parent: Global
+  Symbols (3):
+  - id: x  type: int  size: 1
+  - id: y  type: int  size: 1
+  - id: call_count  type: int  size: 1  [static]  mangled: calculate_symbol_table_call_count_static_8
+
