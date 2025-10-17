@@ -1,0 +1,11 @@
+0: sum_t$temp_2 = a + b
+1: return sum_t$temp_2
+2: nop
+3: call_example_t$temp_1 = 3
+4: call_example_t$temp_2 = 4
+5: r = sum
+6: call_example_t$temp_4 = 1
+7: call_example_t$temp_5 = 2
+8: call_example_t$temp_6 = 3
+9: s = sum
+10: nop

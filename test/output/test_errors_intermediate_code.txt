@@ -1,0 +1,12 @@
+0: main_t$temp_1 = 5
+1: x = main_t$temp_1
+2: main_t$temp_3 = 5e3
+3: y = main_t$temp_3
+4: main_t$temp_5 = 232.23
+5: z = main_t$temp_5
+6: main_t$temp_7 = 234.
+7: k = main_t$temp_7
+8: main_t$temp_10 = cout << x
+9: main_t$temp_11 = "\n"
+10: main_t$temp_12 = main_t$temp_10 << main_t$temp_11
+11: nop

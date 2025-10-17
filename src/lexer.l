@@ -5,32 +5,16 @@
 #include <string.h>
 
 #include "parser.tab.h"
-
-typedef struct typedef_entry {
-    char *name;
-    char *underlying_type;
-    struct typedef_entry *next;
-} typedef_entry_t;
-
-static typedef_entry_t *typedef_table = NULL;
-
-typedef struct class_entry {
-    char *name;
-    struct class_entry *next;
-} class_entry_t;
-
-static class_entry_t *class_table = NULL;
-
-int is_typedef_name(const char *name);
-void add_typedef(const char *name, const char *type);
-int is_class_name(const char *name);
-void add_class_name(const char *name);
+#include "symboltable.hpp"
 
 int num_line = 1;
-FILE *output_file, *error_file;
+FILE *output_file, *error_file, *IR_file;
 void print_token(const char* token, const char* lexeme);
 void print_error(const char* message, const char* lexeme, int line);
 void count_newlines(const char *s);
+int hextoint(char* hex);
+int octtoint(char* oct);
+
 %}
 
 DIGIT       [0-9]
@@ -57,7 +41,7 @@ FLOAT       ({HEX_FLOAT}|{DEC_FLOAT})
 INT         ({HEX}{INT_SUFFIX}?|{OCT}{INT_SUFFIX}?|{BIN}{INT_SUFFIX}?|{ZERO}{INT_SUFFIX}?|{DEC}{INT_SUFFIX}?)
 
 ESCAPE          \\\'|\\\"|\\\?|\\\\|\\a|\\b|\\f|\\n|\\r|\\t|\\v
-CHAR_LITERAL            \'({ESCAPE}|[^\\"\n])*\'
+CHAR_LITERAL            \'({ESCAPE}|[^\\"\n])\'
 UNMATCHED_CHAR  \'({ESCAPE}|[^\\'\n])*
 STRING_LITERAL          \"({ESCAPE}|[^\\"\n])*\"
 UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
@@ -105,8 +89,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "false"         { print_token("KEYWORD_FALSE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_FALSE; }
 "static"        { print_token("KEYWORD_STATIC", yytext); yylval.string_value = strdup(yytext); return KEYWORD_STATIC; }
 "extern"        { print_token("KEYWORD_EXTERN", yytext); yylval.string_value = strdup(yytext); return KEYWORD_EXTERN; }
-"const"         { print_token("KEYWORD_CONST", yytext); yylval.string_value = strdup(yytext); return KEYWORD_CONST; }
-"volatile"      { print_token("KEYWORD_VOLATILE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_VOLATILE; }
 "struct"        { print_token("KEYWORD_STRUCT", yytext); yylval.string_value = strdup(yytext); return KEYWORD_STRUCT; }
 "union"         { print_token("KEYWORD_UNION", yytext); yylval.string_value = strdup(yytext); return KEYWORD_UNION; }
 "typedef"       { print_token("KEYWORD_TYPEDEF", yytext); yylval.string_value = strdup(yytext); return KEYWORD_TYPEDEF; }
@@ -121,12 +103,11 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "double"         { print_token("TYPE_DOUBLE", yytext); yylval.string_value = strdup(yytext); return TYPE_DOUBLE; }
 "void"           { print_token("TYPE_VOID", yytext); yylval.string_value = strdup(yytext); return TYPE_VOID; }
 "unsigned"       { print_token("TYPE_UNSIGNED", yytext); yylval.string_value = strdup(yytext); return TYPE_UNSIGNED; }
-"auto"           { print_token("TYPE_AUTO", yytext); yylval.string_value = strdup(yytext); return TYPE_AUTO; }
 
-{HEX}            { print_token("NUMBER_HEX", yytext); yylval.string_value = strdup(yytext); return NUMBER_HEX; }
-{OCT}            { print_token("NUMBER_OCT", yytext); yylval.string_value = strdup(yytext); return NUMBER_OCT; }
+{HEX}            { print_token("NUMBER_HEX", yytext); yylval.int_value = hextoint(strdup(yytext)); return NUMBER_INT; }
+{OCT}            { print_token("NUMBER_OCT", yytext); yylval.int_value = octtoint(strdup(yytext)); return NUMBER_INT; }
 {FLOAT}          { print_token("NUMBER_FLOAT", yytext); yylval.string_value = strdup(yytext); return NUMBER_FLOAT; }
-{INT}            { print_token("NUMBER_INT", yytext); yylval.string_value = strdup(yytext); return NUMBER_INT; }
+{INT}            { print_token("NUMBER_INT", yytext); yylval.int_value = atoi(yytext); return NUMBER_INT; }
 
 {CHAR_LITERAL}           { print_token("CHAR_LITERAL", yytext); yylval.string_value = strdup(yytext); return CHAR_LITERAL; }
 {UNMATCHED_CHAR} { print_error("Unmatched character", yytext, num_line); }
@@ -134,18 +115,7 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
 
-{IDENTIFIER}    {
-    yylval.string_value = strdup(yytext);
-    
-    /* ALL type names (typedef, class, enum) should return the SAME token */
-    if (is_typedef_name(yytext) || is_class_name(yytext)) {
-        print_token("TYPE_NAME", yytext);  /* New unified token */
-        return TYPE_NAME;
-    } else {
-        print_token("IDENTIFIER", yytext);
-        return IDENTIFIER;
-    }
-}
+{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.symbol = new Symbol(yytext); return IDENTIFIER; }
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); yylval.string_value = strdup(yytext); return DECREMENT_OP; }
@@ -217,62 +187,18 @@ void print_error(const char* message, const char* lexeme, int line) {
     fprintf(error_file, "Lexical error at line %d: %s", line, message);
 }
 
-int is_typedef_name(const char *name) {
-    typedef_entry_t *current = typedef_table;
-    while (current) {
-        if (strcmp(current->name, name) == 0) {
-            return 1;
-        }
-        current = current->next;
-    }
-    return 0;
-}
-
-void add_typedef(const char *name, const char *underlying_type) {
-    typedef_entry_t *new_entry = (typedef_entry_t *)malloc(sizeof(typedef_entry_t));
-    new_entry->name = strdup(name);
-    new_entry->underlying_type = strdup(underlying_type);
-    new_entry->next = typedef_table;
-    typedef_table = new_entry;
-}
-
-const char* get_typedef_underlying_type(const char *typedef_name) {
-    typedef_entry_t *current = typedef_table;
-    while (current) {
-        if (strcmp(current->name, typedef_name) == 0) {
-            return current->underlying_type;
-        }
-        current = current->next;
-    }
-    return NULL;
-}
-
-int is_class_name(const char *name) {
-    class_entry_t *current = class_table;
-    while (current) {
-        if (strcmp(current->name, name) == 0) {
-            return 1;
-        }
-        current = current->next;
-    }
-    return 0;
-}
-
-void add_class_name(const char *name) {
-    if (is_class_name(name)) {
-        return;
-    }
-    
-    class_entry_t *new_entry = (class_entry_t *)malloc(sizeof(class_entry_t));
-    new_entry->name = strdup(name);
-    new_entry->next = class_table;
-    class_table = new_entry;
-}
-
 void count_newlines(const char *s) {
     for (; *s; ++s) if (*s == '\n') ++num_line;
 }
 
 int yywrap(){
     return(1);
+}
+
+int hextoint(char* hex) {
+    return (int)strtol(hex, NULL, 16);
+}
+
+int octtoint(char* oct) {
+    return (int)strtol(oct, NULL, 8);
 }

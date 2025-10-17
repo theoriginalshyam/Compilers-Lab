@@ -2,9 +2,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <iostream>
+#include "symboltable.hpp"
 
-extern FILE *yyin, *output_file, *error_file;
+extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
 
 void yyerror(const char* message);
 int parse_errors = 0;
@@ -12,153 +14,89 @@ int parse_errors = 0;
 extern int yylex(void);
 extern int yyparse(void);
 extern int yylineno;
-extern int yydebug;
-extern void add_typedef(const char *name, const char *type);
-extern const char* get_typedef_underlying_type(const char *typedef_name);
-extern void add_class_name(const char *name);
 
-#define MAX_SYMBOLS 10000
-
-typedef struct {
-    char *name;
-    char *type;
-} Symbol;
-
-Symbol symbol_table[MAX_SYMBOLS];
-int symbol_count = 0;
-char *current_declaration_type = NULL;
-void add_symbol( char *name,char *type) {
-    if (symbol_count < MAX_SYMBOLS) {
-        symbol_table[symbol_count].name = name;
-        symbol_table[symbol_count].type = type;
-        symbol_count++;
-    }
-}
-
-void display_symbol_table() {
-    fprintf(output_file, "\n+------------------------------+----------------------+\n");
-    fprintf(output_file, "| %-28s | %-20s |\n", "Symbol", "Type");
-    fprintf(output_file, "+------------------------------+----------------------+\n");
-
-    for (int i = 0; i < symbol_count; i++) {
-        fprintf(output_file, "| %-28s | %-20s |\n",
-                symbol_table[i].name,
-                symbol_table[i].type);
-    }
-
-    fprintf(output_file, "+------------------------------+----------------------+\n");
-}
-
-char* extract_variable_name(char* declarator_str) {
-    if (!declarator_str) return NULL;
-    
-    char *result = strdup(declarator_str);
-    char *original = result;
-    
-    // Skip leading modifiers
-    while (*result == '*' || *result == '&' || *result == '[') {
-        result++;
-    }
-    
-    // Handle comma-separated names like "*,var" -> "var"
-    char *comma_pos = strchr(result, ',');
-    if (comma_pos) {
-        result = comma_pos + 1;
-        // Skip any leading whitespace or modifiers after comma
-        while (*result == ' ' || *result == '*' || *result == '&' || *result == '[') {
-            result++;
-        }
-    }
-    
-    // Handle function calls like "var(args)" -> "var"
-    char *paren_pos = strchr(result, '(');
-    if (paren_pos) {
-        *paren_pos = '\0';
-    }
-    
-    // Create clean result
-    char *clean_result = strdup(result);
-    free(original);
-    return clean_result;
-}
-
-
-// Helper function to process declarator and add to symbol table
-void process_declarator(char *declarator_str, char *base_type) {
-    if (!declarator_str || !base_type) return;
-    
-    char *var_name = extract_variable_name(declarator_str);
-    if (var_name && strlen(var_name) > 0) {
-        // Handle array types
-        if (declarator_str[0] == '[') {
-            int cnt = 0;
-            char *temp = declarator_str;
-            while (temp && temp[0] == '[') {
-                temp = strchr(temp + 1, '[');
-                cnt++;
-            }
-            char *array_type = (char *)malloc(strlen(base_type) + 20);
-            sprintf(array_type, "array %d-D %s", cnt, base_type);
-            add_symbol(var_name, array_type);
-        }
-        // Handle pointer types  
-        else if (strchr(declarator_str, '*')) {
-            char *ptr_type = (char *)malloc(strlen(base_type) + 10);
-            strcpy(ptr_type, base_type);
-            strcat(ptr_type, "*");
-            add_symbol(var_name, ptr_type);
-        }
-        // Handle regular types
-        else {
-            add_symbol(var_name, base_type);
-        }
-    }
-}
+extern Symbol* currentSymbol;
+extern SymbolTable* currentTable;
+extern SymbolTable* globalTable;
+int noOfSymbolTables = 0;
+extern unordered_set<Type*> typeSet;
+bool isStatic = 0;
+extern Type* currentType;
+extern Type* currentStructType;
+extern vector<Code> intermediateCode;
 
 %}
 
 %define parse.error verbose
 
-%union {
-    char* string_value;
+%code requires {
+  #include <vector>
+  #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
+  /* Optionally: using std::vector;  but prefer fully-qualified below */
 }
 
-%token <string_value> IDENTIFIER CHAR_LITERAL STRING_LITERAL
-%token ELLIPSIS
-%token KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
-%token KEYWORD_CASE KEYWORD_DEFAULT KEYWORD_BREAK KEYWORD_CONTINUE KEYWORD_GOTO KEYWORD_RETURN
-%token KEYWORD_UNTIL KEYWORD_CLASS KEYWORD_PUBLIC KEYWORD_PRIVATE KEYWORD_PROTECTED
-%token KEYWORD_NEW KEYWORD_DELETE KEYWORD_MALLOC KEYWORD_CALLOC KEYWORD_REALLOC KEYWORD_FREE
-%token KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
-%token KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
-%token KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_CONST KEYWORD_VOLATILE KEYWORD_STRUCT KEYWORD_UNION
-%token KEYWORD_TYPEDEF KEYWORD_SIZEOF
-%token <string_value> TYPEDEF_NAME
-%token <string_value> CLASS_NAME
-%token <string_value> TYPE_NAME  /* New unified token for all user-defined types */
-%token IO_PRINTF IO_SCANF IO_FOPEN IO_FCLOSE IO_FREAD IO_FWRITE IO_FPRINTF IO_FSCANF
+%union {
+    int int_value;
+    char* string_value;
+    Symbol* symbol;
+    Type* type;
+    Expression* expression;
+    Statement* stmt;
+    int instruction;
+    char unary_op;
+    vector<Symbol*>* params;
+    vector<Type*>* paramTypes;
+}
 
-%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED TYPE_AUTO
+%token <symbol> IDENTIFIER
+%token <int_value> NUMBER_INT
 
-%token <string_value> NUMBER_HEX NUMBER_OCT NUMBER_FLOAT NUMBER_INT
+%token <string_value> CHAR_LITERAL STRING_LITERAL
+%token <string_value> ELLIPSIS
+%token <string_value> KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
+%token <string_value> KEYWORD_CASE KEYWORD_DEFAULT KEYWORD_BREAK KEYWORD_CONTINUE KEYWORD_GOTO KEYWORD_RETURN
+%token <string_value> KEYWORD_UNTIL KEYWORD_CLASS KEYWORD_PUBLIC KEYWORD_PRIVATE KEYWORD_PROTECTED
+%token <string_value> KEYWORD_NEW KEYWORD_DELETE KEYWORD_MALLOC KEYWORD_CALLOC KEYWORD_REALLOC KEYWORD_FREE
+%token <string_value> KEYWORD_ENUM KEYWORD_USING KEYWORD_NAMESPACE KEYWORD_VIRTUAL KEYWORD_OVERRIDE KEYWORD_FINAL
+%token <string_value> KEYWORD_LAMBDA KEYWORD_NULLPTR KEYWORD_NULL KEYWORD_TRUE KEYWORD_FALSE
+%token <string_value> KEYWORD_STATIC KEYWORD_EXTERN KEYWORD_STRUCT KEYWORD_UNION
+%token <string_value> KEYWORD_TYPEDEF KEYWORD_SIZEOF
 
-%token UNMATCHED_CHAR UNMATCHED_STRING
+%token <string_value> TYPE_INT TYPE_CHAR TYPE_BOOL TYPE_SHORT TYPE_LONG TYPE_FLOAT TYPE_DOUBLE TYPE_VOID TYPE_UNSIGNED
 
-%token INCREMENT_OP DECREMENT_OP
-%token EQUALITY_OP INEQUALITY_OP LESS_EQUAL_OP GREATER_EQUAL_OP
-%token ASSIGNMENT_OP PLUS_ASSIGN_OP MINUS_ASSIGN_OP MUL_ASSIGN_OP DIV_ASSIGN_OP MOD_ASSIGN_OP
-%token AND_ASSIGN_OP OR_ASSIGN_OP XOR_ASSIGN_OP LEFT_SHIFT_ASSIGN_OP RIGHT_SHIFT_ASSIGN_OP
-%token LEFT_SHIFT_OP RIGHT_SHIFT_OP
-%token LOGICAL_AND_OP LOGICAL_OR_OP LOGICAL_NOT_OP
-%token BITWISE_AND_OP BITWISE_OR_OP BITWISE_XOR_OP BITWISE_COMPLEMENT
-%token LESS_THAN GREATER_THAN PLUS_OP MINUS_OP MULTIPLY_OP DIVIDE_OP MODULO_OP
+%token <string_value> NUMBER_FLOAT
 
-%token COMMA SEMICOLON LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE LEFT_BRACKET RIGHT_BRACKET
-%token DOT ARROW_OP SCOPE COLON QUESTION_MARK
+%token <string_value> UNMATCHED_CHAR UNMATCHED_STRING
 
-%token WHITESPACE TOKEN_UNKNOWN
+%token <string_value> INCREMENT_OP DECREMENT_OP
+%token <string_value> EQUALITY_OP INEQUALITY_OP LESS_EQUAL_OP GREATER_EQUAL_OP
+%token <string_value> ASSIGNMENT_OP PLUS_ASSIGN_OP MINUS_ASSIGN_OP MUL_ASSIGN_OP DIV_ASSIGN_OP MOD_ASSIGN_OP
+%token <string_value> AND_ASSIGN_OP OR_ASSIGN_OP XOR_ASSIGN_OP LEFT_SHIFT_ASSIGN_OP RIGHT_SHIFT_ASSIGN_OP
+%token <string_value> LEFT_SHIFT_OP RIGHT_SHIFT_OP
+%token <string_value> LOGICAL_AND_OP LOGICAL_OR_OP LOGICAL_NOT_OP
+%token <string_value> BITWISE_AND_OP BITWISE_OR_OP BITWISE_XOR_OP BITWISE_COMPLEMENT
+%token <string_value> LESS_THAN GREATER_THAN PLUS_OP MINUS_OP MULTIPLY_OP DIVIDE_OP MODULO_OP
 
-%type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
+%token <string_value> COMMA SEMICOLON LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE LEFT_BRACKET RIGHT_BRACKET
+%token <string_value> DOT ARROW_OP SCOPE COLON QUESTION_MARK
+
+%token <string_value> WHITESPACE TOKEN_UNKNOWN
+
+%right THEN KEYWORD_ELSE
+
+%type <params> argument_expression_list
+%type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
+%type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
+%type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
+%type <stmt> statement labeled_statement compound_statement function_compound_statement selection_statement iteration_statement jump_statement block_item block_item_list block_item_list_optional N
+%type <type> pointer
+%type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
+%type <expression> postfix_expression unary_expression cast_expression initializer expression_semicolon
+%type <paramTypes> parameter_type_list parameter_list
+%type <string_value> assignment_operator unary_operator
+%type <instruction> M
+
+/* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
 %type <string_value> relational_expression equality_expression and_expression exclusive_or_expression
 %type <string_value> inclusive_or_expression logical_and_expression logical_or_expression conditional_expression
@@ -166,96 +104,187 @@ void process_declarator(char *declarator_str, char *base_type) {
 %type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
 %type <string_value> storage_class_specifier type_specifier struct_or_union_specifier struct_or_union
 %type <string_value> struct_declaration_list struct_declaration specifier_qualifier_list struct_declarator_list
-%type <string_value> struct_declarator enum_specifier enumerator_list enumerator type_qualifier
-%type <string_value> declarator direct_declarator pointer type_qualifier_list parameter_type_list
+%type <string_value> struct_declarator enum_specifier enumerator_list enumerator
+%type <string_value> declarator direct_declarator pointer parameter_type_list
 %type <string_value> parameter_list parameter_declaration identifier_list type_name abstract_declarator
 %type <string_value> direct_abstract_declarator initializer initializer_list statement
 %type <string_value> labeled_statement compound_statement declaration_list statement_list expression_statement
 %type <string_value> selection_statement iteration_statement jump_statement
-%type <string_value> translation_unit external_declaration function_definition
-%type <string_value> block_item_list block_item
-%type <string_value> lambda_expression lambda_introducer capture_list capture parameter_declaration_clause
-%type <string_value> any_identifier
-%type <string_value> qualified_name using_declaration using_directive type_alias_declaration
-%type <string_value> namespace_definition namespace_body namespace_body_list
-%type <string_value> parameter_declarator parameter_direct_declarator
-%type <string_value> base_class_list base_class
-%type <string_value> class_specifier class_member_list class_member access_specifier
-%type <string_value> member_declaration constructor_declaration
-%type <string_value> constructor_initializer_list_opt constructor_initializer_list constructor_initializer
-%type <string_value> constructor_style_declaration
+%type <string_value> translation_unit external_declaration function_definition */
 
 %start translation_unit
 
 %%
 
 primary_expression
-    : IDENTIFIER
-    | CHAR_LITERAL
-    | qualified_name   
-    | NUMBER_HEX
-    | NUMBER_FLOAT
-    | NUMBER_INT
-    | NUMBER_OCT
-    | STRING_LITERAL
-    | KEYWORD_TRUE
-    | KEYWORD_FALSE
-    | KEYWORD_NULL
-    | KEYWORD_NULLPTR
-    | lambda_expression                   
-    | LEFT_PAREN expression RIGHT_PAREN
+    : IDENTIFIER {
+        if ((currentTable->lookup($1->id) == nullptr) && ($1->id != "printf") && ($1->id != "scanf")) {
+            yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+        if (currentTable->lookup($1->id) != nullptr) {
+            $1 = currentTable->lookup($1->id);
+        } else {
+            $1 = currentTable->findAndAdd($1->id);
+            $1->symbolType = new Type();
+            $1->symbolType->isPrimitive = true;
+            $1->symbolType->primitiveType = INT_T;
+            $1->symbolType->size = 4;
+        }
+        $$ = new Expression();
+        $$->type = $1->symbolType;
+        $$->place = $1;
+        $$->isLvalue = true;
+    }
+    | constant {
+        $$ = new Expression();
+        $$->type = $1->symbolType;
+        $$->place = $1;
+        $$->isLvalue = false;
+    }
+    | STRING_LITERAL {
+        Type* tempType = new Type();
+        tempType->isPrimitive = false;
+        tempType->isArray = true;
+        tempType->baseType = new Type();
+        tempType->baseType->isPrimitive = true;
+        tempType->baseType->primitiveType = CHAR_T;
+        tempType->baseType->size = 1;
+        tempType->size = strlen($1) + 1;
+        tempType->width = strlen($1) + 1;
+        typeSet.insert(tempType->baseType);
+        typeSet.insert(tempType);
+
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp(tempType, $1);
+        intermediateCode.push_back(Code($$->place->id, $1));
+        $$->type = tempType;
+        $$->isLvalue = false;
+    }
+    | LEFT_PAREN expression RIGHT_PAREN {
+        $$ = $2;
+    }
+    ;
+
+constant
+    : CHAR_LITERAL {
+        Type* tempType = new Type();
+        tempType->isPrimitive = true;
+        tempType->primitiveType = CHAR_T;
+        tempType->size = 1;
+        typeSet.insert(tempType);
+        $$ = currentTable->generateTemp(tempType, $1);
+
+        intermediateCode.push_back(Code($$->id, $1));
+    }
+    | NUMBER_FLOAT {
+        Type* tempType = new Type();
+        tempType->isPrimitive = true;
+        tempType->primitiveType = FLOAT_T;
+        tempType->size = 4;
+        typeSet.insert(tempType);
+        $$ = currentTable->generateTemp(tempType, $1);
+
+        intermediateCode.push_back(Code($$->id, $1));
+    }
+    | NUMBER_INT {
+        Type* tempType = new Type();
+        tempType->isPrimitive = true;
+        tempType->primitiveType = INT_T;
+        tempType->size = 4;
+        typeSet.insert(tempType);
+        $$ = currentTable->generateTemp(tempType, to_string($1));
+
+        intermediateCode.push_back(Code($$->id, to_string($1)));
+    }
     ;
 
 postfix_expression
-    : primary_expression
-    | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET
+    : primary_expression {
+        $$ = $1;
+    }
+    | postfix_expression LEFT_BRACKET expression RIGHT_BRACKET {
+        if (!($1->type->isArray || $1->type->isPointer)) {
+            yyerror("Subscript operator requires array or pointer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Array subscript must be of integer type.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->isLvalue = true;
+
+        Type* tempType = new Type();
+        tempType = $1->type->baseType;
+        $$->type = tempType;
+
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+        intType->size = 4;
+
+        Symbol* temp1 = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string($1->type->baseType->size)));
+        Symbol* temp2 = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(temp2->id, ((($1->place->id)[0] == '*') ? ($1->place->id).substr(1) : $1->place->id), "+", temp1->id));
+
+        Symbol* temp3 = currentTable->findAndAdd("*" + temp2->id);
+        temp3->symbolType = tempType;
+
+        $$->place = temp3;
+    }
     | postfix_expression LEFT_PAREN RIGHT_PAREN
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN
-    | postfix_expression DOT any_identifier
-    | postfix_expression ARROW_OP any_identifier
-    | postfix_expression INCREMENT_OP
-    | postfix_expression DECREMENT_OP
-    | qualified_name LEFT_PAREN argument_expression_list RIGHT_PAREN { 
-        $$ = strdup("qualified_function_call");
+    | postfix_expression DOT IDENTIFIER {
+        if (!($1->type->isStruct)) {
+            yyerror("Member access requires a struct type.");
+            parse_errors++;
+        } else if (!($1->isLvalue)) {
+            yyerror("Member access requires lvalue.");
+            parse_errors++;
+        } else if ($1->type->structMembers.find($3->id) == $1->type->structMembers.end()) {
+            yyerror(("Struct has no member named: " + string($3->id)).c_str());
+            parse_errors++;
+        }
+        Symbol* temp = currentTable->findAndAdd($1->place->id + "." + $3->id);
+        temp->symbolType = $1->type->structMembers[$3->id];
+
+        $$ = new Expression();
+        $$->type = temp->symbolType;
+        $$->place = temp;
+        $$->isLvalue = true;
     }
-    | qualified_name LEFT_PAREN RIGHT_PAREN {                            
-        $$ = strdup("qualified_function_call");
+    | postfix_expression ARROW_OP IDENTIFIER { }
+    | postfix_expression INCREMENT_OP {
+        if (!($1->isLvalue)) {
+            yyerror("Postfix '++' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Postfix '++' operator requires integer or float type.");
+            parse_errors++;
+        }
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp($1->type, "");
+        intermediateCode.push_back(Code($$->place->id, $1->place->id));
+        intermediateCode.push_back(Code($1->place->id, $1->place->id, "+", "1"));
+        $$->isLvalue = false;
+        $$->type = $1->type;
     }
-    | KEYWORD_MALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   
-        $$ = strdup("malloc_call");
-    }
-    | KEYWORD_CALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {   
-        $$ = strdup("calloc_call");
-    }
-    | KEYWORD_REALLOC LEFT_PAREN argument_expression_list RIGHT_PAREN {  
-        $$ = strdup("realloc_call");
-    }
-    | KEYWORD_FREE LEFT_PAREN argument_expression_list RIGHT_PAREN {     
-        $$ = strdup("free_call");
-    }
-    | IO_PRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {     
-        $$ = strdup("printf_call");
-    }
-    | IO_SCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {       
-        $$ = strdup("scanf_call");
-    }
-    | IO_FPRINTF LEFT_PAREN argument_expression_list RIGHT_PAREN {       
-        $$ = strdup("fprintf_call");
-    }
-    | IO_FSCANF LEFT_PAREN argument_expression_list RIGHT_PAREN {        
-        $$ = strdup("fscanf_call");
-    }
-    | IO_FOPEN LEFT_PAREN argument_expression_list RIGHT_PAREN {        
-        $$ = strdup("fopen_call");
-    }
-    | IO_FCLOSE LEFT_PAREN argument_expression_list RIGHT_PAREN {       
-        $$ = strdup("fclose_call");
-    }
-    | IO_FREAD LEFT_PAREN argument_expression_list RIGHT_PAREN {          
-        $$ = strdup("fread_call");
-    }
-    | IO_FWRITE LEFT_PAREN argument_expression_list RIGHT_PAREN {     
-        $$ = strdup("fwrite_call");
+    | postfix_expression DECREMENT_OP {
+        if (!($1->isLvalue)) {
+            yyerror("Postfix '--' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Postfix '--' operator requires integer or float type.");
+            parse_errors++;
+        }
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp($1->type, "");
+        intermediateCode.push_back(Code($$->place->id, $1->place->id));
+        intermediateCode.push_back(Code($1->place->id, $1->place->id, "-", "1"));
+        $$->isLvalue = false;
+        $$->type = $1->type;
     }
     ;
 
@@ -265,376 +294,877 @@ argument_expression_list
     ;
 
 unary_expression
-    : postfix_expression
-    | INCREMENT_OP unary_expression
-    | DECREMENT_OP unary_expression
-    | unary_operator cast_expression
+    : postfix_expression { $$ = $1; }
+    | INCREMENT_OP unary_expression {
+        if (!($2->isLvalue)) {
+            yyerror("Prefix '++' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($2->type->isIntInt() || $2->type->isFloat())) {
+            yyerror("Prefix '++' operator requires integer or float type.");
+            parse_errors++;
+        }
+        intermediateCode.push_back(Code($2->place->id, $2->place->id, "+", "1"));
+        $$ = $2;
+        $$->isLvalue = false;
+        $$->type = $2->type;
+    }
+    | DECREMENT_OP unary_expression {
+        if (!($2->isLvalue)) {
+            yyerror("Prefix '--' operator requires lvalue.");
+            parse_errors++;
+        } else if (!($2->type->isIntInt() || $2->type->isFloat())) {
+            yyerror("Prefix '--' operator requires integer or float type.");
+            parse_errors++;
+        }
+        intermediateCode.push_back(Code($2->place->id, $2->place->id, "-", "1"));
+
+        $$ = new Expression();
+        $$ = $2;
+        $$->isLvalue = false;
+        $$->type = $2->type;
+    }
+    | unary_operator cast_expression {
+        $$ = new Expression();
+        if (std::string($1) == "+") {
+            if (!($2->type->isIntInt() || $2->type->isFloat())) {
+                yyerror("Unary '+' operator requires integer or float type.");
+                parse_errors++;
+            }
+            $$ = $2;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "-") {
+            if (!($2->type->isIntInt() || $2->type->isFloat())) {
+                yyerror("Unary '-' operator requires integer or float type.");
+                parse_errors++;
+            }
+            Symbol* temp = currentTable->generateTemp($2->type, "");
+            intermediateCode.push_back(Code(temp->id, "0", "-", $2->place->id));
+            
+            $$ = new Expression();
+            $$->place = temp;
+            $$->type = $2->type;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "~") {
+            if (!($2->type->isIntInt())) {
+                yyerror("Bitwise NOT operator requires integer type.");
+                parse_errors++;
+            }
+            Symbol* temp2 = currentTable->generateTemp($2->type, "");
+            intermediateCode.push_back(Code(temp2->id, $2->place->id, "~"));
+            
+            $$ = new Expression();
+            $$->place = temp2;
+            $$->type = $2->type;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "!") {
+            if (!($2->isBool)) {
+                yyerror("Logical NOT operator requires boolean type.");
+                parse_errors++;
+            }
+            Symbol* temp3 = currentTable->generateTemp($2->type, "");
+            $$ = new Expression();
+            $$->isBool = true;
+            $$->isLvalue = false;
+            $$->trueList = $2->falseList;
+            $$->falseList = $2->trueList;
+            $$->type = $2->type;
+            $$->place = $2->place;
+            $$->nextList = $2->nextList;
+        } else if (std::string($1) == "&") {
+            if (!($2->isLvalue)) {
+                yyerror("Address-of operator requires lvalue.");
+                parse_errors++;
+            }
+
+            Type* tempType = new Type();
+            tempType->isPrimitive = false;
+            tempType->isPointer = true;
+            tempType->baseType = $2->type;
+            tempType->size = 4;
+            typeSet.insert(tempType);
+
+            Symbol* temp4 = currentTable->generateTemp(tempType, "");
+            intermediateCode.push_back(Code(temp4->id, $2->place->id, "&"));
+            
+            $$ = new Expression();
+            $$->place = temp4;
+            $$->type = tempType;
+            $$->isLvalue = false;
+        } else if (std::string($1) == "*") {
+            if (!($2->type->isPointer)) {
+            yyerror("Dereference operator requires pointer type.");
+            parse_errors++;
+            }
+            
+            Symbol* temp5 = currentTable->findAndAdd("*" + $2->place->id);
+            temp5->symbolType = $2->type->baseType;
+
+            $$ = new Expression();
+            $$->place = temp5;
+            $$->type = temp5->symbolType;
+            $$->isLvalue = true;
+            break;
+        }
+    }
     | KEYWORD_SIZEOF unary_expression
     | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN
-    | KEYWORD_NEW type_name {
-        $$ = strdup("new expression");
-    }
-    | KEYWORD_NEW LEFT_PAREN type_name RIGHT_PAREN {
-        $$ = strdup("new expression");
-    }
-    | KEYWORD_DELETE cast_expression {
-        $$ = strdup("delete expression");
-    }
-    | KEYWORD_DELETE LEFT_BRACKET RIGHT_BRACKET cast_expression {
-        $$ = strdup("delete[] expression");
-    }
     ;
 
 unary_operator
-    : BITWISE_AND_OP
-    | MULTIPLY_OP
-    | PLUS_OP
-    | MINUS_OP
-    | LOGICAL_NOT_OP
-    | BITWISE_COMPLEMENT
+    : BITWISE_AND_OP {$$ = $1;}
+    | MULTIPLY_OP {$$ = $1;}
+    | PLUS_OP {$$ = $1;}
+    | MINUS_OP {$$ = $1;}
+    | LOGICAL_NOT_OP {$$ = $1;}
+    | BITWISE_COMPLEMENT {$$ = $1;}
     ;
 
 cast_expression
-    : unary_expression
-    | LEFT_PAREN type_name RIGHT_PAREN cast_expression
+    : unary_expression {$$ = $1;}
+    | LEFT_PAREN type_name RIGHT_PAREN cast_expression {
+        $$ = new Expression();
+
+        $$->place = currentTable->generateTemp(currentType, "");
+        $$->type = currentType;
+        $$->isLvalue = false;
+
+        if (($4->type->isFloat())) {
+            if (currentType->isInt()) {
+                if (currentType->primitiveType == INT_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "float_to_int"));
+                } else if (currentType->primitiveType == CHAR_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "float_to_char"));
+                }
+            } else if (!(currentType->isFloat())){
+                yyerror("Invalid type cast.");
+                parse_errors++;
+            }
+        } else if (($4->type->isInt())) {
+            if (currentType->isFloat()) {
+                if ($4->type->primitiveType == INT_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "int_to_float"));
+                } else if ($4->type->primitiveType == CHAR_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "char_to_float"));
+                }
+            } else if (currentType->isInt()) {
+                if (currentType->primitiveType == INT_T && $4->type->primitiveType == CHAR_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "char_to_int"));
+                } else if (currentType->primitiveType == CHAR_T && $4->type->primitiveType == INT_T) {
+                    intermediateCode.push_back(Code($$->place->id, $4->place->id, "int_to_char"));
+                }
+            } else {
+                yyerror("Invalid type cast.");
+                parse_errors++;
+            }
+        } else {
+            yyerror("Invalid type cast.");
+            parse_errors++;
+        }
+    }
     ;
 
 multiplicative_expression
-    : cast_expression
-    | multiplicative_expression MULTIPLY_OP cast_expression
-    | multiplicative_expression DIVIDE_OP cast_expression
-    | multiplicative_expression MODULO_OP cast_expression
+    : cast_expression {
+        $$ = $1;
+    }
+    | multiplicative_expression MULTIPLY_OP cast_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Multiplication operator requires integer or float type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Multiplication operator requires integer or float type.");
+            parse_errors++;
+        } else if ($1->type->primitiveType != $3->type->primitiveType) {
+            yyerror("Multiplication operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        string opcode = $1->type->isIntInt() ? "*" : "*f";
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+    }
+    | multiplicative_expression DIVIDE_OP cast_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Division operator requires integer or float type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Division operator requires integer or float type.");
+            parse_errors++;
+        } else if ($1->type->primitiveType != $3->type->primitiveType) {
+            yyerror("Division operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        string opcode = $1->type->isIntInt() ? "/" : "/f";
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+    }
+    | multiplicative_expression MODULO_OP cast_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Modulo operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Modulo operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "%", $3->place->id));
+    }
     ;
 
 additive_expression
-    : multiplicative_expression
-    | additive_expression PLUS_OP multiplicative_expression
-    | additive_expression MINUS_OP multiplicative_expression
+    : multiplicative_expression { $$ = $1; }
+    | additive_expression PLUS_OP multiplicative_expression {
+        $$ = new Expression();
+
+        if ($1->type->isIntInt() && $3->type->isPointer) {
+            int sz = $3->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
+
+            $$->type = $3->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $3->place->id, "+", temp1->id));
+        } else if ($3->type->isIntInt() && $1->type->isPointer) {
+            int sz = $1->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "+", temp1->id));  
+        } else {
+            if (!($1->type->isIntInt() || $1->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if ($1->type->primitiveType != $3->type->primitiveType) {
+                yyerror("Addition operator requires both operands to be of same type. Use typecasting.");
+                parse_errors++;
+            }
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+
+            string opcode = $1->type->isIntInt() ? "+" : "+f";
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+        }
+    }
+    | additive_expression MINUS_OP multiplicative_expression {
+        $$ = new Expression();
+
+        if ($1->type->isIntInt() && $3->type->isPointer) {
+            int sz = $3->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
+
+            $$->type = $3->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $3->place->id, "-", temp1->id));
+        } else if ($3->type->isIntInt() && $1->type->isPointer) {
+            int sz = $1->type->baseType->size;
+            
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "-", temp1->id));  
+        } else if ($3->type->isPointer && $1->type->isPointer) {
+            if ($1->type != $3->type) {
+                yyerror("Subtraction operator requires both pointer operands to be of same type.");
+                parse_errors++;
+            }
+
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            typeSet.insert(intType);
+
+            Symbol* temp1 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp1->id, $1->place->id, "-", $3->place->id));
+
+            Symbol* temp2 = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(temp2->id, temp1->id, "/", to_string($1->type->baseType->size)));
+
+            $$ = new Expression();
+            $$->place = temp2;
+            $$->type = intType;
+            $$->isLvalue = false;
+        } else {
+            if (!($1->type->isIntInt() || $1->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if (!($3->type->isIntInt() || $3->type->isFloat())) {
+                yyerror("Addition operator requires integer or float type.");
+                parse_errors++;
+            } else if ($1->type->primitiveType != $3->type->primitiveType) {
+                yyerror("Addition operator requires both operands to be of same type. Use typecasting.");
+                parse_errors++;
+            }
+
+            $$->type = $1->type;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+
+            string opcode = $1->type->isIntInt() ? "-" : "-f";
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, opcode, $3->place->id));
+        }
+    }
     ;
 
 shift_expression
-    : additive_expression
-    | shift_expression LEFT_SHIFT_OP additive_expression
-    | shift_expression RIGHT_SHIFT_OP additive_expression
+    : additive_expression { $$ = $1; }
+    | shift_expression LEFT_SHIFT_OP additive_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Left shift operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Left shift operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "<<", $3->place->id));
+    }
+    | shift_expression RIGHT_SHIFT_OP additive_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Right shift operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Right shift operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, ">>", $3->place->id));
+    }
     ;
 
 relational_expression
-    : shift_expression
-    | relational_expression LESS_THAN shift_expression
-    | relational_expression GREATER_THAN shift_expression
-    | relational_expression LESS_EQUAL_OP shift_expression
-    | relational_expression GREATER_EQUAL_OP shift_expression
+    : shift_expression {$$ = $1;}
+    | relational_expression LESS_THAN shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '<' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '<' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code("", $1->place->id, "<", $3->place->id));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | relational_expression GREATER_THAN shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '>' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '>' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code("", $1->place->id, ">", $3->place->id));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | relational_expression LESS_EQUAL_OP shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '<=' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '<=' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code("", $1->place->id, "<=", $3->place->id));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | relational_expression GREATER_EQUAL_OP shift_expression {
+        if (!($1->type->isInt() || $1->type->isFloat())) {
+            yyerror("Relational '>=' operator requires integer or float type.");
+            parse_errors++;
+        }
+
+        if (!(*($1->type) == *($3->type))) {
+            yyerror("Relational '>=' operator requires both operands to be of same type. Use typecasting.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code("", $1->place->id, ">=", $3->place->id));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
     ;
 
 equality_expression
-    : relational_expression
-    | equality_expression EQUALITY_OP relational_expression
-    | equality_expression INEQUALITY_OP relational_expression
+    : relational_expression {$$ = $1;}
+    | equality_expression EQUALITY_OP relational_expression {
+        if (!($1->type->isArray || $1->type->isPointer || $1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Equality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        } else if (!($3->type->isArray || $3->type->isPointer || $3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Equality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        }
+
+        if (!(checkPointerArray($1->type, $3->type) || checkPointerArray($3->type, $1->type))) {
+            yyerror("Incompatible types for equality operator.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code("", $1->place->id, "==", $3->place->id));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    | equality_expression INEQUALITY_OP relational_expression {
+        if (!($1->type->isArray || $1->type->isPointer || $1->type->isIntInt() || $1->type->isFloat())) {
+            yyerror("Inequality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        } else if (!($3->type->isArray || $3->type->isPointer || $3->type->isIntInt() || $3->type->isFloat())) {
+            yyerror("Inequality operator requires integer, float, pointer or array type.");
+            parse_errors++;
+        }
+
+        if (!(checkPointerArray($1->type, $3->type) || checkPointerArray($3->type, $1->type))) {
+            yyerror("Incompatible types for inequality operator.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+        list<int> l1(1, intermediateCode.size());
+        $$->trueList = l1;
+        list<int> l2(1, intermediateCode.size() + 1);
+        $$->falseList = l2;
+        $$->place = new Symbol("garbage");
+
+        intermediateCode.push_back(Code("", $1->place->id, "!=", $3->place->id));
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
     ;
 
 and_expression
-    : equality_expression
-    | and_expression BITWISE_AND_OP equality_expression
+    : equality_expression { $$ = $1; }
+    | and_expression BITWISE_AND_OP equality_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Bitwise AND operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Bitwise AND operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "&", $3->place->id));
+    }
     ;
 
 exclusive_or_expression
-    : and_expression
-    | exclusive_or_expression BITWISE_XOR_OP and_expression
+    : and_expression { $$ = $1; }
+    | exclusive_or_expression BITWISE_XOR_OP and_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Bitwise XOR operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Bitwise XOR operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "^", $3->place->id));
+    }
     ;
 
 inclusive_or_expression
-    : exclusive_or_expression
-    | inclusive_or_expression BITWISE_OR_OP exclusive_or_expression
+    : exclusive_or_expression { $$ = $1; }
+    | inclusive_or_expression BITWISE_OR_OP exclusive_or_expression {
+        $$ = new Expression();
+
+        if (!($1->type->isIntInt())) {
+            yyerror("Bitwise OR operator requires integer type.");
+            parse_errors++;
+        } else if (!($3->type->isIntInt())) {
+            yyerror("Bitwise OR operator requires integer type.");
+            parse_errors++;
+        }
+
+        $$->type = $1->type;
+        $$->place = currentTable->generateTemp($$->type, "");
+        $$->isLvalue = false;
+
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, "|", $3->place->id));
+    }
     ;
 
+M
+    : %empty { $$ = intermediateCode.size(); }
+
 logical_and_expression
-    : inclusive_or_expression
-    | logical_and_expression LOGICAL_AND_OP inclusive_or_expression
+    : inclusive_or_expression {$$ = $1;}
+    | logical_and_expression LOGICAL_AND_OP M inclusive_or_expression {
+        if (!($1->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        } else if (!($4->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+
+        backpatch($1->trueList, $3);
+        $$->trueList = $4->trueList;
+        $$->falseList = $1->falseList;
+        $$->falseList.merge($4->falseList);
+
+        $$->place = new Symbol("garbage");
+    }
     ;
 
 logical_or_expression
-    : logical_and_expression
-    | logical_or_expression LOGICAL_OR_OP logical_and_expression
+    : logical_and_expression { $$ = $1; }
+    | logical_or_expression LOGICAL_OR_OP M logical_and_expression {
+        if (!($1->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        } else if (!($4->isBool)) {
+            yyerror("Logical AND operator requires boolean type.");
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+        $$->type = new Type();
+        $$->type->isPrimitive = true;
+        $$->type->primitiveType = VOID_T;
+        $$->isBool = true;
+
+        backpatch($1->falseList, $3);
+        $$->falseList = $4->falseList;
+        $$->trueList = $1->trueList;
+        $$->trueList.merge($4->trueList);
+
+        $$->place = new Symbol("garbage");
+    }
     ;
 
 conditional_expression
-    : logical_or_expression
-    | logical_or_expression QUESTION_MARK expression COLON conditional_expression
+    : logical_or_expression { $$ = $1;}
     ;
 
 assignment_expression
-    : conditional_expression
-    | unary_expression assignment_operator assignment_expression
+    : conditional_expression { $$ = $1; }
+    | unary_expression assignment_operator assignment_expression {
+        if (!($1->isLvalue)) {
+            yyerror("Left-hand side of assignment must be an lvalue.");
+            parse_errors++;
+        } else if ($1->type->isArray) {
+            yyerror("Cannot assign to array type.");
+            parse_errors++;
+        } else if (!(*($1->type) == *($3->type)) && !checkPointerArray($1->type, $3->type)) {
+            yyerror(("Type mismatch in assignment. Use typecasting. Left side type: " + typeToString($1->type) + ", Right side type: " + typeToString($3->type)).c_str());
+            parse_errors++;
+        }
+
+        $$ = new Expression();
+
+        $$->place = $1->place;
+        $$->type = $1->type;
+        $$->isLvalue = false;
+
+        if (std::string($2) == "=") {
+            intermediateCode.push_back(Code($1->place->id, $3->place->id));
+        } else {
+            string opcode;
+            if (std::string($2) == "+=") opcode = $1->type->isIntInt() ? "+" : "+f";
+            else if (std::string($2) == "-=") opcode = $1->type->isIntInt() ? "-" : "-f";
+            else if (std::string($2) == "*=") opcode = $1->type->isIntInt() ? "*" : "*f";
+            else if (std::string($2) == "/=") opcode = $1->type->isIntInt() ? "/" : "/f";
+            else if (std::string($2) == "%=") opcode = "%";
+            else if (std::string($2) == "&=") opcode = "&";
+            else if (std::string($2) == "|=") opcode = "|";
+            else if (std::string($2) == "^=") opcode = "^";
+            else if (std::string($2) == "<<=") opcode = "<<";
+            else if (std::string($2) == ">>=") opcode = ">>";
+
+            intermediateCode.push_back(Code($1->place->id, $1->place->id, opcode, $3->place->id));
+        }
+    }
     ;
 
 assignment_operator
-    : ASSIGNMENT_OP
-    | PLUS_ASSIGN_OP
-    | MINUS_ASSIGN_OP
-    | MUL_ASSIGN_OP
-    | DIV_ASSIGN_OP
-    | MOD_ASSIGN_OP
-    | AND_ASSIGN_OP
-    | OR_ASSIGN_OP
-    | XOR_ASSIGN_OP
-    | LEFT_SHIFT_ASSIGN_OP
-    | RIGHT_SHIFT_ASSIGN_OP
+    : ASSIGNMENT_OP {$$ = $1;}
+    | PLUS_ASSIGN_OP {$$ = $1;}
+    | MINUS_ASSIGN_OP {$$ = $1;}
+    | MUL_ASSIGN_OP {$$ = $1;}
+    | DIV_ASSIGN_OP {$$ = $1;}
+    | MOD_ASSIGN_OP {$$ = $1;}
+    | AND_ASSIGN_OP {$$ = $1;}
+    | OR_ASSIGN_OP {$$ = $1;}
+    | XOR_ASSIGN_OP {$$ = $1;}
+    | LEFT_SHIFT_ASSIGN_OP {$$ = $1;}
+    | RIGHT_SHIFT_ASSIGN_OP {$$ = $1;}
     ;
 
 expression
-    : assignment_expression
-    | expression COMMA assignment_expression
+    : assignment_expression { $$ = $1;}
     ;
 
 constant_expression
-    : conditional_expression
+    : conditional_expression { $$ = $1; }
     ;
 
-declaration 
-    : declaration_specifiers SEMICOLON 
-      { 
-        fprintf(output_file, "Warning: No variable declared for type %s\n", $1); 
-      }
-    | declaration_specifiers init_declarator_list SEMICOLON 
-      { 
-        current_declaration_type = $1;  // Set the current type
-        
-        if (strstr($1, "typedef") != NULL) {
-            // Handle typedef declarations
-            char *base_type = strdup($1);
-            char *typedef_pos = strstr(base_type, "typedef");
-            if (typedef_pos == base_type) {
-                memmove(base_type, base_type + 8, strlen(base_type) - 7);
-            }
-            char *var = strtok($2, ", ");
-            while (var) {
-                char *clean_name = extract_variable_name(var);
-                if (clean_name) {
-                    add_typedef(clean_name, base_type);
-                    fprintf(output_file, "Typedef: %s -> %s\n", clean_name, base_type);
-                }
-                var = strtok(NULL, ", ");
-            }
-        } else {
-            // Handle regular variable declarations
-            char *var_list = strdup($2);
-            char *var = strtok(var_list, ", ");
-            while (var) {
-                char *clean_name = extract_variable_name(var);
-                if (clean_name && strlen(clean_name) > 0) {
-                    char *var_type = strdup($1);
-                    
-                    // Handle array declarations
-                    if (strchr(var, '[')) {
-                        int cnt = 0;
-                        char *temp = var;
-                        while ((temp = strchr(temp, '['))) {
-                            cnt++;
-                            temp++;
-                        }
-                        char *array_type = (char*)malloc(strlen($1) + 20);
-                        sprintf(array_type, "array %d-D %s", cnt, $1);
-                        var_type = array_type;
-                    }
-                    // Handle pointer declarations  
-                    else if (strchr(var, '*')) {
-                        int ptr_count = 0;
-                        for (int i = 0; var[i]; i++) {
-                            if (var[i] == '*') ptr_count++;
-                        }
-                        char *ptr_type = (char*)malloc(strlen($1) + ptr_count + 2);
-                        strcpy(ptr_type, $1);
-                        for (int i = 0; i < ptr_count; i++) {
-                            strcat(ptr_type, "*");
-                        }
-                        var_type = ptr_type;
-                    }
-                    
-                    add_symbol(clean_name, var_type);
-                }
-                var = strtok(NULL, ", ");
-            }
-        }
-        
-        current_declaration_type = NULL;  // Reset after processing
-      }
-    | constructor_style_declaration SEMICOLON
-    | error SEMICOLON 
-    ;
-
-
-
-constructor_style_declaration
-    : any_identifier IDENTIFIER {
-        add_symbol($2, $1);
-        $$ = $2;
-    }
-    | any_identifier IDENTIFIER LEFT_PAREN RIGHT_PAREN {
-        add_symbol($2, $1);
-        $$ = $2;
-    }
-    | any_identifier IDENTIFIER LEFT_PAREN argument_expression_list RIGHT_PAREN {
-        add_symbol($2, $1);
-        $$ = $2;
-    }
+declaration
+    : declaration_specifiers SEMICOLON
+    | declaration_specifiers init_declarator_list SEMICOLON
+    | error SEMICOLON {yyclearin; yyerrok;}
     ;
 
 declaration_specifiers
-	: storage_class_specifier {$$=$1;}
-	| storage_class_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
-	| type_specifier {$$=$1;}
-	| type_specifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
-	| type_qualifier {$$=$1;}
-	| type_qualifier declaration_specifiers { $$ = (char*) malloc(strlen($1) + strlen($2) + 2);sprintf($$, "%s %s", $1, $2); }
+	: storage_class_specifier
+	| storage_class_specifier declaration_specifiers
+    | type_specifier
+	| type_specifier unsigned_specifier
+    | type_specifier declaration_specifiers
+	| type_specifier unsigned_specifier declaration_specifiers
 	;
 
 init_declarator_list
-	: init_declarator { $$ = strdup($1); }
-	| init_declarator_list COMMA init_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($3) + 3);
-        sprintf($$, "%s, %s", $1, $3);
-    }
-	;
+    : init_declarator
+    ;
 
 init_declarator
-    : declarator { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
+    : declarator {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                // Generate mangled name for local static
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = false;
+                globalStatic->id = $1->mangledName;
+                
+                // Keep local symbol as a reference/alias
+                // This allows local scope to still reference it
+            }
         }
-        $$ = $1; 
-    }  
-    | declarator ASSIGNMENT_OP initializer { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
-        }
-        $$ = $1; 
+        $$ = $1;
     }
-    | declarator LEFT_PAREN argument_expression_list RIGHT_PAREN { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
+    | declarator ASSIGNMENT_OP initializer {
+        if ($1->isStatic) {
+            if (currentTable != globalTable) {
+                $1->mangledName = generateMangledName($1->id, currentTable);
+                
+                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                globalStatic->symbolType = $1->symbolType;
+                globalStatic->isStatic = true;
+                globalStatic->isStaticInitialized = true;  // Mark as initialized
+                globalStatic->id = $1->mangledName;
+                
+                if ($3) {
+                    globalStatic->initialValue = "initialized";
+                }
+                
+            } else {
+                if ($3) {
+                    $1->initialValue = "initialized";
+                }
+            }
         }
-        $$ = $1; 
-    }  
-    | declarator LEFT_PAREN RIGHT_PAREN { 
-        if (current_declaration_type) {
-            process_declarator($1, current_declaration_type);
+        if (!(*($1->symbolType) == *($3->type)) && !checkPointerArray($1->symbolType, $3->type)) {
+            yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
+            parse_errors++;
         }
-        $$ = $1; 
+        intermediateCode.push_back(Code($1->id, $3->place->id));
+        $$ = $1;
     }
     ;
 
 storage_class_specifier
-    : KEYWORD_TYPEDEF   { $$ = strdup("typedef"); }
-    | KEYWORD_EXTERN    { $$ = strdup("extern"); }
-    | KEYWORD_STATIC    { $$ = strdup("static"); }
-    ;
+	: KEYWORD_TYPEDEF
+	| KEYWORD_EXTERN
+	| KEYWORD_STATIC { isStatic = 1; }
+	;
 
-type_specifier 
-    : TYPE_VOID { $$ = strdup("void"); }
-    | TYPE_AUTO { $$ = strdup("auto"); }
-    | TYPE_BOOL { $$ = strdup("bool"); }
-    | TYPE_CHAR { $$ = strdup("char"); }
-    | TYPE_DOUBLE { $$ = strdup("double"); }
-    | TYPE_FLOAT { $$ = strdup("float"); }
-    | TYPE_INT { $$ = strdup("int"); }
-    | TYPE_LONG { $$ = strdup("long"); }
-    | TYPE_SHORT { $$ = strdup("short"); }
-    | TYPE_UNSIGNED { $$ = strdup("unsigned"); }
-    | struct_or_union_specifier { $$ = $1; }  // This will now be "struct Point"
-    | class_specifier
+type_specifier
+    : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; currentType->size = 0; typeSet.insert(currentType);}
+    | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; currentType->size = 1; typeSet.insert(currentType);}
+    | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; currentType->size = 4; typeSet.insert(currentType); }
+    | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; currentType->size = 4; typeSet.insert(currentType); }
+    | struct_or_union_specifier
     | enum_specifier
-    | TYPE_NAME { 
-        const char *underlying = get_typedef_underlying_type($1);
-        if (underlying) {
-            $$ = strdup(underlying);
+    ;
+
+unsigned_specifier
+    : TYPE_UNSIGNED {}
+    ;
+
+struct_or_union_specifier
+    : struct_or_union IDENTIFIER LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        if ((currentTable->structs.find($2->id) != currentTable->structs.end()) && (currentTable->structs[$2->id]->isDefined)) {
+            yyerror(("Redefinition of struct/union: " + string($2->id)).c_str());
+            parse_errors++;
         } else {
-            // Check if it's a struct/class type
-            char* full_type = (char*)malloc(strlen($1) + 20);
-            sprintf(full_type, "struct %s", $1);  // Assume struct if not typedef
-            $$ = full_type;
+            currentStructType->isDefined = true;
+            currentType = currentStructType;
+            currentTable->structs[$2->id] = currentType;
         }
-      }
-    ;
-
-lambda_expression
-    : lambda_introducer compound_statement {
-        $$ = strdup("lambda_expression");
     }
-    | lambda_introducer parameter_declaration_clause compound_statement {
-        $$ = strdup("lambda_expression");
+    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE {
+        currentStructType->isDefined = true;
+        currentType = currentStructType;
     }
-    | lambda_introducer parameter_declaration_clause ARROW_OP type_specifier compound_statement {
-        $$ = strdup("lambda_expression");
-    }
-    ;
-
-lambda_introducer
-    : LEFT_BRACKET RIGHT_BRACKET {
-        $$ = strdup("lambda_capture");
-    }
-    | LEFT_BRACKET capture_list RIGHT_BRACKET {
-        $$ = strdup("lambda_capture");
+    | struct_or_union IDENTIFIER {
+        currentType = currentStructType;
+        if (currentTable->findStruct($2->id)) {
+            currentType = currentTable->findStruct($2->id);
+        } else {
+            currentTable->structs[$2->id] = currentType;
+        }
     }
     ;
-
-capture_list
-    : capture {
-        $$ = $1;
-    }
-    | capture_list COMMA capture {
-        $$ = $1;
-    }
-    ;
-
-capture
-    : IDENTIFIER {
-        $$ = strdup("capture_by_copy");
-    }
-    | BITWISE_AND_OP IDENTIFIER {
-        $$ = strdup("capture_by_reference");
-    }
-    | ASSIGNMENT_OP {
-        $$ = strdup("capture_by_copy_default");
-    }
-    | BITWISE_AND_OP {
-        $$ = strdup("capture_by_reference_default");
-    }
-    ;
-
-parameter_declaration_clause
-    : LEFT_PAREN RIGHT_PAREN {
-        $$ = strdup("empty_params");
-    }
-    | LEFT_PAREN parameter_list RIGHT_PAREN {
-        $$ = $2;
-    }
-    ;
-
-struct_or_union_specifier 
-    : struct_or_union any_identifier LEFT_BRACE struct_declaration_list RIGHT_BRACE 
-      { 
-        char* struct_type = (char*)malloc(strlen($1) + strlen($2) + 2);
-        sprintf(struct_type, "%s %s", $1, $2);
-        add_symbol($2, $1);  // Only add once here
-        add_class_name($2);
-        $$ = struct_type;    // Return "struct Point" not just "struct"
-      }
-    | struct_or_union LEFT_BRACE struct_declaration_list RIGHT_BRACE 
-      { 
-        $$ = $1; 
-      }
-    | struct_or_union any_identifier 
-      { 
-        char* struct_type = (char*)malloc(strlen($1) + strlen($2) + 2);
-        sprintf(struct_type, "%s %s", $1, $2);
-        $$ = struct_type;    // Return full type name
-      }
-    ;
-
 
 struct_or_union
-    : KEYWORD_STRUCT { $$ = strdup("struct"); }
-    | KEYWORD_UNION { $$ = strdup("union"); }
+    : KEYWORD_STRUCT { currentStructType = new Type(); currentStructType->isPrimitive = false; currentStructType->isStruct = true; currentStructType->isDefined = false; typeSet.insert(currentStructType); }
+    | KEYWORD_UNION
     ;
 
 struct_declaration_list
@@ -643,44 +1173,67 @@ struct_declaration_list
     ;
 
 struct_declaration
-    : specifier_qualifier_list struct_declarator_list SEMICOLON
-    | specifier_qualifier_list SEMICOLON                     
-    ;
+	: specifier_qualifier_list struct_declarator_list SEMICOLON
+	;
 
 specifier_qualifier_list
 	: type_specifier specifier_qualifier_list
 	| type_specifier
-	| type_qualifier specifier_qualifier_list
-	| type_qualifier
 	;
 
 struct_declarator_list
-	: struct_declarator
-	| struct_declarator_list COMMA struct_declarator
-    | /* empty */     
+	: struct_declarator {
+        if (currentStructType->structMembers.find($1->id) != currentStructType->structMembers.end()) {
+            yyerror(("Redefinition of member in struct: " + $1->id).c_str());
+            parse_errors++;
+        }
+        currentStructType->structMembers[$1->id] = $1->symbolType;
+        currentStructType->size += $1->symbolType->size;
+    }
+	| struct_declarator_list COMMA struct_declarator {
+        if (currentStructType->structMembers.find($3->id) != currentStructType->structMembers.end()) {
+            yyerror(("Redefinition of member in struct: " + $3->id).c_str());
+            parse_errors++;
+        }
+        currentStructType->structMembers[$3->id] = $3->symbolType;
+        currentStructType->size += $3->symbolType->size;
+    }
 	;
 
 struct_declarator
-	: declarator
-	| COLON constant_expression
-	| declarator COLON constant_expression
-	;
-
-enum_specifier
-    : KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE {
-        add_symbol($2, "enum");  
-        add_class_name($2);  // Ensure enum names are recognized as types
-        $$ = strdup("enum");
+    : pointer struct_direct_declarator {
+        $$ = $2;
     }
-    | KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE {
-        $$ = strdup("enum");
-    }
-    | KEYWORD_ENUM IDENTIFIER {
-        add_symbol($2, "enum");  
-        add_class_name($2);  
-        $$ = strdup("enum");
+    | struct_direct_declarator {
+        $$ = $1;
     }
     ;
+
+struct_direct_declarator
+    : IDENTIFIER {
+        $1->symbolType = currentType;
+        $$ = $1;
+        currentSymbol = $1;
+    }
+    | struct_direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = $3;
+        temp->size = temp->width * temp->baseType->size;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
+    }
+    ;
+
+enum_specifier
+	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
+	| KEYWORD_ENUM IDENTIFIER
+	;
 
 enumerator_list
 	: enumerator
@@ -692,132 +1245,155 @@ enumerator
 	| IDENTIFIER ASSIGNMENT_OP constant_expression
 	;
 
-type_qualifier
-	: KEYWORD_CONST  { $$ = strdup("const"); }
-	| KEYWORD_VOLATILE { $$ = strdup("volatile"); }
-	;
-
 declarator
-	: pointer direct_declarator  {$$ = (char*) malloc(strlen($1)+strlen($2) + 2 );sprintf($$, "%s,%s", $1, $2);}
-	| direct_declarator { $$ = strdup($1); }
-    | BITWISE_AND_OP direct_declarator { 
-        $$ = (char*) malloc(strlen($2) + 2);
-        sprintf($$, "&%s", $2);
+	: pointer direct_declarator {
+        $$ = $2;
+    }
+    | direct_declarator {
+        $$ = $1;
     }
 	;
 
-direct_declarator
-	: IDENTIFIER { $$ = strdup($1); }  
-	| LEFT_PAREN declarator RIGHT_PAREN { $$ = $2; } 
-	| direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 2);
-		char *p="[";
-		strcpy(result,p);
-		strcat(result,$1);
-        $$ = result; 
-    }  
-	| direct_declarator LEFT_BRACKET RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 2);
-		char *p="[";
-		strcpy(result,p);
-		strcat(result,$1);
-        $$ = result; 
-    } 
-	| direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { $$ = $1; }
-	| direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { $$ = $1; }
-	| direct_declarator LEFT_PAREN RIGHT_PAREN { $$ = $1; }
-	;
+change_table
+    : %empty {
+        SymbolTable* temp;
+        if (currentSymbol->nestedTable == nullptr) {
+            char table_name[100];
+            snprintf(table_name, sizeof(table_name), "%s_t", 
+                     currentSymbol->id.c_str());
+            temp = new SymbolTable(table_name);
+            noOfSymbolTables++;
+            temp->parent = currentTable;
+            currentSymbol->nestedTable = temp;
+        
+            // Add function's nested table to parent's children
+            currentTable->childScopes.push_back(temp);
+        } else {
+            temp = currentSymbol->nestedTable;
+        }
 
-pointer
-	: MULTIPLY_OP { $$="*";}
-	| MULTIPLY_OP type_qualifier_list { $$ = "*";}
-	| MULTIPLY_OP pointer { $$ = (char*) malloc(strlen($2) + 2); sprintf($$, "*%s", $2);  }
-	| MULTIPLY_OP type_qualifier_list pointer {$$ = "*";}
-	; 
-
-type_qualifier_list
-	: type_qualifier
-	| type_qualifier_list type_qualifier
-	;
-
-parameter_type_list
-	: parameter_list
-	| parameter_list COMMA ELLIPSIS
-	;
-
-parameter_list
-	: parameter_declaration
-	| parameter_list COMMA parameter_declaration
-	;
-
-parameter_declarator
-    : pointer parameter_direct_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
-        sprintf($$, "%s%s", $1, $2);
-    }
-    | parameter_direct_declarator { 
-        $$ = strdup($1); 
-    }
-    | BITWISE_AND_OP parameter_direct_declarator { 
-        $$ = (char*) malloc(strlen($2) + 2);
-        sprintf($$, "&%s", $2);
+        
+        switchTable(currentSymbol->nestedTable);
     }
     ;
 
-parameter_direct_declarator
-    : IDENTIFIER { 
-        $$ = strdup($1); 
+direct_declarator
+    : IDENTIFIER {
+        // Check for redeclaration in current scope only
+        if (currentTable->findForRedeclaration($1->id)) {
+            yyerror(("Redefinition of variable: " + string($1->id)).c_str());
+            parse_errors++;
+            // Still add it to avoid cascade errors
+            $1 = currentTable->findAndAdd($1->id);
+        } else {
+            // Add to current scope
+            $1 = currentTable->findAndAdd($1->id);
+        }
+
+        if (currentType->isStruct && !currentType->isDefined) {
+            yyerror(("Use of undefined struct type for variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+
+        $1->symbolType = currentType;
+        if (isStatic) {
+            $1->isStatic = true;
+            isStatic = 0;
+        }
+
+        $$ = $1;
+        currentSymbol = $1;
     }
-    | parameter_direct_declarator LEFT_BRACKET constant_expression RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 10);
-        sprintf(result, "%s[]", $1);
-        $$ = result; 
-    }  
-    | parameter_direct_declarator LEFT_BRACKET RIGHT_BRACKET { 
-        char* result = (char*)malloc(strlen($1) + 10);
-        sprintf(result, "%s[]", $1);
-        $$ = result; 
-    } 
-    | parameter_direct_declarator LEFT_PAREN parameter_type_list RIGHT_PAREN { 
-        $$ = $1; 
+    | LEFT_PAREN declarator RIGHT_PAREN {
+        $$ = $2;
     }
-    | parameter_direct_declarator LEFT_PAREN identifier_list RIGHT_PAREN { 
-        $$ = $1; 
+    | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = $3;
+        temp->size = temp->width * temp->baseType->size;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        $$ = $1;
     }
-    | parameter_direct_declarator LEFT_PAREN RIGHT_PAREN { 
-        $$ = $1; 
+    | direct_declarator LEFT_PAREN change_table parameter_type_list RIGHT_PAREN {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        temp->argTypes = *($4);
+        temp->size = 1;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
     }
-    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN { 
-        $$ = (char*) malloc(strlen($3) + 5);
-        sprintf($$, "(*%s)", $3);
+    | direct_declarator LEFT_PAREN change_table RIGHT_PAREN {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        temp->size = 1;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
     }
-    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN parameter_type_list RIGHT_PAREN {
-        $$ = (char*) malloc(strlen($3) + 10);
-        sprintf($$, "(*%s)", $3);
+    ;
+
+
+pointer
+	: MULTIPLY_OP { 
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = currentType;
+        temp->isPointer = true;
+        temp->size = 4;
+        currentType = temp;
+        typeSet.insert(currentType);
     }
-    | LEFT_PAREN MULTIPLY_OP IDENTIFIER RIGHT_PAREN LEFT_PAREN RIGHT_PAREN {
-        $$ = (char*) malloc(strlen($3) + 10);
-        sprintf($$, "(*%s)", $3);
+	| MULTIPLY_OP pointer {
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = currentType;
+        temp->isPointer = true;
+        temp->size = 4;
+        currentType = temp;
+        typeSet.insert(currentType);
+    }
+	;
+
+parameter_type_list
+    : parameter_list
+    | parameter_list COMMA ELLIPSIS
+    ;
+
+parameter_list
+    : parameter_declaration {
+        vector<Type*>* temp = new vector<Type*>();
+        temp->push_back($1->symbolType);
+        $$ = temp;
+    }
+    | parameter_list COMMA parameter_declaration {
+        vector<Type*>* temp = $1;
+        temp->push_back($3->symbolType);
+        $$ = temp;
     }
     ;
 
 parameter_declaration
-    : declaration_specifiers parameter_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
-        sprintf($$, "%s %s", $1, $2);
+    : declaration_specifiers declarator {
+        $$ = $2;
     }
-    | declaration_specifiers abstract_declarator {
-        $$ = (char*) malloc(strlen($1) + strlen($2) + 2);
-        sprintf($$, "%s %s", $1, $2);
-    }
-    | declaration_specifiers {
-        $$ = strdup($1);
-    }
+    | declaration_specifiers
     ;
-identifier_list
-	: IDENTIFIER
-	| identifier_list COMMA IDENTIFIER
-	;
 
 type_name
 	: specifier_qualifier_list
@@ -843,55 +1419,104 @@ direct_abstract_declarator
 	;
 
 initializer
-	: assignment_expression
-	| LEFT_BRACE initializer_list RIGHT_BRACE
-	| LEFT_BRACE initializer_list COMMA RIGHT_BRACE
+	: assignment_expression {$$ = $1;}
 	;
 
-initializer_list
-    : initializer
-    | initializer_list COMMA initializer
-    | DOT IDENTIFIER ASSIGNMENT_OP initializer                    
-    | initializer_list COMMA DOT IDENTIFIER ASSIGNMENT_OP initializer  
-    | LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer  
-    | initializer_list COMMA LEFT_BRACKET constant_expression RIGHT_BRACKET ASSIGNMENT_OP initializer
-    ;
-
 statement
-	: labeled_statement
-	| compound_statement
-	| expression_statement
-	| selection_statement
-	| iteration_statement
-	| jump_statement
-    | error SEMICOLON
-    | using_declaration          
-    | using_directive          
-    | type_alias_declaration    
+	: labeled_statement {$$ = $1;}
+	| compound_statement {$$ = $1;}
+	| expression_statement {
+        $$ = new Statement();
+        $$->nextList = $1->nextList;
+    }
+	| selection_statement {$$ = $1;}
+	| iteration_statement {$$ = $1;}
+	| jump_statement {$$ = $1;}
+    | error SEMICOLON {$$ = new Statement(); yyclearin; yyerrok;}
 	;
 
 labeled_statement
-	: IDENTIFIER COLON statement
-	| KEYWORD_CASE constant_expression COLON statement
-	| KEYWORD_DEFAULT COLON statement
+	: IDENTIFIER COLON M statement {
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+        if (temp->labels.find($1->id) != temp->labels.end()) {
+            yyerror(("Redefinition of label: " + $1->id).c_str());
+            parse_errors++;
+        }
+        temp->labels[$1->id] = $3;
+        $$ = new Statement();
+    }
+	| KEYWORD_CASE constant_expression COLON M statement {
+        $$ = new Statement();
+        backpatch($2->trueList, $4);
+        backpatch($2->falseList, intermediateCode.size());
+        $$->nextList = $5->nextList;
+        $$->breakList = $5->breakList;
+    }
+	| KEYWORD_DEFAULT COLON statement {
+        $$ = new Statement();
+        $$->nextList = $3->nextList;
+    }
 	;
 
+block_item_list_optional
+    : %empty { $$ = new Statement(); intermediateCode.push_back(Code("", "", "nop")); }
+    | block_item_list { $$ = $1; intermediateCode.push_back(Code("", "", "nop")); }
+    ;
+
 block_item_list
-    : block_item
-    | block_item_list block_item
+    : block_item { $$ = $1; backpatch($1->nextList, intermediateCode.size()); }
+    | block_item_list M block_item {
+        $$ = $3;
+        $$->breakList = $1->breakList;
+        $$->breakList.merge($3->breakList);
+        $$->continueList = $1->continueList;
+        $$->continueList.merge($3->continueList);
+        // backpatch($1->nextList, $2);
+        backpatch($3->nextList, intermediateCode.size());
+    }
     ;
 
 block_item
-    : declaration
-    | statement
-    | using_declaration         
-    | using_directive          
-    | type_alias_declaration
+    : declaration { $$ = new Statement(); }
+    | statement { $$ = $1; }
+    | error RIGHT_BRACE { $$ = new Statement(); yyclearin; yyerrok; }
+    ;
+
+function_compound_statement
+    : LEFT_BRACE block_item_list_optional RIGHT_BRACE {
+        $$ = $2;
+    }
     ;
 
 compound_statement
-    : LEFT_BRACE RIGHT_BRACE
-    | LEFT_BRACE block_item_list RIGHT_BRACE
+    : LEFT_BRACE push_scope block_item_list_optional RIGHT_BRACE pop_scope {
+        $$ = $3;
+    }
+    ;
+
+push_scope
+    : %empty {
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "Block_%d", noOfSymbolTables++);
+        
+        SymbolTable* newScope = new SymbolTable(scope_name);
+        newScope->parent = currentTable;
+        
+        currentTable->childScopes.push_back(newScope);
+        
+        switchTable(newScope);
+    }
+    ;
+
+pop_scope
+    : %empty {
+        if (currentTable->parent != nullptr) {
+            switchTable(currentTable->parent);
+        }
+    }
     ;
 
 declaration_list
@@ -899,37 +1524,202 @@ declaration_list
 	| declaration_list declaration
 	;
 
-statement_list
-	: statement
-	| statement_list statement
-	;
-
 expression_statement
-	: SEMICOLON
-	| expression SEMICOLON
+	: SEMICOLON { $$ = new Expression(); }
+	| expression SEMICOLON { $$ = $1; }
 	;
 
-selection_statement
-	: KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement
-	| KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN statement KEYWORD_ELSE statement
-	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement
-	;
-
-iteration_statement
-    : KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN statement
-    | KEYWORD_DO statement KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON
-    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN expression_statement expression_statement expression RIGHT_PAREN statement
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement RIGHT_PAREN statement           
-    | KEYWORD_FOR LEFT_PAREN declaration expression_statement expression RIGHT_PAREN statement 
+N
+    : %empty {
+        $$ = new Statement();
+        list<int> temp = list<int>(1, intermediateCode.size());
+        $$->nextList = temp;
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
     ;
 
+selection_statement
+	: KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN M statement N %prec THEN {
+        if (!($3->isBool)) {
+            yyerror("Condition in if statement must be boolean.");
+            parse_errors++;
+        }
+        
+        $$ = new Statement();
+        backpatch($3->trueList, $5);
+        $$->nextList = $3->falseList;
+        $$->nextList.merge($7->nextList);
+        $$->nextList.merge($6->nextList);
+        $$->breakList = $6->breakList;
+        $$->continueList = $6->continueList;
+    }
+	| KEYWORD_IF LEFT_PAREN expression RIGHT_PAREN M statement N KEYWORD_ELSE M statement {
+        if (!($3->isBool)) {
+            yyerror("Condition in if statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        backpatch($3->trueList, $5);
+        backpatch($3->falseList, $9);
+        $$->nextList = $6->nextList;
+        $$->nextList.merge($10->nextList);
+        $$->nextList = $7->nextList;
+        $$->breakList = $6->breakList;
+        $$->breakList.merge($10->breakList);
+        $$->continueList = $6->continueList;
+        $$->continueList.merge($10->continueList);
+    }
+	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement {
+        if (!($3->type->isInt())) {
+            yyerror("Condition in switch statement must be of integer or char type.");
+            parse_errors++;
+        }
+
+        $$ = $5;
+        for (auto it = intermediateCode.begin(); it != intermediateCode.end(); ++it) {
+            if (it->arg1 == "@case") {
+                it->arg1 = $3->place->id;
+            }
+        }
+        backpatch($5->breakList, intermediateCode.size());
+    }
+	;
+
+expression_semicolon
+    : expression SEMICOLON { $$ = $1; }
+    ;
+
+iteration_statement
+	: KEYWORD_WHILE LEFT_PAREN M expression RIGHT_PAREN M statement {
+        if (!($4->isBool)) {
+            yyerror("Condition in while statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        backpatch($7->nextList, $3);
+        backpatch($4->trueList, $6);
+        $$->nextList = $4->falseList;
+        intermediateCode.push_back(Code(to_string($3), "", "goto"));
+        backpatch($7->breakList, intermediateCode.size());
+        backpatch($7->continueList, $3);
+    }
+    | KEYWORD_UNTIL LEFT_PAREN M expression RIGHT_PAREN M statement {
+        if (!($4->isBool)) {
+            yyerror("Condition in until statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        backpatch($7->nextList, $3);
+        backpatch($4->falseList, $6);
+        $$->nextList = $4->trueList;
+        intermediateCode.push_back(Code(to_string($3), "", "goto"));
+        backpatch($7->breakList, intermediateCode.size());
+        backpatch($7->continueList, $3);
+    }
+	| KEYWORD_DO M statement M KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON {
+        if (!($7->isBool)) {
+            yyerror("Condition in do while statement must be boolean.");
+            parse_errors++;
+        }
+
+        $$ = new Statement();
+        $$->nextList = $7->falseList;
+
+        backpatch($7->trueList, $2);
+        backpatch($3->nextList, $4);
+        backpatch($3->breakList, intermediateCode.size());
+        backpatch($3->continueList, $4);
+    }
+	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon RIGHT_PAREN M statement {
+        if (!($5->isBool)) {
+            yyerror("Condition in for statement must be boolean.");
+            parse_errors++;
+        }
+
+        intermediateCode.push_back(Code(to_string($4), "", "goto"));
+
+        $$ = new Statement();
+        $$->nextList = $5->falseList;
+
+        backpatch($5->trueList, $7);
+        backpatch($8->nextList, $4);
+        backpatch($8->breakList, intermediateCode.size());
+        backpatch($8->continueList, $4);
+    }
+	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon M expression N RIGHT_PAREN M statement {
+        if (!($5->isBool)) {
+            yyerror("Condition in for statement must be boolean.");
+            parse_errors++;
+        }
+
+        intermediateCode.push_back(Code(to_string($6), "", "goto"));
+
+        $$ = new Statement();
+        $$->nextList = $5->falseList;
+
+        backpatch($5->trueList, $10);
+        backpatch($8->nextList, $4);
+        backpatch($11->nextList, $6);
+        backpatch($11->breakList, intermediateCode.size());
+        backpatch($11->continueList, $6);
+    }
+	;
+
 jump_statement
-	: KEYWORD_GOTO IDENTIFIER SEMICOLON
-	| KEYWORD_CONTINUE SEMICOLON
-	| KEYWORD_BREAK SEMICOLON
-	| KEYWORD_RETURN SEMICOLON
-	| KEYWORD_RETURN expression SEMICOLON
+	: KEYWORD_GOTO IDENTIFIER SEMICOLON {
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+        temp->gotos[$2->id] = intermediateCode.size();
+        intermediateCode.push_back(Code("", "", "goto"));
+        $$ = new Statement();
+    }
+	| KEYWORD_CONTINUE SEMICOLON {
+        $$ = new Statement();
+        list<int> temp = list<int>(1, intermediateCode.size());
+        $$->continueList = temp;
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+	| KEYWORD_BREAK SEMICOLON {
+        $$ = new Statement();
+        list<int> temp = list<int>(1, intermediateCode.size());
+        $$->breakList = temp;
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+	| KEYWORD_RETURN SEMICOLON {
+        $$ = new Statement();
+        intermediateCode.push_back(Code("", "", "return"));
+
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+
+        Type* returnType = globalTable->lookup(currentTable->id.substr(0, currentTable->id.size() - 2))->symbolType->baseType;
+        if (!(returnType->isPrimitive && returnType->primitiveType == VOID_T)) {
+            yyerror("Cannot return empty value in non-void function.");
+            parse_errors++;
+        }
+    }
+	| KEYWORD_RETURN expression SEMICOLON {
+        $$ = new Statement();
+        intermediateCode.push_back(Code($2->place->id, "", "return"));
+
+        SymbolTable* temp = currentTable;
+        while (temp->parent->id != "Global") {
+            temp = temp->parent;
+        }
+
+        Type* returnType = globalTable->lookup(currentTable->id.substr(0, currentTable->id.size() - 2))->symbolType->baseType;
+        if (!(*returnType == *($2->type))) {
+            yyerror("Cannot return value of different type in function.");
+            parse_errors++;
+        }
+    }
 	;
 
 translation_unit
@@ -940,252 +1730,28 @@ translation_unit
 external_declaration
 	: function_definition
 	| declaration
-    | class_specifier SEMICOLON    
-    | namespace_definition                  
-    | using_declaration                     
-    | using_directive                       
-    | type_alias_declaration                  
 	;
-using_declaration
-    : KEYWORD_USING qualified_name SEMICOLON {
-        char *using_type = (char*)malloc(strlen($2) + 20);
-        sprintf(using_type, "using %s", $2);
-        add_symbol($2, using_type);
-        $$ = using_type;
-    }
-    ;
-
-using_directive
-    : KEYWORD_USING KEYWORD_NAMESPACE qualified_name SEMICOLON {
-        char *using_ns = (char*)malloc(strlen($3) + 30);
-        sprintf(using_ns, "using namespace %s", $3);
-        add_symbol($3, using_ns);
-        $$ = using_ns;
-    }
-    ;
-
-type_alias_declaration
-    : KEYWORD_USING IDENTIFIER ASSIGNMENT_OP type_name SEMICOLON {
-        add_typedef($2, $4);
-        char *alias_type = (char*)malloc(strlen($2) + strlen($4) + 20);
-        sprintf(alias_type, "type alias %s = %s", $2, $4);
-        fprintf(output_file, "Type alias: %s -> %s\n", $2, $4);
-        $$ = alias_type;
-    }
-    ;
-
-qualified_name
-    : any_identifier {
-        $$ = $1;
-    }
-    | qualified_name SCOPE any_identifier {
-        $$ = (char*)malloc(strlen($1) + strlen($3) + 3);
-        sprintf($$, "%s::%s", $1, $3);
-    }
-    ;
-
-namespace_definition
-    : KEYWORD_NAMESPACE any_identifier LEFT_BRACE namespace_body RIGHT_BRACE {
-        add_symbol($2, "namespace");
-        $$ = strdup("namespace");
-    }
-    | KEYWORD_NAMESPACE LEFT_BRACE namespace_body RIGHT_BRACE {
-        $$ = strdup("anonymous_namespace");
-    }
-    ;
-
-namespace_body
-    : /* empty */ {
-        $$ = strdup("");
-    }
-    | namespace_body_list {
-        $$ = $1;
-    }
-    ;
-
-namespace_body_list
-    : external_declaration {
-        $$ = $1;
-    }
-    | namespace_body_list external_declaration {
-        $$ = $1; 
-    }
-    ;
 
 function_definition
-	: declaration_specifiers declarator declaration_list compound_statement {add_symbol($2,"function");}
-	| declaration_specifiers declarator compound_statement {$$ = (char*) malloc(strlen($1) + strlen("function") + 1);sprintf($$, "%s function", $1); add_symbol($2,$$ );}
-	| declarator declaration_list compound_statement {add_symbol($1,"function");}
-	| declarator compound_statement {add_symbol($1,"function");}
-	;
-
-class_specifier
-    : KEYWORD_CLASS IDENTIFIER LEFT_BRACE class_member_list RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);    
-        $$ = strdup("class");
+    : declaration_specifiers declarator declaration_list change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
-    | KEYWORD_CLASS IDENTIFIER LEFT_BRACE RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);    
-        $$ = strdup("class");
+    | declaration_specifiers declarator change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
-    | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE class_member_list RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);    
-        $$ = strdup("class");
+    | declarator declaration_list change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
-    | KEYWORD_CLASS IDENTIFIER COLON base_class_list LEFT_BRACE RIGHT_BRACE {
-        add_symbol($2, "class");
-        add_class_name($2);   
-        $$ = strdup("class");
-    }
-    | KEYWORD_CLASS IDENTIFIER {
-        add_symbol($2, "class");
-        add_class_name($2);   
-        $$ = strdup("class");
+    | declarator change_table function_compound_statement {
+        switchTable(currentTable->parent);
     }
     ;
-
-class_member_list
-    : class_member {
-        $$ = $1;
-    }
-    | class_member_list class_member {
-        $$ = $1;  
-    }
-    ;
-
-class_member
-    : access_specifier COLON {
-        $$ = strdup("access_specifier");
-    }
-    | member_declaration {
-        $$ = $1; 
-    }
-    | declaration {
-        $$ = $1;  
-    }
-    ;
-
-access_specifier
-    : KEYWORD_PUBLIC {
-        $$ = strdup("public");
-    }
-    | KEYWORD_PRIVATE {
-        $$ = strdup("private");
-    }
-    | KEYWORD_PROTECTED {
-        $$ = strdup("protected");
-    }
-    ;
-
-member_declaration
-    : declaration {
-        $$ = $1;
-    }
-    | function_definition {
-        $$ = $1;
-    }
-    | constructor_declaration {
-        $$ = $1;
-    }
-    ;
-
-constructor_declaration
-    : IDENTIFIER LEFT_PAREN parameter_type_list RIGHT_PAREN constructor_initializer_list_opt compound_statement {
-        char *constructor_type = (char*)malloc(strlen($1) + 20);
-        sprintf(constructor_type, "%s constructor", $1);
-        add_symbol($1, constructor_type);
-        $$ = constructor_type;
-    }
-    | IDENTIFIER LEFT_PAREN RIGHT_PAREN constructor_initializer_list_opt compound_statement {
-        char *constructor_type = (char*)malloc(strlen($1) + 20);
-        sprintf(constructor_type, "%s constructor", $1);
-        add_symbol($1, constructor_type);
-        $$ = constructor_type;
-    }
-    ;
-
-constructor_initializer_list_opt
-    : /* empty */ {
-        $$ = strdup("");
-    }
-    | COLON constructor_initializer_list {
-        $$ = $2;
-    }
-    ;
-
-constructor_initializer_list
-    : constructor_initializer {
-        $$ = $1;
-    }
-    | constructor_initializer_list COMMA constructor_initializer {
-        $$ = $1;  
-    }
-    ;
-
-constructor_initializer
-    : any_identifier LEFT_PAREN expression RIGHT_PAREN {
-        $$ = strdup("member_initializer");
-    }
-    | any_identifier LEFT_PAREN argument_expression_list RIGHT_PAREN {
-        $$ = strdup("member_initializer");
-    }
-    | any_identifier LEFT_PAREN RIGHT_PAREN {
-        $$ = strdup("member_initializer");
-    }
-    ;
-
-base_class_list
-    : base_class
-    | base_class_list COMMA base_class
-    ;
-
-any_identifier
-    : IDENTIFIER
-    | TYPE_NAME   /* Add this line */
-    ;
-
-base_class
-    : access_specifier any_identifier
-    | any_identifier
-    ;
-
-
-
-destructor_declaration
-    : LOGICAL_NOT_OP IDENTIFIER LEFT_PAREN RIGHT_PAREN compound_statement {
-        char *destructor_type = (char*)malloc(strlen($2) + 20);
-        sprintf(destructor_type, "%s destructor", $2);
-        add_symbol($2, destructor_type);
-    }
-    ;
-
-namespace_definition
-    : KEYWORD_NAMESPACE IDENTIFIER LEFT_BRACE translation_unit RIGHT_BRACE {
-        add_symbol($2, "namespace");
-    }
-    | KEYWORD_NAMESPACE LEFT_BRACE translation_unit RIGHT_BRACE
-    ;
-
-using_declaration
-    : KEYWORD_USING IDENTIFIER SEMICOLON {
-        add_symbol($2, "using declaration");
-    }
-    | KEYWORD_USING KEYWORD_NAMESPACE IDENTIFIER SEMICOLON {
-        add_symbol($3, "using namespace");
-    }
-    ;
-
-
-
 
 %%
 
+/* ===== Helpers & driver ===== */
 void yyerror(const char *message) {
-    fprintf(error_file, "Error on line %d: %s\n", yylineno, message);
-    parse_errors++;
+    fprintf(error_file, "Error at line %d: %s\n", yylineno, message);
 }
 
 int main(int argc, char* argv[]) {
@@ -1193,21 +1759,32 @@ int main(int argc, char* argv[]) {
         printf("Usage: %s <input file> <output file> <error file>\n", argv[0]);
         return 1;
     }
+    
     yyin = fopen(argv[1], "r");
     output_file = fopen(argv[2], "w");
     error_file = fopen(argv[3], "w");
-    
-    if (!yyin || !output_file || !error_file) {
+    IR_file = fopen(argv[4], "w");
+    /* debug_file = fopen(argv[4], "w"); */
+
+    if (!yyin || !output_file || !error_file || !IR_file) {
         printf("Error opening files\n");
         return 1;
     }
+
+    globalTable = new SymbolTable("Global");
+    currentTable = globalTable;
+    currentSymbol = new Symbol("");
     
     yyparse();
-	display_symbol_table();
+
+    printSymbolTable(globalTable, output_file);
+    printIntermediateCode(intermediateCode, IR_file);
 
     fclose(yyin);
     fclose(output_file);
     fclose(error_file);
+    fclose(IR_file);
+    /* fclose(debug_file); */
     
     return 0;
 }

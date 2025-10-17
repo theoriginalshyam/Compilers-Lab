@@ -1,0 +1,25 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (5):
+  - id: test_initialization  type: void()  size: 1
+  - id: test_initialization_t_initialized_var_static_0  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: test_initialization_t_uninitialized_var_static_1  type: int  size: 4  [static]
+  - id: test_multiple_calls  type: void()  size: 1
+  - id: test_multiple_calls_t_counter_static_2  type: int  size: 4  [static]  [initialized]  init: "initialized"
+
+SymbolTable: test_initialization_t
+  Parent: Global
+  Symbols (5):
+  - id: initialized_var  type: int  size: 4  [static]  mangled: test_initialization_t_initialized_var_static_0
+  - id: test_initialization_t$temp_1  type: int  size: 4  init: "42"
+  - id: uninitialized_var  type: int  size: 4  [static]  mangled: test_initialization_t_uninitialized_var_static_1
+  - id: test_initialization_t$temp_3  type: int  size: 4
+  - id: test_initialization_t$temp_4  type: int  size: 4  init: "10"
+
+SymbolTable: test_multiple_calls_t
+  Parent: Global
+  Symbols (3):
+  - id: counter  type: int  size: 4  [static]  mangled: test_multiple_calls_t_counter_static_2
+  - id: test_multiple_calls_t$temp_1  type: int  size: 4  init: "0"
+  - id: test_multiple_calls_t$temp_2  type: int  size: 4
+

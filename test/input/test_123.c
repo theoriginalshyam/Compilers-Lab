@@ -1,3 +1,8 @@
-int main(){
-    const char* s = "";
+float f(int x, int y) {
+    z = x + y;
+    return ++z;
+}
+
+int main() {
+    
 }

@@ -1,0 +1,12 @@
+0: test_initialization_t$temp_1 = 42
+1: initialized_var = test_initialization_t$temp_1
+2: test_initialization_t$temp_3 = initialized_var
+3: initialized_var = initialized_var + 1
+4: test_initialization_t$temp_4 = 10
+5: uninitialized_var = test_initialization_t$temp_4
+6: nop
+7: test_multiple_calls_t$temp_1 = 0
+8: counter = test_multiple_calls_t$temp_1
+9: test_multiple_calls_t$temp_2 = counter
+10: counter = counter + 1
+11: nop

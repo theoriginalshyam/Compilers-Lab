@@ -14,24 +14,25 @@ We are implementing a **toy compiler** named **Shoot! Not Another C Compiler (SN
 - **Three Address Code (TAC)**
 - **MIPS Assembly**
 
-Currently, we have implemented the **lexer** component and the **parser**.  
-The project will progressively expand to include the semantic analyzer, code generation, and optimization phases.
+Currently, we have implemented the **lexer** component.  
+The project will progressively expand to include the parser, semantic analyzer, code generation, and optimization phases.
 
 ---
 
 ## How to Run
 1. Compile using:
    ```bash
-   make compile
+   make
    ```
-2. If you want to run all tests in test/input/ folder:
+2. Give execution permission to the script:
    ```bash
-   make run-tests
+   chmod +x run.sh
    ```
-3. To clean all compiled files and begin again
+3. Run the lexer:
    ```bash
-   make clean
+   ./run.sh
    ```
+
 ---
 
 ## Implemented Features (Lexer)

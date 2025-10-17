@@ -14,21 +14,21 @@ class base{
 };
 
 class derived : public base{
-    char* ss;
+    string ss;
     int tp;
     public :
-    derived(int x,int y,int tp,char* s)
+    derived(int x,int y,int tp,string s)
     : base(x,y),tp(tp),ss(s){}
     void printing_der()
     {
         cout<<"curr in derived class\n";
     }
 };
-// int main()
-// {
-//     int a=2,b=3,tp=10;
-//     string str="Tanay";
-//     base tanay(a,b);
-//     derived der(a,b,tp,str);
-//     der->printing_der;
-// }
+int main()
+{
+    int a=2,b=3,tp=10;
+    string str="Tanay";
+    base tanay(a,b);
+    derived der(a,b,tp,str);
+    der->printing_der;
+}

@@ -1,0 +1,8 @@
+0: Block_1$temp_1 = 2
+1: count = Block_1$temp_1
+2: Block_1$temp_2 = count
+3: count = count + 1
+4: Block_1$temp_4 = cnt
+5: cnt = cnt + 1
+6: nop
+7: nop

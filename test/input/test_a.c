@@ -1,4 +1,12 @@
-int main(){
-int a = 8;
-int* pt = &a;
-}
+int* a;
+int b;
+int c;
+int ***d;
+int e[][][];
+int f;
+
+
+int x;
+int y;
+
+int *p[];
