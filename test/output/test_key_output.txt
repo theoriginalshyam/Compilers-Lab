@@ -1,4 +1,0 @@
-SymbolTable: Global
-  Parent: NULL
-  Symbols (0):
-
