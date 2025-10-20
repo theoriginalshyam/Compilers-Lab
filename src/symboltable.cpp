@@ -171,7 +171,7 @@ bool SymbolTable::findForRedeclaration(const string& name) {
             return true;  
         }
     }
-    return false;  
+    return false;
 }
 
 Type* SymbolTable::findStruct(const string& name) {
@@ -185,7 +185,7 @@ Type* SymbolTable::findStruct(const string& name) {
 }
 
 Symbol* SymbolTable::generateTemp(Type* t, string initialValue) {
-    string id = currentTable->id + "$temp_" + to_string(currentTable->table.size());
+    string id = currentTable->id + "$t" + to_string(currentTable->table.size());
     Symbol* tempSym = new Symbol(id);
     tempSym->symbolType = t;
     tempSym->initialValue = initialValue;
@@ -197,6 +197,7 @@ Symbol* SymbolTable::generateTemp(Type* t, string initialValue) {
 void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) {
     int count = 0;
     for (const Code& code : intermediateCode) {
+        if (code.opcode == "label") fprintf(IR_file, "\n");
         fprintf(IR_file, "%d: ", count++);
         if (code.opcode == "goto") {
             fprintf(IR_file, "goto %s\n", code.res.c_str());
@@ -207,6 +208,12 @@ void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) 
             fprintf(IR_file, "nop\n");
         } else if (code.opcode == "return") {
             fprintf(IR_file, "return %s\n", code.res.c_str());
+        } else if (code.opcode == "call") {
+            fprintf(IR_file, "%s = call %s, %s\n", code.res.c_str(), code.arg1.c_str(), code.arg2.c_str());
+        } else if (code.opcode == "param") {
+            fprintf(IR_file, "param %s\n", code.res.c_str());
+        } else if (code.opcode == "label") {
+            fprintf(IR_file, "%s:\n", code.res.c_str());
         } else if (code.arg2 == "computer" && code.opcode == "computer") {
             fprintf(IR_file, "%s = %s\n", code.res.c_str(), code.arg1.c_str());
         } else if (code.arg2 == "computer") {
@@ -351,3 +358,8 @@ void backpatch(list<int>& lst, int target) {
     }
 }
 
+list<int> merge(const list<int>& l1, const list<int>& l2) {
+    list<int> result = l1;
+    for (int x : l2) result.push_back(x);
+    return result;
+}

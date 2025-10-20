@@ -1,0 +1,14 @@
+
+0: main:
+1: main_t$t2 = 2
+2: param main_t$t2
+3: main_t$t3 = 3
+4: param main_t$t3
+5: x = main_t$t4
+6: y = mathlib
+7: z = advanced
+8: main_t$t9 = 42
+9: add = main_t$t9
+10: main_t$t10 = z + add
+11: return main_t$t10
+12: nop

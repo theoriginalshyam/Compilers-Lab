@@ -84,15 +84,14 @@ extern vector<Code> intermediateCode;
 
 %right THEN KEYWORD_ELSE
 
-%type <params> argument_expression_list
 %type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
 %type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
-%type <expression> logical_or_expression conditional_expression assignment_expression expression_statement constant_expression
-%type <stmt> statement labeled_statement compound_statement function_compound_statement selection_statement iteration_statement jump_statement block_item block_item_list block_item_list_optional N
+%type <expression> logical_or_expression conditional_expression assignment_expression expression_statement case_expression constant_expression
+%type <stmt> statement labeled_statement case_statement case_statement_list compound_statement function_compound_statement selection_statement iteration_statement jump_statement block_item block_item_list block_item_list_optional N
 %type <type> pointer
 %type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
 %type <expression> postfix_expression unary_expression cast_expression initializer expression_semicolon
-%type <paramTypes> parameter_type_list parameter_list
+%type <paramTypes> parameter_type_list parameter_list argument_expression_list
 %type <string_value> assignment_operator unary_operator
 %type <instruction> M
 
@@ -118,7 +117,7 @@ extern vector<Code> intermediateCode;
 
 primary_expression
     : IDENTIFIER {
-        if ((currentTable->lookup($1->id) == nullptr) && ($1->id != "printf") && ($1->id != "scanf")) {
+        if ((currentTable->lookup($1->id) == nullptr)) {
             yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
             parse_errors++;
         }
@@ -234,8 +233,64 @@ postfix_expression
 
         $$->place = temp3;
     }
-    | postfix_expression LEFT_PAREN RIGHT_PAREN
-    | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN
+    | postfix_expression LEFT_PAREN RIGHT_PAREN {
+        if (!($1->type->isFunction)) {
+            yyerror("Function call requires function type.");
+            parse_errors++;
+
+            $$ = new Expression();
+            $$->place = currentTable->generateTemp($1->type, "");
+            $$->isLvalue = false;
+            Type* tempType = new Type(); tempType->isPrimitive = true; tempType->primitiveType = INT_T; tempType->size = 4;
+            $$->type = tempType;
+            $$->isBool = false;
+        } else {
+            $$ = new Expression();
+            $$->place = currentTable->generateTemp($1->type->baseType, "");
+            $$->type = $1->type->baseType;
+            $$->isBool = false;
+            $$->isLvalue = false;
+
+            if (($1->type->argTypes).size() != 0) {
+                yyerror("Function call argument count mismatch.");
+                parse_errors++;
+            }
+
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", to_string(0)));
+        }
+    }
+    | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN {
+        if (!($1->type->isFunction)) {
+            yyerror("Function call requires function type.");
+            parse_errors++;
+
+            $$ = new Expression();
+            $$->place = currentTable->generateTemp($1->type, "");
+            $$->isLvalue = false;
+            Type* tempType = new Type(); tempType->isPrimitive = true; tempType->primitiveType = INT_T; tempType->size = 4;
+            $$->type = tempType;
+            $$->isBool = false;
+        } else {
+            $$ = new Expression();
+            $$->place = currentTable->generateTemp($1->type->baseType, "");
+            $$->type = $1->type->baseType;
+            $$->isBool = false;
+            $$->isLvalue = false;
+
+            if (($1->type->argTypes).size() != $3->size()) {
+                yyerror("Function call argument count mismatch.");
+                parse_errors++;
+            }
+
+            for (int i = 0; i < min($3->size(), ($1->type->argTypes).size()); i++) {
+                if (!(*((*($3))[i]) == *(($1->type->argTypes)[i]))) {
+                    yyerror(("Function call argument type mismatch at position " + to_string(i + 1)).c_str());
+                }
+            }
+
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", to_string($3->size())));
+        }
+    }
     | postfix_expression DOT IDENTIFIER {
         if (!($1->type->isStruct)) {
             yyerror("Member access requires a struct type.");
@@ -289,8 +344,16 @@ postfix_expression
     ;
 
 argument_expression_list
-    : assignment_expression
-    | argument_expression_list COMMA assignment_expression
+    : assignment_expression {
+        $$ = new vector<Type*>();
+        $$->push_back($1->type);
+        intermediateCode.push_back(Code($1->place->id, "", "param", ""));
+    }
+    | argument_expression_list COMMA assignment_expression {
+        $$ = $1;
+        $$->push_back($3->type);
+        intermediateCode.push_back(Code($3->place->id, "", "param", ""));
+    }
     ;
 
 unary_expression
@@ -338,8 +401,9 @@ unary_expression
                 parse_errors++;
             }
             Symbol* temp = currentTable->generateTemp($2->type, "");
-            intermediateCode.push_back(Code(temp->id, "0", "-", $2->place->id));
-            
+            string opcode = $2->type->isIntInt() ? "-" : "-f";
+            intermediateCode.push_back(Code(temp->id, "0", opcode, $2->place->id));
+
             $$ = new Expression();
             $$->place = temp;
             $$->type = $2->type;
@@ -403,7 +467,6 @@ unary_expression
             $$->place = temp5;
             $$->type = temp5->symbolType;
             $$->isLvalue = true;
-            break;
         }
     }
     | KEYWORD_SIZEOF unary_expression
@@ -951,8 +1014,7 @@ logical_and_expression
 
         backpatch($1->trueList, $3);
         $$->trueList = $4->trueList;
-        $$->falseList = $1->falseList;
-        $$->falseList.merge($4->falseList);
+        $$->falseList = merge($1->falseList, $4->falseList);
 
         $$->place = new Symbol("garbage");
     }
@@ -977,8 +1039,7 @@ logical_or_expression
 
         backpatch($1->falseList, $3);
         $$->falseList = $4->falseList;
-        $$->trueList = $1->trueList;
-        $$->trueList.merge($4->trueList);
+        $$->trueList = merge($1->trueList, $4->trueList);
 
         $$->place = new Symbol("garbage");
     }
@@ -1324,6 +1385,7 @@ direct_declarator
         temp->isPrimitive = false;
         temp->baseType = $1->symbolType;
         temp->isFunction = true;
+        temp->isDefined = false;
         temp->argTypes = *($4);
         temp->size = 1;
         $1->symbolType = temp;
@@ -1338,6 +1400,7 @@ direct_declarator
         temp->isPrimitive = false;
         temp->baseType = $1->symbolType;
         temp->isFunction = true;
+        temp->isDefined = false;
         temp->size = 1;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
@@ -1445,10 +1508,14 @@ labeled_statement
             yyerror(("Redefinition of label: " + $1->id).c_str());
             parse_errors++;
         }
-        temp->labels[$1->id] = $3;
+        temp->labels[$1->id] = $3; 
         $$ = new Statement();
     }
-	| KEYWORD_CASE constant_expression COLON M statement {
+    | case_statement { $$ = $1;}
+
+
+case_statement
+    : KEYWORD_CASE case_expression COLON M statement {
         $$ = new Statement();
         backpatch($2->trueList, $4);
         backpatch($2->falseList, intermediateCode.size());
@@ -1461,6 +1528,29 @@ labeled_statement
     }
 	;
 
+case_expression
+    : constant_expression {
+        if (!($1->type->isInt())) {
+            yyerror("Case expression must be of integer or char type.");
+            parse_errors++;
+        }
+
+        string temp = "gar$";
+        if ($1->type->isInt()) {
+            if ($1->type->isIntInt())
+                temp = "int$";
+            else
+                temp = "cha$";
+        }
+
+        $$ = $1;
+        $$->trueList = list<int>(1, intermediateCode.size());
+        intermediateCode.push_back(Code("", "@case", "==", temp + $1->place->id));
+        $$->falseList = list<int>(1, intermediateCode.size());
+        intermediateCode.push_back(Code("", "", "goto"));
+    }
+    ;
+
 block_item_list_optional
     : %empty { $$ = new Statement(); intermediateCode.push_back(Code("", "", "nop")); }
     | block_item_list { $$ = $1; intermediateCode.push_back(Code("", "", "nop")); }
@@ -1470,10 +1560,9 @@ block_item_list
     : block_item { $$ = $1; backpatch($1->nextList, intermediateCode.size()); }
     | block_item_list M block_item {
         $$ = $3;
-        $$->breakList = $1->breakList;
-        $$->breakList.merge($3->breakList);
-        $$->continueList = $1->continueList;
-        $$->continueList.merge($3->continueList);
+        $$->breakList = merge($1->breakList, $3->breakList);
+        $$->continueList = merge($1->continueList, $3->continueList);
+        $$->nextList = $3->nextList;
         // backpatch($1->nextList, $2);
         backpatch($3->nextList, intermediateCode.size());
     }
@@ -1547,9 +1636,7 @@ selection_statement
         
         $$ = new Statement();
         backpatch($3->trueList, $5);
-        $$->nextList = $3->falseList;
-        $$->nextList.merge($7->nextList);
-        $$->nextList.merge($6->nextList);
+        $$->nextList = merge($6->nextList, merge($3->falseList, $7->nextList));
         $$->breakList = $6->breakList;
         $$->continueList = $6->continueList;
     }
@@ -1562,29 +1649,51 @@ selection_statement
         $$ = new Statement();
         backpatch($3->trueList, $5);
         backpatch($3->falseList, $9);
-        $$->nextList = $6->nextList;
-        $$->nextList.merge($10->nextList);
-        $$->nextList = $7->nextList;
-        $$->breakList = $6->breakList;
-        $$->breakList.merge($10->breakList);
-        $$->continueList = $6->continueList;
-        $$->continueList.merge($10->continueList);
+        $$->nextList = merge($6->nextList, merge($10->nextList, $7->nextList));
+        $$->breakList = merge($6->breakList, $10->breakList);
+        $$->continueList = merge($6->continueList, $10->continueList);
     }
-	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN statement {
+	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN LEFT_BRACE case_statement_list RIGHT_BRACE {
         if (!($3->type->isInt())) {
             yyerror("Condition in switch statement must be of integer or char type.");
             parse_errors++;
         }
 
-        $$ = $5;
+        string temp = "gar$";
+        if ($3->type->isInt()) {
+            if ($3->type->isIntInt())
+                temp = "int$";
+            else
+                temp = "cha$";
+        }
+
+        $$ = $6;
         for (auto it = intermediateCode.begin(); it != intermediateCode.end(); ++it) {
             if (it->arg1 == "@case") {
+                if (temp != it->arg2.substr(0, 4)) {
+                    yyerror("Type mismatch in switch-case statement.");
+                    parse_errors++;
+                }
+                it->arg2 = it->arg2.substr(4);
                 it->arg1 = $3->place->id;
             }
         }
-        backpatch($5->breakList, intermediateCode.size());
+
+        $$->nextList.merge($6->breakList);
     }
 	;
+
+case_statement_list
+    : case_statement {
+        $$ = $1;
+    }
+    | case_statement_list case_statement {
+        $$ = new Statement();
+        $$->nextList = merge($1->nextList, $2->nextList);
+        $$->breakList = merge($1->breakList, $2->breakList);
+        $$->continueList = merge($1->continueList, $2->continueList);
+    }
+    ;
 
 expression_semicolon
     : expression SEMICOLON { $$ = $1; }
@@ -1600,9 +1709,8 @@ iteration_statement
         $$ = new Statement();
         backpatch($7->nextList, $3);
         backpatch($4->trueList, $6);
-        $$->nextList = $4->falseList;
         intermediateCode.push_back(Code(to_string($3), "", "goto"));
-        backpatch($7->breakList, intermediateCode.size());
+        $$->nextList = merge($4->falseList, $7->breakList);
         backpatch($7->continueList, $3);
     }
     | KEYWORD_UNTIL LEFT_PAREN M expression RIGHT_PAREN M statement {
@@ -1614,9 +1722,8 @@ iteration_statement
         $$ = new Statement();
         backpatch($7->nextList, $3);
         backpatch($4->falseList, $6);
-        $$->nextList = $4->trueList;
         intermediateCode.push_back(Code(to_string($3), "", "goto"));
-        backpatch($7->breakList, intermediateCode.size());
+        $$->nextList = merge($4->trueList, $7->breakList);
         backpatch($7->continueList, $3);
     }
 	| KEYWORD_DO M statement M KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON {
@@ -1626,11 +1733,10 @@ iteration_statement
         }
 
         $$ = new Statement();
-        $$->nextList = $7->falseList;
 
         backpatch($7->trueList, $2);
         backpatch($3->nextList, $4);
-        backpatch($3->breakList, intermediateCode.size());
+        $$->nextList = merge($7->falseList, $3->breakList);
         backpatch($3->continueList, $4);
     }
 	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon RIGHT_PAREN M statement {
@@ -1642,11 +1748,10 @@ iteration_statement
         intermediateCode.push_back(Code(to_string($4), "", "goto"));
 
         $$ = new Statement();
-        $$->nextList = $5->falseList;
 
         backpatch($5->trueList, $7);
         backpatch($8->nextList, $4);
-        backpatch($8->breakList, intermediateCode.size());
+        $$->nextList = merge($5->falseList, $8->breakList);
         backpatch($8->continueList, $4);
     }
 	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon M expression N RIGHT_PAREN M statement {
@@ -1658,12 +1763,11 @@ iteration_statement
         intermediateCode.push_back(Code(to_string($6), "", "goto"));
 
         $$ = new Statement();
-        $$->nextList = $5->falseList;
 
         backpatch($5->trueList, $10);
         backpatch($8->nextList, $4);
         backpatch($11->nextList, $6);
-        backpatch($11->breakList, intermediateCode.size());
+        $$->nextList = merge($11->breakList, $5->falseList);
         backpatch($11->continueList, $6);
     }
 	;
@@ -1732,17 +1836,59 @@ external_declaration
 	| declaration
 	;
 
+add_function_label
+    : %empty {
+        intermediateCode.push_back(Code(currentSymbol->id, "", "label", ""));
+    }
+    ;
+
 function_definition
-    : declaration_specifiers declarator declaration_list change_table function_compound_statement {
+    : declaration_specifiers declarator declaration_list add_function_label change_table function_compound_statement {
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+
         switchTable(currentTable->parent);
     }
-    | declaration_specifiers declarator change_table function_compound_statement {
+    | declaration_specifiers declarator add_function_label change_table function_compound_statement {
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+
         switchTable(currentTable->parent);
     }
-    | declarator declaration_list change_table function_compound_statement {
+    | declarator declaration_list add_function_label change_table function_compound_statement {
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+
         switchTable(currentTable->parent);
     }
-    | declarator change_table function_compound_statement {
+    | declarator add_function_label change_table function_compound_statement {
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+
         switchTable(currentTable->parent);
     }
     ;

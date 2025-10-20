@@ -1,0 +1,11 @@
+
+0: main:
+1: main_t$t2 = FILE * fp
+2: main_t$t5 = "example.txt"
+3: param main_t$t5
+4: main_t$t6 = "w"
+5: param main_t$t6
+6: fp = main_t$t7
+7: main_t$t8 = 1
+8: return main_t$t8
+9: nop

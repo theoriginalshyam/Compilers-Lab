@@ -1,0 +1,16 @@
+Error at line 2: Use of undeclared variable: FILE
+Error at line 2: Use of undeclared variable: fp
+Error at line 3: syntax error, unexpected RIGHT_BRACKET, expecting NUMBER_INT
+Error at line 6: Use of undeclared variable: fopen
+Error at line 6: Function call requires function type.
+Error at line 7: syntax error, unexpected KEYWORD_NULL
+Error at line 11: syntax error, unexpected IDENTIFIER
+Error at line 12: syntax error, unexpected IDENTIFIER
+Error at line 15: syntax error, unexpected ASSIGNMENT_OP
+Error at line 16: syntax error, unexpected KEYWORD_IF
+Error at line 18: syntax error, unexpected KEYWORD_RETURN
+Error at line 19: syntax error, unexpected RIGHT_BRACE
+Error at line 21: syntax error, unexpected KEYWORD_IF
+Error at line 23: syntax error, unexpected RIGHT_BRACE
+Error at line 26: syntax error, unexpected KEYWORD_RETURN
+Error at line 27: syntax error, unexpected RIGHT_BRACE

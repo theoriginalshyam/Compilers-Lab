@@ -1,0 +1,4 @@
+
+0: main:
+1: main_t$t0 = 1
+2: nop

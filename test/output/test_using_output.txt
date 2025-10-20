@@ -1,0 +1,20 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (11):
+  - id: x  type: int  size: 4
+  - id: add  type: int  size: 4
+  - id: main_t$t2  type: int  size: 4  init: "2"
+  - id: main_t$t3  type: int  size: 4  init: "3"
+  - id: main_t$t4  type: int  size: 4
+  - id: y  type: int  size: 4
+  - id: mathlib  type: int  size: 4
+  - id: z  type: int  size: 4
+  - id: advanced  type: int  size: 4
+  - id: main_t$t9  type: int  size: 4  init: "42"
+  - id: main_t$t10  type: int  size: 4
+

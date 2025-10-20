@@ -1,0 +1,16 @@
+
+0: io_example:
+1: io_example_t$t3 = "Enter number: %d\n"
+2: param io_example_t$t3
+3: io_example_t$t4 = 0
+4: param io_example_t$t4
+5: io_example_t$t7 = "%d %s"
+6: param io_example_t$t7
+7: io_example_t$t8 = & a
+8: param io_example_t$t8
+9: param name
+10: io_example_t$t10 = "You entered %d and %s\n"
+11: param io_example_t$t10
+12: param a
+13: param name
+14: nop

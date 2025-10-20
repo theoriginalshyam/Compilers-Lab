@@ -1,0 +1,8 @@
+Error at line 1: syntax error, unexpected KEYWORD_USING
+Error at line 4: syntax error, unexpected LEFT_BRACE
+Error at line 5: syntax error, unexpected RIGHT_BRACKET, expecting NUMBER_INT
+Error at line 6: Use of undeclared variable: string
+Error at line 6: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
+Error at line 9: Type mismatch in initialization. Use typecasting. Variable type: int**, Initializer type: int
+Error at line 11: Type mismatch in initialization. Use typecasting. Variable type: char*, Initializer type: char
+Error at line 12: Type mismatch in assignment. Use typecasting. Left side type: char*, Right side type: int

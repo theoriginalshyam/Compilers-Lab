@@ -1,0 +1,12 @@
+0: Global$t1 = 8
+1: Global$t2 = Global$t1
+2: Global$t1 = Global$t1 - 1
+3: a = Global$t2
+4: Global$t4 = 8
+5: Global$t5 = 7
+6: Global$t6 = 0 - Global$t5
+7: Global$t7 = Global$t4 - Global$t6
+8: b = Global$t7
+9: Global$t9 = 8
+10: Global$t10 = 7
+11: Global$t11 = 0 - Global$t10

@@ -1,0 +1,16 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (12):
+  - id: a  type: int  size: 4
+  - id: Global$t1  type: int  size: 4  init: "8"
+  - id: Global$t2  type: int  size: 4
+  - id: b  type: int  size: 4
+  - id: Global$t4  type: int  size: 4  init: "8"
+  - id: Global$t5  type: int  size: 4  init: "7"
+  - id: Global$t6  type: int  size: 4
+  - id: Global$t7  type: int  size: 4
+  - id: c  type: int  size: 4
+  - id: Global$t9  type: int  size: 4  init: "8"
+  - id: Global$t10  type: int  size: 4  init: "7"
+  - id: Global$t11  type: int  size: 4
+

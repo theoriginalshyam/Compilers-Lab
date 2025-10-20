@@ -1,0 +1,10 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (1):
+  - id: main_t$t0  type: char[6]  size: 6  init: ""0@1""
+

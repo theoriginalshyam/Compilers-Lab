@@ -1,0 +1,42 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: jump_demo  type: void()  size: 1
+
+SymbolTable: jump_demo_t
+  Parent: Global
+  Symbols (8):
+  - id: i  type: int  size: 4
+  - id: jump_demo_t$t1  type: int  size: 4  init: "0"
+  - id: jump_demo_t$t2  type: int  size: 4  init: "0"
+  - id: jump_demo_t$t3  type: int  size: 4  init: "5"
+  - id: jump_demo_t$t4  type: int  size: 4
+  - id: jump_demo_t$t5  type: int  size: 4  init: "0"
+  - id: jump_demo_t$t6  type: int  size: 4  init: "3"
+  - id: jump_demo_t$t7  type: int  size: 4  init: "0"
+  Labels:
+    - start
+  Gotos:
+    - start -> 41
+
+SymbolTable: Block_1
+  Parent: jump_demo_t
+  Symbols (2):
+  - id: Block_1$t0  type: int  size: 4  init: "2"
+  - id: Block_1$t1  type: int  size: 4  init: "4"
+
+SymbolTable: Block_2
+  Parent: Block_1
+  Symbols (1):
+  - id: Block_2$t0  type: int  size: 4
+
+SymbolTable: Block_3
+  Parent: jump_demo_t
+  Symbols (1):
+  - id: Block_3$t0  type: int  size: 4
+
+SymbolTable: Block_4
+  Parent: jump_demo_t
+  Symbols (1):
+  - id: Block_4$t0  type: int  size: 4
+

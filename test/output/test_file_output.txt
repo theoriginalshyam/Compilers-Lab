@@ -1,0 +1,29 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (2):
+  - id: main  type: int()  size: 1
+  - id: fprintf  type: char  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (9):
+  - id: FILE  type: int  size: 4
+  - id: fp  type: int  size: 4
+  - id: main_t$t2  type: int  size: 4
+  - id: data  type: char  size: 1
+  - id: fopen  type: int  size: 4
+  - id: main_t$t5  type: char[14]  size: 14  init: ""example.txt""
+  - id: main_t$t6  type: char[4]  size: 4  init: ""w""
+  - id: main_t$t7  type: int  size: 4
+  - id: main_t$t8  type: int  size: 4  init: "1"
+
+SymbolTable: fprintf_t
+  Parent: Global
+  Symbols (1):
+  - id: fclose  type: char  size: 1
+
+SymbolTable: fclose_t
+  Parent: fprintf_t
+  Symbols (1):
+  - id: fp  type: char  size: 1
+

@@ -1,0 +1,5 @@
+Error at line 3: Use of undeclared variable: printf
+Error at line 3: Function call requires function type.
+Error at line 4: Use of undeclared variable: scanf
+Error at line 4: Function call requires function type.
+Error at line 5: Function call requires function type.

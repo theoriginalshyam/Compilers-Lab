@@ -1,0 +1,21 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (1):
+  - id: io_example  type: void()  size: 1
+
+SymbolTable: io_example_t
+  Parent: Global
+  Symbols (12):
+  - id: a  type: int  size: 4
+  - id: name  type: char[20]  size: 20
+  - id: printf  type: int  size: 4
+  - id: io_example_t$t3  type: char[21]  size: 21  init: ""Enter number: %d\n""
+  - id: io_example_t$t4  type: int  size: 4  init: "0"
+  - id: io_example_t$t5  type: int  size: 4
+  - id: scanf  type: int  size: 4
+  - id: io_example_t$t7  type: char[8]  size: 8  init: ""%d %s""
+  - id: io_example_t$t8  type: int*  size: 4
+  - id: io_example_t$t9  type: int  size: 4
+  - id: io_example_t$t10  type: char[26]  size: 26  init: ""You entered %d and %s\n""
+  - id: io_example_t$t11  type: int  size: 4
+

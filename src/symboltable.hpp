@@ -135,7 +135,6 @@ public:
     list<int> nextList;
     list<int> breakList;
     list<int> continueList;
-    list<int> gotoList;
 
     Statement() {}
 };
@@ -155,6 +154,7 @@ void backpatch(list<int>& lst, int target);
 bool checkPointerArray(Type* t1, Type* t2);
 string typeToString(Type* type);
 string generateMangledName(const string& varName, SymbolTable* scope);
+list<int> merge(const list<int>& list1, const list<int>& list2);
 
 // Global variables (declared here, defined in parser)
 extern SymbolTable* currentTable;
