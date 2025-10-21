@@ -7,7 +7,43 @@
 #include "symboltable.hpp"
 
 extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
+SymbolTable* findFunctionScope(SymbolTable* current) {
+    if (current == nullptr) return nullptr;
+    
+    SymbolTable* temp = current;
+    
+    // Walk up the scope chain
+    while (temp != nullptr) {
+        // If parent is Global, this is a function scope (or Global itself)
+        if (temp->parent != nullptr && temp->parent->id == "Global") {
+            return temp;
+        }
+        
+        // If we reached Global without finding a function, error
+        if (temp->id == "Global") {
+            return nullptr;  // Not inside a function
+        }
+        
+        temp = temp->parent;
+    }
+    
+    return nullptr;  // Reached top without finding function
+}
 
+// Helper to get function symbol from function scope table name
+Symbol* getFunctionSymbol(SymbolTable* funcScope) {
+    if (funcScope == nullptr || funcScope->id.length() < 3) {
+        return nullptr;
+    }
+    
+    // Function scope names end with "_t" (e.g., "main_t")
+    string funcName = funcScope->id;
+    if (funcName.length() >= 2 && funcName.substr(funcName.length() - 2) == "_t") {
+        funcName = funcName.substr(0, funcName.length() - 2);
+    }
+    
+    return globalTable->lookup(funcName);
+}
 void yyerror(const char* message);
 int parse_errors = 0;
 
@@ -133,9 +169,21 @@ primary_expression
             $1->symbolType->size = 4;
         }
         $$ = new Expression();
-        $$->type = $1->symbolType;
-        $$->place = $1;
-        $$->isLvalue = true;
+        if ($1->symbolType->isReference) {
+            // References auto-dereference
+            // The symbol holds the address, we need to dereference it
+            Symbol* derefSym = currentTable->findAndAdd("*" + $1->id);
+            derefSym->symbolType = $1->symbolType->baseType;
+            
+            $$->type = $1->symbolType->baseType;  // Type is the referenced type
+            $$->place = derefSym;                  // Place is dereferenced
+            $$->isLvalue = true;                   // References are lvalues
+        } else {
+            // Existing behavior for non-references
+            $$->type = $1->symbolType;
+            $$->place = $1;
+            $$->isLvalue = true;
+        }
     }
     | constant {
         $$ = new Expression();
@@ -331,7 +379,39 @@ postfix_expression
             
             Type* paramType = ($1->type->argTypes)[i];
             Type* argType = (*$3)[i]->type;
+            Expression* argExpr = (*$3)[i];
             
+            // NEW: If parameter is a reference type
+            if (paramType->isReference) {
+                // Argument must be an lvalue
+                if (!argExpr->isLvalue) {
+                    yyerror(("Argument " + to_string(i+1) + " to function '" 
+                            + $1->place->id 
+                            + "' must be an lvalue (reference parameter)").c_str());
+                    parse_errors++;
+                    continue;
+                }
+                
+                // Type must match (ignoring reference)
+                Type* paramBase = paramType->baseType;
+                if (!(*argType == *paramBase)) {
+                    yyerror(("Function '" 
+        + $1->place->id 
+        + "': reference parameter at position " 
+        + to_string(i + 1) 
+        + " type mismatch. Expected: " 
+        + typeToString(paramBase)
+        + ", Got: " 
+        + typeToString(argType)).c_str());
+                    parse_errors++;
+                }
+                
+                // For reference params, pass the ADDRESS
+                Symbol* addrTemp = currentTable->generateTemp(paramType, "");
+                intermediateCode.push_back(Code(addrTemp->id, argExpr->place->id, "&"));
+                intermediateCode.push_back(Code(addrTemp->id, "", "param", ""));
+            }
+            else{
             // Check for exact type match first
             if (*argType == *paramType) {
                 continue;  // Perfect match
@@ -358,11 +438,17 @@ postfix_expression
                     + ", Got: " 
                     + typeToString(argType)).c_str());
             parse_errors++;
+            }
         }
 
         // === EMIT IR CODE ===
         // Parameters in REVERSE order (C calling convention)
         for (int i = providedArgs - 1; i >= 0; i--) {
+            Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
+            if (paramType && paramType->isReference) {
+                // Already emitted above
+                continue;
+            }
             intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
         }
 
@@ -1136,7 +1222,13 @@ assignment_expression
         } else if ($1->type->isArray) {
             yyerror("Cannot assign to array type.");
             parse_errors++;
-        } else if (!(*($1->type) == *($3->type)) && !checkPointerArray($1->type, $3->type)) {
+        } 
+        else if ($1->place->symbolType && $1->place->symbolType->isReference) {
+            // This is assigning THROUGH a reference, which is allowed
+            // The reference itself cannot be rebound, but that's already
+            // prevented by the fact that we dereference in primary_expression
+        }
+        else if (!(*($1->type) == *($3->type)) && !checkPointerArray($1->type, $3->type)) {
             yyerror(("Type mismatch in assignment. Use typecasting. Left side type: " + typeToString($1->type) + ", Right side type: " + typeToString($3->type)).c_str());
             parse_errors++;
         }
@@ -1210,9 +1302,12 @@ init_declarator_list
 
 init_declarator
     : declarator {
+        if ($1->symbolType->isReference) {
+            yyerror(("Reference variable '" + $1->id + "' must be initialized").c_str());
+            parse_errors++;
+        }
         if ($1->isStatic) {
             if (currentTable != globalTable) {
-                // Generate mangled name for local static
                 $1->mangledName = generateMangledName($1->id, currentTable);
                 
                 Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
@@ -1220,14 +1315,36 @@ init_declarator
                 globalStatic->isStatic = true;
                 globalStatic->isStaticInitialized = false;
                 globalStatic->id = $1->mangledName;
-                
-                // Keep local symbol as a reference/alias
-                // This allows local scope to still reference it
             }
         }
         $$ = $1;
     }
     | declarator ASSIGNMENT_OP initializer {
+        if ($1->symbolType->isReference) {
+            // The initializer must be an lvalue
+            if (!$3->isLvalue) {
+                yyerror(("Reference '" + $1->id + "' must be initialized with an lvalue").c_str());
+                parse_errors++;
+            }
+            
+            // Type check: reference type must match initializer type
+            Type* refType = $1->symbolType->baseType;
+            if (!(*refType == *($3->type))) {
+                yyerror(("Type mismatch in reference initialization for '" + $1->id + "'").c_str());
+                parse_errors++;
+            }
+            
+            // For references, store the ADDRESS of the lvalue
+            intermediateCode.push_back(Code($1->id, $3->place->id, "&"));
+        } else {
+            // Existing non-reference initialization
+            if (!(*($1->symbolType) == *($3->type)) && !checkPointerArray($1->symbolType, $3->type)) {
+                yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
+                parse_errors++;
+            }
+            intermediateCode.push_back(Code($1->id, $3->place->id));
+        }
+        
         if ($1->isStatic) {
             if (currentTable != globalTable) {
                 $1->mangledName = generateMangledName($1->id, currentTable);
@@ -1235,24 +1352,19 @@ init_declarator
                 Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
                 globalStatic->symbolType = $1->symbolType;
                 globalStatic->isStatic = true;
-                globalStatic->isStaticInitialized = true;  // Mark as initialized
+                globalStatic->isStaticInitialized = true;
                 globalStatic->id = $1->mangledName;
                 
                 if ($3) {
                     globalStatic->initialValue = "initialized";
                 }
-                
             } else {
                 if ($3) {
                     $1->initialValue = "initialized";
                 }
             }
         }
-        if (!(*($1->symbolType) == *($3->type)) && !checkPointerArray($1->symbolType, $3->type)) {
-            yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
-            parse_errors++;
-        }
-        intermediateCode.push_back(Code($1->id, $3->place->id));
+        
         $$ = $1;
     }
     ;
@@ -1384,8 +1496,32 @@ enumerator
 	| IDENTIFIER ASSIGNMENT_OP constant_expression
 	;
 
+reference
+    : BITWISE_AND_OP {
+        // Cannot create reference to reference - collapse it
+        if (currentType->isReference) {
+            // Already a reference, keep it as-is (T& & becomes T&)
+            // Don't create a new type
+        } else {
+            Type* temp = new Type();
+            temp->isPrimitive = false;
+            temp->baseType = currentType;
+            temp->isReference = true;
+            temp->size = 4;  // References are implemented as pointers
+            currentType = temp;
+            typeSet.insert(currentType);
+        }
+    }
+    | BITWISE_AND_OP reference {
+        // Multiple & operators - already handled by recursive call
+        // No action needed, reference collapsing handled in base case
+    }
+    ;
 declarator
 	: pointer direct_declarator {
+        $$ = $2;
+    }
+    | reference direct_declarator {
         $$ = $2;
     }
     | direct_declarator {
@@ -1447,6 +1583,10 @@ direct_declarator
         $$ = $2;
     }
     | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
+        if ($1->symbolType->isReference) {
+        yyerror("Cannot create array of references");
+        parse_errors++;
+        }
         Type* temp = new Type();
         temp->isPrimitive = false;
         temp->baseType = $1->symbolType;
@@ -1514,6 +1654,11 @@ direct_declarator
 
 pointer
 	: MULTIPLY_OP { 
+        if (currentType->isReference) {
+            yyerror("Cannot create pointer to reference");
+            parse_errors++;
+        }
+        
         Type* temp = new Type();
         temp->isPrimitive = false;
         temp->baseType = currentType;
@@ -1558,6 +1703,9 @@ parameter_list
 parameter_declaration
     : declaration_specifiers declarator {
         $$ = $2;
+        if ($2->symbolType->isReference) {
+
+        }
     }
     | declaration_specifiers
     ;
@@ -1603,19 +1751,27 @@ statement
 	;
 
 labeled_statement
-	: IDENTIFIER COLON M statement {
-        SymbolTable* temp = currentTable;
-        while (temp->parent->id != "Global") {
-            temp = temp->parent;
-        }
-        if (temp->labels.find($1->id) != temp->labels.end()) {
-            yyerror(("Redefinition of label: " + $1->id).c_str());
+    : IDENTIFIER COLON M statement {
+        // Find the enclosing function scope
+        SymbolTable* funcScope = findFunctionScope(currentTable);
+        
+        if (funcScope == nullptr) {
+            yyerror("Label outside of function scope");
             parse_errors++;
+        } else {
+            // Check for label redefinition
+            if (funcScope->labels.find($1->id) != funcScope->labels.end()) {
+                yyerror(("Redefinition of label: " + $1->id).c_str());
+                parse_errors++;
+            } else {
+                funcScope->labels[$1->id] = $3;
+            }
         }
-        temp->labels[$1->id] = $3; 
+        
         $$ = new Statement();
     }
-    | case_statement { $$ = $1;}
+    | case_statement { $$ = $1; }
+    ;
 
 
 case_statement
@@ -1877,58 +2033,100 @@ iteration_statement
 	;
 
 jump_statement
-	: KEYWORD_GOTO IDENTIFIER SEMICOLON {
-        SymbolTable* temp = currentTable;
-        while (temp->parent->id != "Global") {
-            temp = temp->parent;
+    : KEYWORD_GOTO IDENTIFIER SEMICOLON {
+        SymbolTable* funcScope = findFunctionScope(currentTable);
+        
+        if (funcScope == nullptr) {
+            yyerror("Goto statement outside of function scope");
+            parse_errors++;
+            $$ = new Statement();
+        } else {
+            funcScope->gotos[$2->id] = intermediateCode.size();
+            intermediateCode.push_back(Code("", "", "goto"));
+            $$ = new Statement();
         }
-        temp->gotos[$2->id] = intermediateCode.size();
-        intermediateCode.push_back(Code("", "", "goto"));
-        $$ = new Statement();
     }
-	| KEYWORD_CONTINUE SEMICOLON {
+    | KEYWORD_CONTINUE SEMICOLON {
         $$ = new Statement();
         list<int> temp = list<int>(1, intermediateCode.size());
         $$->continueList = temp;
         intermediateCode.push_back(Code("", "", "goto"));
     }
-	| KEYWORD_BREAK SEMICOLON {
+    | KEYWORD_BREAK SEMICOLON {
         $$ = new Statement();
         list<int> temp = list<int>(1, intermediateCode.size());
         $$->breakList = temp;
         intermediateCode.push_back(Code("", "", "goto"));
     }
-	| KEYWORD_RETURN SEMICOLON {
+    | KEYWORD_RETURN SEMICOLON {
         $$ = new Statement();
         intermediateCode.push_back(Code("", "", "return"));
 
-        SymbolTable* temp = currentTable;
-        while (temp->parent->id != "Global") {
-            temp = temp->parent;
-        }
-
-        Type* returnType = globalTable->lookup(currentTable->id.substr(0, currentTable->id.size() - 2))->symbolType->baseType;
-        if (!(returnType->isPrimitive && returnType->primitiveType == VOID_T)) {
-            yyerror("Cannot return empty value in non-void function.");
+        // Find the enclosing function scope
+        SymbolTable* funcScope = findFunctionScope(currentTable);
+        
+        if (funcScope == nullptr) {
+            yyerror("Return statement outside of function");
             parse_errors++;
+        } else {
+            // Get the function symbol
+            Symbol* funcSym = getFunctionSymbol(funcScope);
+            
+            if (funcSym == nullptr) {
+                yyerror("Cannot determine function for return statement");
+                parse_errors++;
+            } else if (funcSym->symbolType == nullptr || funcSym->symbolType->baseType == nullptr) {
+                yyerror("Function has invalid type information");
+                parse_errors++;
+            } else {
+                Type* returnType = funcSym->symbolType->baseType;
+                
+                // Check if returning void
+                if (!(returnType->isPrimitive && returnType->primitiveType == VOID_T)) {
+                    yyerror("Cannot return empty value in non-void function.");
+                    parse_errors++;
+                }
+            }
         }
     }
-	| KEYWORD_RETURN expression SEMICOLON {
+    | KEYWORD_RETURN expression SEMICOLON {
         $$ = new Statement();
         intermediateCode.push_back(Code($2->place->id, "", "return"));
 
-        SymbolTable* temp = currentTable;
-        while (temp->parent->id != "Global") {
-            temp = temp->parent;
-        }
-
-        Type* returnType = globalTable->lookup(currentTable->id.substr(0, currentTable->id.size() - 2))->symbolType->baseType;
-        if (!(*returnType == *($2->type))) {
-            yyerror("Cannot return value of different type in function.");
+        // Find the enclosing function scope
+        SymbolTable* funcScope = findFunctionScope(currentTable);
+        
+        if (funcScope == nullptr) {
+            yyerror("Return statement outside of function");
             parse_errors++;
+        } else {
+            // Get the function symbol
+            Symbol* funcSym = getFunctionSymbol(funcScope);
+            
+            if (funcSym == nullptr) {
+                yyerror("Cannot determine function for return statement");
+                parse_errors++;
+            } else if (funcSym->symbolType == nullptr || funcSym->symbolType->baseType == nullptr) {
+                yyerror("Function has invalid type information");
+                parse_errors++;
+            } else {
+                Type* returnType = funcSym->symbolType->baseType;
+                
+                // Check if return type matches
+                if ($2->type == nullptr) {
+                    yyerror("Return expression has no type");
+                    parse_errors++;
+                } else if (!(*returnType == *($2->type))) {
+                    yyerror(("Cannot return value of different type in function. Expected: " 
+                            + typeToString(returnType) 
+                            + ", Got: " 
+                            + typeToString($2->type)).c_str());
+                    parse_errors++;
+                }
+            }
         }
     }
-	;
+    ;
 
 translation_unit
 	: external_declaration

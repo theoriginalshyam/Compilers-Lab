@@ -26,7 +26,7 @@ class Type {
 public:
     bool isPrimitive;
     PrimitiveType primitiveType;
-    
+    bool isReference;
     bool isPointer;
     bool isArray;
     bool isFunction;
@@ -43,7 +43,7 @@ public:
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isDefined(false), 
-             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), size(0) {}
+             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), isReference(false), size(0) {}
     
     string toString() const;
     bool operator==(const Type& other) const;
@@ -51,6 +51,10 @@ public:
     bool isInt();
     bool isIntInt();
     bool isFloat();
+    Type* getReferencedType() const {
+        if (isReference) return baseType;
+        return nullptr;
+    }
 };
 
 // Symbol class - represents a declared entity

@@ -1,0 +1,47 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (9):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (1):
+  - id: main_t$t0  type: int  size: 4  init: "1"
+
+SymbolTable: Block_1
+  Parent: main_t
+  Symbols (5):
+  - id: Block_1$t0  type: int  size: 4  init: "3"
+  - id: Block_1$t1  type: int  size: 4  init: "2"
+  - id: Block_1$t2  type: int  size: 4  init: "2"
+  - id: Block_1$t3  type: int  size: 4  init: "3"
+  - id: Block_1$t4  type: int  size: 4  init: "0"
+
+SymbolTable: Block_2
+  Parent: Block_1
+  Symbols (1):
+  - id: Block_2$t0  type: int  size: 4  init: "0"
+
+SymbolTable: Block_3
+  Parent: Block_1
+  Symbols (1):
+  - id: Block_3$t0  type: int  size: 4  init: "1"
+
+SymbolTable: Block_4
+  Parent: Block_1
+  Symbols (1):
+  - id: Block_4$t0  type: int  size: 4  init: "2"
+
+SymbolTable: Block_5
+  Parent: main_t
+  Symbols (1):
+  - id: Block_5$t0  type: int  size: 4  init: "1"
+

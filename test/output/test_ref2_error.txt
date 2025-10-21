@@ -1,0 +1,8 @@
+Error at line 2: Redefinition of variable: printf
+Error at line 19: Reference variable 'ref1' must be initialized
+Error at line 22: Reference 'ref2' must be initialized with an lvalue
+Error at line 27: Type mismatch in reference initialization for 'ref3'
+Error at line 30: Argument 1 to function 'testFunc' must be an lvalue (reference parameter)
+Error at line 35: Function 'testFunc': reference parameter at position 1 type mismatch. Expected: int, Got: float
+Error at line 38: Cannot create array of references
+Error at line 41: syntax error, unexpected MULTIPLY_OP, expecting IDENTIFIER or LEFT_PAREN

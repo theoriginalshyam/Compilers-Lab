@@ -1,0 +1,124 @@
+0: Global$t9 = 100
+1: global_static1 = Global$t9
+
+2: counter_function:
+3: counter_function_t$t1 = 0
+4: call_count = counter_function_t$t1
+5: counter_function_t$t2 = call_count
+6: call_count = call_count + 1
+7: nop
+
+8: block_static_test:
+9: block_static_test_t$t1 = 5
+10: regular = block_static_test_t$t1
+11: Block_2$t1 = 10
+12: block_var = Block_2$t1
+13: Block_2$t2 = block_var
+14: block_var = block_var + 1
+15: Block_2$t3 = regular
+16: regular = regular + 1
+17: nop
+18: block_static_test_t$t2 = regular
+19: regular = regular + 1
+20: nop
+
+21: nested_blocks:
+22: nested_blocks_t$t1 = 1
+23: level1 = nested_blocks_t$t1
+24: Block_4$t1 = 2
+25: level2 = Block_4$t1
+26: Block_5$t1 = 3
+27: level3 = Block_5$t1
+28: Block_5$t2 = level1
+29: level1 = level1 + 1
+30: Block_5$t3 = level2
+31: level2 = level2 + 1
+32: Block_5$t4 = level3
+33: level3 = level3 + 1
+34: nop
+35: Block_4$t2 = level1
+36: level1 = level1 + 1
+37: Block_4$t3 = level2
+38: level2 = level2 + 1
+39: nop
+40: nested_blocks_t$t2 = level1
+41: level1 = level1 + 1
+42: nop
+
+43: func_a:
+44: func_a_t$t1 = 1
+45: shared = func_a_t$t1
+46: func_a_t$t2 = shared
+47: shared = shared + 1
+48: nop
+
+49: func_b:
+50: func_b_t$t1 = 2
+51: shared = func_b_t$t1
+52: func_b_t$t2 = 2
+53: shared = shared + func_b_t$t2
+54: nop
+
+55: same_name_blocks:
+56: Block_9$t1 = 1
+57: var = Block_9$t1
+58: Block_9$t2 = var
+59: var = var + 1
+60: nop
+61: Block_10$t1 = 2
+62: var = Block_10$t1
+63: Block_10$t2 = 2
+64: var = var + Block_10$t2
+65: nop
+66: nop
+
+67: static_pointers:
+68: static_pointers_t$t2 = 42
+69: value = static_pointers_t$t2
+70: static_pointers_t$t3 = & value
+71: ptr = static_pointers_t$t3
+72: nop
+
+73: static_arrays:
+74: static_arrays_t$t2 = 0
+75: static_arrays_t$t3 = static_arrays_t$t2 * 4
+76: static_arrays_t$t4 = arr + static_arrays_t$t3
+77: static_arrays_t$t6 = 1
+78: *static_arrays_t$t4 = static_arrays_t$t6
+79: nop
+
+80: mixed_variables:
+81: mixed_variables_t$t1 = 100
+82: static_var = mixed_variables_t$t1
+83: mixed_variables_t$t3 = 200
+84: auto_var = mixed_variables_t$t3
+85: mixed_variables_t$t4 = static_var
+86: static_var = static_var + 1
+87: mixed_variables_t$t5 = auto_var
+88: auto_var = auto_var + 1
+89: nop
+
+90: factorial:
+91: factorial_t$t2 = 0
+92: call_depth = factorial_t$t2
+93: factorial_t$t3 = call_depth
+94: call_depth = call_depth + 1
+95: factorial_t$t4 = 1
+96: if n <= factorial_t$t4 goto 98
+97: goto 104
+98: Block_15$t0 = call_depth
+99: call_depth = call_depth - 1
+100: Block_15$t1 = 1
+101: return Block_15$t1
+102: nop
+103: goto 104
+104: factorial_t$t6 = 1
+105: factorial_t$t7 = n - factorial_t$t6
+106: param factorial_t$t7
+107: factorial_t$t8 = call factorial, 1
+108: factorial_t$t9 = n * factorial_t$t8
+109: result = factorial_t$t9
+110: factorial_t$t10 = call_depth
+111: call_depth = call_depth - 1
+112: return result
+113: nop

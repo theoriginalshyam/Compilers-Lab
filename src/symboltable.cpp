@@ -13,7 +13,11 @@ vector<Code> intermediateCode;
 // Convert type to string for printing
 string typeToString(Type* type) {
     if (type == nullptr) return "null";
-    
+
+    if (type->isReference) {
+        return typeToString(type->baseType) + "&";
+    }
+
     if (type->isPrimitive) {
         switch (type->primitiveType) {
             case VOID_T: return "void";
@@ -58,36 +62,50 @@ string Type::toString() const {
     return typeToString(const_cast<Type*>(this));
 }
 
-// Type equality operator
+// In symboltable.cpp - Update operator==
 bool Type::operator==(const Type& other) const {
-    if (isPrimitive != other.isPrimitive) return false;
-    if (isPrimitive && primitiveType != other.primitiveType) return false;
+    // Dereference both sides if they're references
+    const Type* t1 = this;
+    const Type* t2 = &other;
     
-    if (isPointer != other.isPointer) return false;
-    if (isArray != other.isArray) return false;
-    if (isFunction != other.isFunction) return false;
-    if (isStruct != other.isStruct) return false;
-    
-    if (isArray && width != other.width) return false;
-    
-    if (baseType && other.baseType) {
-        if (!(*baseType == *other.baseType)) return false;
-    } else if (baseType || other.baseType) {
-        return false;
+    while (t1 && t1->isReference) {
+        t1 = t1->baseType;
+    }
+    while (t2 && t2->isReference) {
+        t2 = t2->baseType;
     }
     
-    if (isFunction) {
-        if (argTypes.size() != other.argTypes.size()) return false;
-        for (size_t i = 0; i < argTypes.size(); i++) {
-            if (argTypes[i] && other.argTypes[i]) {
-                if (!(*argTypes[i] == *other.argTypes[i])) return false;
-            } else if (argTypes[i] != other.argTypes[i]) {
-                return false;
-            }
+    // Null checks
+    if (t1 == nullptr || t2 == nullptr) {
+        return (t1 == nullptr && t2 == nullptr);
+    }
+    
+    if (t1->isPrimitive && t2->isPrimitive) {
+        return t1->primitiveType == t2->primitiveType;
+    }
+    
+    if (t1->isPointer && t2->isPointer) {
+        return *(t1->baseType) == *(t2->baseType);
+    }
+    
+    if (t1->isArray && t2->isArray) {
+        return *(t1->baseType) == *(t2->baseType) && t1->width == t2->width;
+    }
+    
+    if (t1->isFunction && t2->isFunction) {
+        if (!(*(t1->baseType) == *(t2->baseType))) return false;
+        if (t1->argTypes.size() != t2->argTypes.size()) return false;
+        for (size_t i = 0; i < t1->argTypes.size(); i++) {
+            if (!(*(t1->argTypes[i]) == *(t2->argTypes[i]))) return false;
         }
+        return true;
     }
     
-    return true;
+    if (t1->isStruct && t2->isStruct) {
+        return t1->structMembers == t2->structMembers;
+    }
+    
+    return false;
 }
 
 // Switch to a different symbol table
