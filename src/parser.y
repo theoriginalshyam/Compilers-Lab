@@ -1192,8 +1192,10 @@ assignment_expression
         } 
         else if ($1->place->symbolType && $1->place->symbolType->isReference) {
             // This is assigning THROUGH a reference, which is allowed
-            // The reference itself cannot be rebound, but that's already
-            // prevented by the fact that we dereference in primary_expression
+        }
+        else if ((std::string($2) == "+=" || std::string($2) == "-=") && 
+                 $1->type->isPointer && $3->type->isIntInt()) {
+            // Pointer arithmetic is valid
         }
         else if (!(*($1->type) == *($3->type)) && !checkPointerArray($1->type, $3->type)) {
             yyerror(("Type mismatch in assignment. Use typecasting. Left side type: " + typeToString($1->type) + ", Right side type: " + typeToString($3->type)).c_str());
@@ -1206,9 +1208,23 @@ assignment_expression
         $$->type = $1->type;
         $$->isLvalue = false;
 
-        if (std::string($2) == "=") {
+         if (std::string($2) == "=") {
             intermediateCode.push_back(Code($1->place->id, $3->place->id));
-        } else {
+        } 
+        else if ((std::string($2) == "+=" || std::string($2) == "-=") && 
+                 $1->type->isPointer && $3->type->isIntInt()) {
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            
+            Symbol* scaled = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(scaled->id, $3->place->id, "*", 
+                                           to_string($1->type->baseType->size)));
+            string op = (std::string($2) == "+=") ? "+" : "-";
+            intermediateCode.push_back(Code($1->place->id, $1->place->id, op, scaled->id));
+        }
+        else {
             string opcode;
             if (std::string($2) == "+=") opcode = $1->type->isIntInt() ? "+" : "+f";
             else if (std::string($2) == "-=") opcode = $1->type->isIntInt() ? "-" : "-f";

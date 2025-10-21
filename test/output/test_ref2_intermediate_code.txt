@@ -26,5 +26,5 @@
 22: main_t$t12 = call testFunc, 1
 23: refRef = & x
 24: main_t$t16 = 0
-25: return main_t$t16a
+25: return main_t$t16
 26: nop

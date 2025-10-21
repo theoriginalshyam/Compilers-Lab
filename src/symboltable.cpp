@@ -359,20 +359,24 @@ bool Type::isFloat() {
 }
 
 bool checkPointerArray(Type* t1, Type* t2) {
-    // Case 1: t1 is pointer, t2 is array
+    if (t1 == nullptr || t2 == nullptr) return false;
+    
+    // Case 1: t1 is pointer, t2 is array (e.g., int* = int[])
     if (t1->isPointer && t2->isArray) {
-        if (t1->baseType == nullptr || t2->baseType == nullptr) {
-            return false;
-        }
-        return *(t1->baseType) == *(t2->baseType);
+        if (t1->baseType == nullptr || t2->baseType == nullptr) return false;
+        return (*t1->baseType == *t2->baseType);
     }
     
-    // Case 2: t1 is array, t2 is pointer (symmetric)
+    // Case 2: t1 is array, t2 is pointer (e.g., int[] = int*)
     if (t1->isArray && t2->isPointer) {
-        if (t1->baseType == nullptr || t2->baseType == nullptr) {
-            return false;
-        }
-        return *(t1->baseType) == *(t2->baseType);
+        if (t1->baseType == nullptr || t2->baseType == nullptr) return false;
+        return (*t1->baseType == *t2->baseType);
+    }
+    
+    // Case 3: Both arrays of same element type (size doesn't matter for decay)
+    if (t1->isArray && t2->isArray) {
+        if (t1->baseType == nullptr || t2->baseType == nullptr) return false;
+        return (*t1->baseType == *t2->baseType);
     }
     
     return false;
