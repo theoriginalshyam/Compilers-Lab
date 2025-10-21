@@ -7,43 +7,9 @@
 #include "symboltable.hpp"
 
 extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
-SymbolTable* findFunctionScope(SymbolTable* current) {
-    if (current == nullptr) return nullptr;
-    
-    SymbolTable* temp = current;
-    
-    // Walk up the scope chain
-    while (temp != nullptr) {
-        // If parent is Global, this is a function scope (or Global itself)
-        if (temp->parent != nullptr && temp->parent->id == "Global") {
-            return temp;
-        }
-        
-        // If we reached Global without finding a function, error
-        if (temp->id == "Global") {
-            return nullptr;  // Not inside a function
-        }
-        
-        temp = temp->parent;
-    }
-    
-    return nullptr;  // Reached top without finding function
-}
-
-// Helper to get function symbol from function scope table name
-Symbol* getFunctionSymbol(SymbolTable* funcScope) {
-    if (funcScope == nullptr || funcScope->id.length() < 3) {
-        return nullptr;
-    }
-    
-    // Function scope names end with "_t" (e.g., "main_t")
-    string funcName = funcScope->id;
-    if (funcName.length() >= 2 && funcName.substr(funcName.length() - 2) == "_t") {
-        funcName = funcName.substr(0, funcName.length() - 2);
-    }
-    
-    return globalTable->lookup(funcName);
-}
+void handleArrayInitialization(Symbol* array, Initializer* init);
+SymbolTable* findFunctionScope(SymbolTable* current);
+Symbol* getFunctionSymbol(SymbolTable* funcScope);
 void yyerror(const char* message);
 int parse_errors = 0;
 
@@ -83,6 +49,7 @@ extern vector<Code> intermediateCode;
     vector<Symbol*>* params;
     vector<Expression*>* exprList; 
     vector<Type*>* paramTypes;
+    Initializer* initializer;
 }
 
 %token <symbol> IDENTIFIER
@@ -127,12 +94,12 @@ extern vector<Code> intermediateCode;
 %type <stmt> statement labeled_statement case_statement case_statement_list compound_statement function_compound_statement selection_statement iteration_statement jump_statement block_item block_item_list block_item_list_optional N
 %type <type> pointer
 %type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
-%type <expression> postfix_expression unary_expression cast_expression initializer expression_semicolon
+%type <expression> postfix_expression unary_expression cast_expression expression_semicolon
 %type <paramTypes> parameter_type_list parameter_list 
 %type <exprList> argument_expression_list
 %type <string_value> assignment_operator unary_operator
 %type <instruction> M
-
+%type <initializer> initializer initializer_list
 /* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
 %type <string_value> relational_expression equality_expression and_expression exclusive_or_expression
@@ -1320,31 +1287,59 @@ init_declarator
         $$ = $1;
     }
     | declarator ASSIGNMENT_OP initializer {
-        if ($1->symbolType->isReference) {
-            // The initializer must be an lvalue
-            if (!$3->isLvalue) {
+        // Check if this is an array initialization with a list
+        if ($3->isList && $1->symbolType->isArray) {
+            handleArrayInitialization($1, $3);
+        }
+        // Check if this is a single-value array initialization (string literal case)
+        else if (!$3->isList && $1->symbolType->isArray && $3->singleExpr != nullptr) {
+            // Allow string literal initialization: char str[] = "hello";
+            if ($3->singleExpr->type->isArray && 
+                $3->singleExpr->type->baseType->primitiveType == CHAR_T &&
+                $1->symbolType->baseType->primitiveType == CHAR_T) {
+                // String literal to char array - allowed
+                intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
+            } else {
+                yyerror(("Cannot initialize array with single value. Use initializer list: " + $1->id).c_str());
+                parse_errors++;
+            }
+        }
+        // Reference initialization
+        else if ($1->symbolType->isReference) {
+            if ($3->isList) {
+                yyerror(("Cannot initialize reference with initializer list: " + $1->id).c_str());
+                parse_errors++;
+            } else if (!$3->singleExpr->isLvalue) {
                 yyerror(("Reference '" + $1->id + "' must be initialized with an lvalue").c_str());
                 parse_errors++;
+            } else {
+                Type* refType = $1->symbolType->baseType;
+                if (!(*refType == *($3->singleExpr->type))) {
+                    yyerror(("Type mismatch in reference initialization for '" + $1->id + "'").c_str());
+                    parse_errors++;
+                }
+                intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id, "&"));
             }
-            
-            // Type check: reference type must match initializer type
-            Type* refType = $1->symbolType->baseType;
-            if (!(*refType == *($3->type))) {
-                yyerror(("Type mismatch in reference initialization for '" + $1->id + "'").c_str());
+        }
+        // Regular scalar initialization
+        else {
+            if ($3->isList) {
+                yyerror(("Cannot initialize scalar with initializer list: " + $1->id).c_str());
                 parse_errors++;
+            } else {
+                if (!(*($1->symbolType) == *($3->singleExpr->type)) && 
+                    !checkPointerArray($1->symbolType, $3->singleExpr->type)) {
+                    yyerror(("Type mismatch in initialization. Variable type: " 
+                            + typeToString($1->symbolType) 
+                            + ", Initializer type: " 
+                            + typeToString($3->singleExpr->type)).c_str());
+                    parse_errors++;
+                }
+                intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
             }
-            
-            // For references, store the ADDRESS of the lvalue
-            intermediateCode.push_back(Code($1->id, $3->place->id, "&"));
-        } else {
-            // Existing non-reference initialization
-            if (!(*($1->symbolType) == *($3->type)) && !checkPointerArray($1->symbolType, $3->type)) {
-                yyerror(("Type mismatch in initialization. Use typecasting. Variable type: " + typeToString($1->symbolType) + ", Initializer type: " + typeToString($3->type)).c_str());
-                parse_errors++;
-            }
-            intermediateCode.push_back(Code($1->id, $3->place->id));
         }
         
+        // Handle static variables
         if ($1->isStatic) {
             if (currentTable != globalTable) {
                 $1->mangledName = generateMangledName($1->id, currentTable);
@@ -1354,14 +1349,9 @@ init_declarator
                 globalStatic->isStatic = true;
                 globalStatic->isStaticInitialized = true;
                 globalStatic->id = $1->mangledName;
-                
-                if ($3) {
-                    globalStatic->initialValue = "initialized";
-                }
+                globalStatic->initialValue = "initialized";
             } else {
-                if ($3) {
-                    $1->initialValue = "initialized";
-                }
+                $1->initialValue = "initialized";
             }
         }
         
@@ -1734,8 +1724,35 @@ direct_abstract_declarator
 	;
 
 initializer
-	: assignment_expression {$$ = $1;}
-	;
+    : assignment_expression {
+        $$ = new Initializer();
+        $$->isList = false;
+        $$->singleExpr = $1;
+    }
+    | LEFT_BRACE initializer_list RIGHT_BRACE {
+        $$ = $2;  // initializer_list already creates Initializer
+        $$->isList = true;
+    }
+    | LEFT_BRACE initializer_list COMMA RIGHT_BRACE {
+        // Allow trailing comma: {1, 2, 3,}
+        $$ = $2;
+        $$->isList = true;
+    }
+    ;
+
+initializer_list
+    : initializer {
+        Initializer* init = new Initializer();
+        init->isList = true;
+        init->initList = new vector<Initializer*>();
+        init->initList->push_back($1);
+        $$ = init;
+    }
+    | initializer_list COMMA initializer {
+        $$ = $1;
+        $$->initList->push_back($3);
+    }
+    ;
 
 statement
 	: labeled_statement {$$ = $1;}
@@ -2198,6 +2215,177 @@ function_definition
 %%
 
 /* ===== Helpers & driver ===== */
+void handleArrayInitialization(Symbol* array, Initializer* init) {
+    if (array == nullptr || array->symbolType == nullptr) {
+        yyerror("Invalid array in initialization");
+        parse_errors++;
+        return;
+    }
+    
+    if (!array->symbolType->isArray) {
+        yyerror("Initializer list can only be used for arrays");
+        parse_errors++;
+        return;
+    }
+    
+    if (init == nullptr || !init->isList || init->initList == nullptr) {
+        yyerror("Expected initializer list for array");
+        parse_errors++;
+        return;
+    }
+    
+    Type* elemType = array->symbolType->baseType;
+    if (elemType == nullptr) {
+        yyerror("Array has no element type");
+        parse_errors++;
+        return;
+    }
+    
+    int arraySize = array->symbolType->width;
+    int initCount = init->initList->size();
+    
+    // Check if too many initializers
+    if (initCount > arraySize) {
+        yyerror(("Too many initializers for array '" 
+                + array->id 
+                + "'. Array size: " 
+                + to_string(arraySize) 
+                + ", Initializers: " 
+                + to_string(initCount)).c_str());
+        parse_errors++;
+        return;
+    }
+    
+    // Generate code for each initializer
+    for (int i = 0; i < initCount; i++) {
+        Initializer* elemInit = (*(init->initList))[i];
+        
+        if (elemInit->isList) {
+            yyerror(("Nested initializer lists not supported for element " 
+                    + to_string(i) 
+                    + " of array '" 
+                    + array->id + "'").c_str());
+            parse_errors++;
+            continue;
+        }
+        
+        if (elemInit->singleExpr == nullptr) {
+            yyerror(("Invalid initializer at position " + to_string(i)).c_str());
+            parse_errors++;
+            continue;
+        }
+        
+        Expression* elemExpr = elemInit->singleExpr;
+        
+        // Type check
+        if (elemExpr->type == nullptr) {
+            yyerror(("Initializer at position " + to_string(i) + " has no type").c_str());
+            parse_errors++;
+            continue;
+        }
+        
+        if (!(*elemType == *(elemExpr->type))) {
+            yyerror(("Type mismatch in array initializer at position " 
+                    + to_string(i) 
+                    + ". Expected: " 
+                    + typeToString(elemType) 
+                    + ", Got: " 
+                    + typeToString(elemExpr->type)).c_str());
+            parse_errors++;
+            continue;
+        }
+        
+        // Generate IR: array[i] = value
+        // Create temporary for index
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+        intType->size = 4;
+        
+        Symbol* indexTemp = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(indexTemp->id, to_string(i)));
+        
+        // Calculate offset: i * sizeof(element)
+        Symbol* offsetTemp = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", to_string(elemType->size)));
+        
+        // Calculate address: array + offset
+        Symbol* addrTemp = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(addrTemp->id, array->id, "+", offsetTemp->id));
+        
+        // Store value: *(array + offset) = value
+        string targetAddr = "*" + addrTemp->id;
+        intermediateCode.push_back(Code(targetAddr, elemExpr->place->id));
+    }
+    
+    // Zero-initialize remaining elements (optional, C standard behavior)
+    if (initCount < arraySize) {
+        for (int i = initCount; i < arraySize; i++) {
+            Type* intType = new Type();
+            intType->isPrimitive = true;
+            intType->primitiveType = INT_T;
+            intType->size = 4;
+            
+            Symbol* indexTemp = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(indexTemp->id, to_string(i)));
+            
+            Symbol* offsetTemp = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", to_string(elemType->size)));
+            
+            Symbol* addrTemp = currentTable->generateTemp(intType, "");
+            intermediateCode.push_back(Code(addrTemp->id, array->id, "+", offsetTemp->id));
+            
+            // Create zero constant
+            Symbol* zeroTemp = currentTable->generateTemp(elemType, "");
+            if (elemType->isFloat()) {
+                intermediateCode.push_back(Code(zeroTemp->id, "0.0"));
+            } else {
+                intermediateCode.push_back(Code(zeroTemp->id, "0"));
+            }
+            
+            string targetAddr = "*" + addrTemp->id;
+            intermediateCode.push_back(Code(targetAddr, zeroTemp->id));
+        }
+    }
+}
+SymbolTable* findFunctionScope(SymbolTable* current) {
+    if (current == nullptr) return nullptr;
+    
+    SymbolTable* temp = current;
+    
+    // Walk up the scope chain
+    while (temp != nullptr) {
+        // If parent is Global, this is a function scope (or Global itself)
+        if (temp->parent != nullptr && temp->parent->id == "Global") {
+            return temp;
+        }
+        
+        // If we reached Global without finding a function, error
+        if (temp->id == "Global") {
+            return nullptr;  // Not inside a function
+        }
+        
+        temp = temp->parent;
+    }
+    
+    return nullptr;  // Reached top without finding function
+}
+
+// Helper to get function symbol from function scope table name
+Symbol* getFunctionSymbol(SymbolTable* funcScope) {
+    if (funcScope == nullptr || funcScope->id.length() < 3) {
+        return nullptr;
+    }
+    
+    // Function scope names end with "_t" (e.g., "main_t")
+    string funcName = funcScope->id;
+    if (funcName.length() >= 2 && funcName.substr(funcName.length() - 2) == "_t") {
+        funcName = funcName.substr(0, funcName.length() - 2);
+    }
+    
+    return globalTable->lookup(funcName);
+}
+
 void yyerror(const char *message) {
     fprintf(error_file, "Error at line %d: %s\n", yylineno, message);
 }

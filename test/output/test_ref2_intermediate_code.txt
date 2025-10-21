@@ -14,18 +14,17 @@
 10: main_t$t1 = 5
 11: x = main_t$t1
 12: main_t$t4 = 10
-13: ref2 = & main_t$t4
-14: main_t$t6 = 3.14
-15: f = main_t$t6
-16: ref3 = & f
-17: main_t$t8 = 42
-18: main_t$t9 = call testFunc, 1
-19: main_t$t11 = 2.5
-20: val = main_t$t11
-21: main_t$t13 = & val
-22: param main_t$t13
-23: main_t$t12 = call testFunc, 1
-24: refRef = & x
-25: main_t$t16 = 0
-26: return main_t$t16
-27: nop
+13: main_t$t6 = 3.14
+14: f = main_t$t6
+15: ref3 = & f
+16: main_t$t8 = 42
+17: main_t$t9 = call testFunc, 1
+18: main_t$t11 = 2.5
+19: val = main_t$t11
+20: main_t$t13 = & val
+21: param main_t$t13
+22: main_t$t12 = call testFunc, 1
+23: refRef = & x
+24: main_t$t16 = 0
+25: return main_t$t16a
+26: nop

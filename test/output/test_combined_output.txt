@@ -13,12 +13,24 @@ SymbolTable: Global
 
 SymbolTable: compute_t
   Parent: Global
-  Symbols (7):
+  Symbols (19):
   - id: n  type: int  size: 4
   - id: arr  type: int[3]  size: 12
-  - id: i  type: int  size: 4
-  - id: compute_t$t3  type: int  size: 4  init: "0"
-  - id: compute_t$t4  type: int  size: 4
+  - id: compute_t$t2  type: int  size: 4  init: "0"
+  - id: compute_t$t3  type: int  size: 4  init: "1"
+  - id: compute_t$t4  type: int  size: 4  init: "2"
   - id: compute_t$t5  type: int  size: 4
-  - id: *compute_t$t5  type: int  size: 4
+  - id: compute_t$t6  type: int  size: 4
+  - id: compute_t$t7  type: int  size: 4
+  - id: compute_t$t8  type: int  size: 4
+  - id: compute_t$t9  type: int  size: 4
+  - id: compute_t$t10  type: int  size: 4
+  - id: compute_t$t11  type: int  size: 4
+  - id: compute_t$t12  type: int  size: 4
+  - id: compute_t$t13  type: int  size: 4
+  - id: i  type: int  size: 4
+  - id: compute_t$t15  type: int  size: 4  init: "0"
+  - id: compute_t$t16  type: int  size: 4
+  - id: compute_t$t17  type: int  size: 4
+  - id: *compute_t$t17  type: int  size: 4
 

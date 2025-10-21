@@ -13,30 +13,50 @@ SymbolTable: Global
 
 SymbolTable: arr_ptr_t
   Parent: Global
-  Symbols (25):
+  Symbols (45):
   - id: arr  type: int[5]  size: 20
+  - id: arr_ptr_t$t1  type: int  size: 4  init: "1"
+  - id: arr_ptr_t$t2  type: int  size: 4  init: "2"
+  - id: arr_ptr_t$t3  type: int  size: 4  init: "3"
+  - id: arr_ptr_t$t4  type: int  size: 4  init: "4"
+  - id: arr_ptr_t$t5  type: int  size: 4  init: "5"
+  - id: arr_ptr_t$t6  type: int  size: 4
+  - id: arr_ptr_t$t7  type: int  size: 4
+  - id: arr_ptr_t$t8  type: int  size: 4
+  - id: arr_ptr_t$t9  type: int  size: 4
+  - id: arr_ptr_t$t10  type: int  size: 4
+  - id: arr_ptr_t$t11  type: int  size: 4
+  - id: arr_ptr_t$t12  type: int  size: 4
+  - id: arr_ptr_t$t13  type: int  size: 4
+  - id: arr_ptr_t$t14  type: int  size: 4
+  - id: arr_ptr_t$t15  type: int  size: 4
+  - id: arr_ptr_t$t16  type: int  size: 4
+  - id: arr_ptr_t$t17  type: int  size: 4
+  - id: arr_ptr_t$t18  type: int  size: 4
+  - id: arr_ptr_t$t19  type: int  size: 4
+  - id: arr_ptr_t$t20  type: int  size: 4
   - id: str  type: char  size: 1
   - id: string  type: int  size: 4
   - id: c  type: char  size: 1
-  - id: arr_ptr_t$t4  type: char  size: 1  init: "'a'"
+  - id: arr_ptr_t$t24  type: char  size: 1  init: "'a'"
   - id: p  type: int*  size: 4
   - id: pp  type: int**  size: 4
   - id: *p  type: int  size: 4
-  - id: arr_ptr_t$t8  type: int  size: 4  init: "2"
-  - id: arr_ptr_t$t9  type: int  size: 4
-  - id: arr_ptr_t$t10  type: int  size: 4
-  - id: *arr_ptr_t$t10  type: int  size: 4
-  - id: arr_ptr_t$t12  type: int  size: 4  init: "1"
-  - id: arr_ptr_t$t13  type: int  size: 4
-  - id: arr_ptr_t$t14  type: int*  size: 4
-  - id: *arr_ptr_t$t14  type: int  size: 4
-  - id: arr_ptr_t$t16  type: int  size: 4  init: "0"
-  - id: arr_ptr_t$t17  type: int  size: 4
-  - id: arr_ptr_t$t18  type: int  size: 4
-  - id: *arr_ptr_t$t18  type: int  size: 4
-  - id: arr_ptr_t$t20  type: int  size: 4
+  - id: arr_ptr_t$t28  type: int  size: 4  init: "2"
+  - id: arr_ptr_t$t29  type: int  size: 4
+  - id: arr_ptr_t$t30  type: int  size: 4
+  - id: *arr_ptr_t$t30  type: int  size: 4
+  - id: arr_ptr_t$t32  type: int  size: 4  init: "1"
+  - id: arr_ptr_t$t33  type: int  size: 4
+  - id: arr_ptr_t$t34  type: int*  size: 4
+  - id: *arr_ptr_t$t34  type: int  size: 4
+  - id: arr_ptr_t$t36  type: int  size: 4  init: "0"
+  - id: arr_ptr_t$t37  type: int  size: 4
+  - id: arr_ptr_t$t38  type: int  size: 4
+  - id: *arr_ptr_t$t38  type: int  size: 4
+  - id: arr_ptr_t$t40  type: int  size: 4
   - id: s  type: char*  size: 4
-  - id: arr_ptr_t$t22  type: int  size: 4  init: "2"
+  - id: arr_ptr_t$t42  type: int  size: 4  init: "2"
   - id: *s  type: char  size: 1
-  - id: arr_ptr_t$t24  type: char  size: 1  init: "'x'"
+  - id: arr_ptr_t$t44  type: char  size: 1  init: "'x'"
 

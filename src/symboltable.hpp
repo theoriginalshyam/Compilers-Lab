@@ -57,6 +57,24 @@ public:
     }
 };
 
+class Initializer {
+public:
+    bool isList;                      // true if {...}, false if single expression
+    Expression* singleExpr;           // For single value: int x = 5;
+    vector<Initializer*>* initList;   // For list: int arr[] = {1, 2, 3};
+    
+    Initializer() : isList(false), singleExpr(nullptr), initList(nullptr) {}
+    
+    ~Initializer() {
+        if (initList) {
+            for (auto init : *initList) {
+                delete init;
+            }
+            delete initList;
+        }
+    }
+};
+
 // Symbol class - represents a declared entity
 class Symbol {
 public:

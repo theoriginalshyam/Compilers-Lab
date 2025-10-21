@@ -80,45 +80,70 @@
 72: nop
 
 73: static_arrays:
-74: static_arrays_t$t2 = 0
-75: static_arrays_t$t3 = static_arrays_t$t2 * 4
-76: static_arrays_t$t4 = arr + static_arrays_t$t3
-77: static_arrays_t$t6 = 1
-78: *static_arrays_t$t4 = static_arrays_t$t6
-79: nop
+74: static_arrays_t$t2 = 1
+75: static_arrays_t$t3 = 2
+76: static_arrays_t$t4 = 3
+77: static_arrays_t$t5 = 4
+78: static_arrays_t$t6 = 5
+79: static_arrays_t$t7 = 0
+80: static_arrays_t$t8 = static_arrays_t$t7 * 4
+81: static_arrays_t$t9 = initialized_arr + static_arrays_t$t8
+82: *static_arrays_t$t9 = static_arrays_t$t2
+83: static_arrays_t$t10 = 1
+84: static_arrays_t$t11 = static_arrays_t$t10 * 4
+85: static_arrays_t$t12 = initialized_arr + static_arrays_t$t11
+86: *static_arrays_t$t12 = static_arrays_t$t3
+87: static_arrays_t$t13 = 2
+88: static_arrays_t$t14 = static_arrays_t$t13 * 4
+89: static_arrays_t$t15 = initialized_arr + static_arrays_t$t14
+90: *static_arrays_t$t15 = static_arrays_t$t4
+91: static_arrays_t$t16 = 3
+92: static_arrays_t$t17 = static_arrays_t$t16 * 4
+93: static_arrays_t$t18 = initialized_arr + static_arrays_t$t17
+94: *static_arrays_t$t18 = static_arrays_t$t5
+95: static_arrays_t$t19 = 4
+96: static_arrays_t$t20 = static_arrays_t$t19 * 4
+97: static_arrays_t$t21 = initialized_arr + static_arrays_t$t20
+98: *static_arrays_t$t21 = static_arrays_t$t6
+99: static_arrays_t$t22 = 0
+100: static_arrays_t$t23 = static_arrays_t$t22 * 4
+101: static_arrays_t$t24 = arr + static_arrays_t$t23
+102: static_arrays_t$t26 = 1
+103: *static_arrays_t$t24 = static_arrays_t$t26
+104: nop
 
-80: mixed_variables:
-81: mixed_variables_t$t1 = 100
-82: static_var = mixed_variables_t$t1
-83: mixed_variables_t$t3 = 200
-84: auto_var = mixed_variables_t$t3
-85: mixed_variables_t$t4 = static_var
-86: static_var = static_var + 1
-87: mixed_variables_t$t5 = auto_var
-88: auto_var = auto_var + 1
-89: nop
+105: mixed_variables:
+106: mixed_variables_t$t1 = 100
+107: static_var = mixed_variables_t$t1
+108: mixed_variables_t$t3 = 200
+109: auto_var = mixed_variables_t$t3
+110: mixed_variables_t$t4 = static_var
+111: static_var = static_var + 1
+112: mixed_variables_t$t5 = auto_var
+113: auto_var = auto_var + 1
+114: nop
 
-90: factorial:
-91: factorial_t$t2 = 0
-92: call_depth = factorial_t$t2
-93: factorial_t$t3 = call_depth
-94: call_depth = call_depth + 1
-95: factorial_t$t4 = 1
-96: if n <= factorial_t$t4 goto 98
-97: goto 104
-98: Block_15$t0 = call_depth
-99: call_depth = call_depth - 1
-100: Block_15$t1 = 1
-101: return Block_15$t1
-102: nop
-103: goto 104
-104: factorial_t$t6 = 1
-105: factorial_t$t7 = n - factorial_t$t6
-106: param factorial_t$t7
-107: factorial_t$t8 = call factorial, 1
-108: factorial_t$t9 = n * factorial_t$t8
-109: result = factorial_t$t9
-110: factorial_t$t10 = call_depth
-111: call_depth = call_depth - 1
-112: return result
-113: nop
+115: factorial:
+116: factorial_t$t2 = 0
+117: call_depth = factorial_t$t2
+118: factorial_t$t3 = call_depth
+119: call_depth = call_depth + 1
+120: factorial_t$t4 = 1
+121: if n <= factorial_t$t4 goto 123
+122: goto 129
+123: Block_15$t0 = call_depth
+124: call_depth = call_depth - 1
+125: Block_15$t1 = 1
+126: return Block_15$t1
+127: nop
+128: goto 129
+129: factorial_t$t6 = 1
+130: factorial_t$t7 = n - factorial_t$t6
+131: param factorial_t$t7
+132: factorial_t$t8 = call factorial, 1
+133: factorial_t$t9 = n * factorial_t$t8
+134: result = factorial_t$t9
+135: factorial_t$t10 = call_depth
+136: call_depth = call_depth - 1
+137: return result
+138: nop

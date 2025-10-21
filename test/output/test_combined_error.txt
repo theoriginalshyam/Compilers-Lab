@@ -1,4 +1,3 @@
-Error at line 2: syntax error, unexpected LEFT_BRACE
 Error at line 3: syntax error, unexpected TYPE_INT
 Error at line 3: Use of undeclared variable: i
 Error at line 3: syntax error, unexpected RIGHT_PAREN, expecting SEMICOLON

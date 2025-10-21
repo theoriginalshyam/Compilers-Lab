@@ -13,7 +13,7 @@ SymbolTable: Global
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (13):
+  Symbols (21):
   - id: x  type: int  size: 4
   - id: main_t$t1  type: int  size: 4  init: "5"
   - id: y  type: int  size: 4
@@ -23,8 +23,16 @@ SymbolTable: main_t
   - id: k  type: int  size: 4
   - id: main_t$t7  type: float  size: 4  init: "234."
   - id: qwe  type: int[2]  size: 8
-  - id: cout  type: int  size: 4
-  - id: main_t$t10  type: int  size: 4
-  - id: main_t$t11  type: char[5]  size: 5  init: ""\n""
+  - id: main_t$t9  type: int  size: 4  init: "34334"
+  - id: main_t$t10  type: int  size: 4  init: "35"
+  - id: main_t$t11  type: int  size: 4
   - id: main_t$t12  type: int  size: 4
+  - id: main_t$t13  type: int  size: 4
+  - id: main_t$t14  type: int  size: 4
+  - id: main_t$t15  type: int  size: 4
+  - id: main_t$t16  type: int  size: 4
+  - id: cout  type: int  size: 4
+  - id: main_t$t18  type: int  size: 4
+  - id: main_t$t19  type: char[5]  size: 5  init: ""\n""
+  - id: main_t$t20  type: int  size: 4
 

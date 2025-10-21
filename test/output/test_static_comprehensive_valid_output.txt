@@ -1,6 +1,6 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (35):
+  Symbols (36):
   - id: printf  type: int(char*, ...)  size: 1
   - id: scanf  type: int(char*, ...)  size: 1
   - id: fprintf  type: int(void*, char*, ...)  size: 1
@@ -32,10 +32,11 @@ SymbolTable: Global
   - id: static_pointers_t_value_static_10  type: int  size: 4  [static]  [initialized]  init: "initialized"
   - id: static_arrays  type: void()  size: 1
   - id: static_arrays_t_arr_static_11  type: int[10]  size: 40  [static]
+  - id: static_arrays_t_initialized_arr_static_12  type: int[5]  size: 20  [static]  [initialized]  init: "initialized"
   - id: mixed_variables  type: void()  size: 1
-  - id: mixed_variables_t_static_var_static_12  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: mixed_variables_t_static_var_static_13  type: int  size: 4  [static]  [initialized]  init: "initialized"
   - id: factorial  type: int(int)  size: 1
-  - id: factorial_t_call_depth_static_13  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: factorial_t_call_depth_static_14  type: int  size: 4  [static]  [initialized]  init: "initialized"
 
 SymbolTable: counter_function_t
   Parent: Global
@@ -125,19 +126,39 @@ SymbolTable: static_pointers_t
 
 SymbolTable: static_arrays_t
   Parent: Global
-  Symbols (7):
+  Symbols (27):
   - id: arr  type: int[10]  size: 40  [static]  mangled: static_arrays_t_arr_static_11
-  - id: initialized_arr  type: int[5]  size: 20  [static]
-  - id: static_arrays_t$t2  type: int  size: 4  init: "0"
-  - id: static_arrays_t$t3  type: int  size: 4
-  - id: static_arrays_t$t4  type: int  size: 4
-  - id: *static_arrays_t$t4  type: int  size: 4
-  - id: static_arrays_t$t6  type: int  size: 4  init: "1"
+  - id: initialized_arr  type: int[5]  size: 20  [static]  mangled: static_arrays_t_initialized_arr_static_12
+  - id: static_arrays_t$t2  type: int  size: 4  init: "1"
+  - id: static_arrays_t$t3  type: int  size: 4  init: "2"
+  - id: static_arrays_t$t4  type: int  size: 4  init: "3"
+  - id: static_arrays_t$t5  type: int  size: 4  init: "4"
+  - id: static_arrays_t$t6  type: int  size: 4  init: "5"
+  - id: static_arrays_t$t7  type: int  size: 4
+  - id: static_arrays_t$t8  type: int  size: 4
+  - id: static_arrays_t$t9  type: int  size: 4
+  - id: static_arrays_t$t10  type: int  size: 4
+  - id: static_arrays_t$t11  type: int  size: 4
+  - id: static_arrays_t$t12  type: int  size: 4
+  - id: static_arrays_t$t13  type: int  size: 4
+  - id: static_arrays_t$t14  type: int  size: 4
+  - id: static_arrays_t$t15  type: int  size: 4
+  - id: static_arrays_t$t16  type: int  size: 4
+  - id: static_arrays_t$t17  type: int  size: 4
+  - id: static_arrays_t$t18  type: int  size: 4
+  - id: static_arrays_t$t19  type: int  size: 4
+  - id: static_arrays_t$t20  type: int  size: 4
+  - id: static_arrays_t$t21  type: int  size: 4
+  - id: static_arrays_t$t22  type: int  size: 4  init: "0"
+  - id: static_arrays_t$t23  type: int  size: 4
+  - id: static_arrays_t$t24  type: int  size: 4
+  - id: *static_arrays_t$t24  type: int  size: 4
+  - id: static_arrays_t$t26  type: int  size: 4  init: "1"
 
 SymbolTable: mixed_variables_t
   Parent: Global
   Symbols (6):
-  - id: static_var  type: int  size: 4  [static]  mangled: mixed_variables_t_static_var_static_12
+  - id: static_var  type: int  size: 4  [static]  mangled: mixed_variables_t_static_var_static_13
   - id: mixed_variables_t$t1  type: int  size: 4  init: "100"
   - id: auto_var  type: int  size: 4
   - id: mixed_variables_t$t3  type: int  size: 4  init: "200"
@@ -148,7 +169,7 @@ SymbolTable: factorial_t
   Parent: Global
   Symbols (11):
   - id: n  type: int  size: 4
-  - id: call_depth  type: int  size: 4  [static]  mangled: factorial_t_call_depth_static_13
+  - id: call_depth  type: int  size: 4  [static]  mangled: factorial_t_call_depth_static_14
   - id: factorial_t$t2  type: int  size: 4  init: "0"
   - id: factorial_t$t3  type: int  size: 4
   - id: factorial_t$t4  type: int  size: 4  init: "1"
