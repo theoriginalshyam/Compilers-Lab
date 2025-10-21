@@ -1,0 +1,10 @@
+
+0: compute:
+1: if i < n goto 
+2: goto 
+3: i = i + 1
+4: compute_t$t3 = 0
+5: compute_t$t4 = compute_t$t3 * 4
+6: compute_t$t5 = arr + compute_t$t4
+7: *compute_t$t5 = *compute_t$t5 + i
+8: nop

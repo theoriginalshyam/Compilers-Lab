@@ -45,6 +45,7 @@ extern vector<Code> intermediateCode;
     int instruction;
     char unary_op;
     vector<Symbol*>* params;
+    vector<Expression*>* exprList; 
     vector<Type*>* paramTypes;
 }
 
@@ -91,7 +92,8 @@ extern vector<Code> intermediateCode;
 %type <type> pointer
 %type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
 %type <expression> postfix_expression unary_expression cast_expression initializer expression_semicolon
-%type <paramTypes> parameter_type_list parameter_list argument_expression_list
+%type <paramTypes> parameter_type_list parameter_list 
+%type <exprList> argument_expression_list
 %type <string_value> assignment_operator unary_operator
 %type <instruction> M
 
@@ -251,46 +253,124 @@ postfix_expression
             $$->isBool = false;
             $$->isLvalue = false;
 
-            if (($1->type->argTypes).size() != 0) {
+            if ($1->type->fixedParamCount != 0) {
                 yyerror("Function call argument count mismatch.");
                 parse_errors++;
             }
 
-            intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", to_string(0)));
+            intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", "0"));
         }
     }
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN {
-        if (!($1->type->isFunction)) {
-            yyerror("Function call requires function type.");
-            parse_errors++;
+    if (!($1->type->isFunction)) {
+        yyerror("Function call requires function type.");
+        parse_errors++;
 
-            $$ = new Expression();
-            $$->place = currentTable->generateTemp($1->type, "");
-            $$->isLvalue = false;
-            Type* tempType = new Type(); tempType->isPrimitive = true; tempType->primitiveType = INT_T; tempType->size = 4;
-            $$->type = tempType;
-            $$->isBool = false;
-        } else {
-            $$ = new Expression();
-            $$->place = currentTable->generateTemp($1->type->baseType, "");
-            $$->type = $1->type->baseType;
-            $$->isBool = false;
-            $$->isLvalue = false;
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp($1->type, "");
+        $$->isLvalue = false;
+        Type* tempType = new Type(); 
+        tempType->isPrimitive = true; 
+        tempType->primitiveType = INT_T; 
+        tempType->size = 4;
+        $$->type = tempType;
+        $$->isBool = false;
+    } 
+    else {
+        $$ = new Expression();
+        $$->place = currentTable->generateTemp($1->type->baseType, "");
+        $$->type = $1->type->baseType;
+        $$->isBool = false;
+        $$->isLvalue = false;
 
-            if (($1->type->argTypes).size() != $3->size()) {
-                yyerror("Function call argument count mismatch.");
+        int providedArgs = $3->size();
+        int fixedParams = $1->type->fixedParamCount;
+        bool isVariadic = $1->type->isVariadic;
+        
+        // === ARGUMENT COUNT VALIDATION ===
+        if (isVariadic) {
+            // Variadic: need at least fixedParams arguments
+            if (providedArgs < fixedParams) {
+                yyerror(("Too few arguments to variadic function '" 
+                        + $1->place->id 
+                        + "'. Expected at least " 
+                        + to_string(fixedParams) 
+                        + ", got " 
+                        + to_string(providedArgs)).c_str());
                 parse_errors++;
             }
-
-            for (int i = 0; i < min($3->size(), ($1->type->argTypes).size()); i++) {
-                if (!(*((*($3))[i]) == *(($1->type->argTypes)[i]))) {
-                    yyerror(("Function call argument type mismatch at position " + to_string(i + 1)).c_str());
-                }
+        } else {
+            // Non-variadic: need exactly fixedParams arguments
+            if (providedArgs != fixedParams) {
+                yyerror(("Function '" 
+                        + $1->place->id 
+                        + "' argument count mismatch. Expected " 
+                        + to_string(fixedParams) 
+                        + ", got " 
+                        + to_string(providedArgs)).c_str());
+                parse_errors++;
             }
-
-            intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", to_string($3->size())));
         }
+
+        // === TYPE CHECKING - ONLY FOR FIXED PARAMETERS ===
+        // Variadic arguments (beyond fixedParams) are NOT type-checked
+        // This matches C semantics where variadic args undergo default promotions
+        int argsToCheck = min(providedArgs, fixedParams);
+        
+        for (int i = 0; i < argsToCheck; i++) {
+            // Safety checks
+            if ((*$3)[i] == nullptr || (*$3)[i]->type == nullptr) {
+                continue;
+            }
+            if (i >= (int)($1->type->argTypes).size()) {
+                continue;  // Shouldn't happen, but be safe
+            }
+            if (($1->type->argTypes)[i] == nullptr) {
+                continue;
+            }
+            
+            Type* paramType = ($1->type->argTypes)[i];
+            Type* argType = (*$3)[i]->type;
+            
+            // Check for exact type match first
+            if (*argType == *paramType) {
+                continue;  // Perfect match
+            }
+            
+            // Check for array-to-pointer decay (C standard behavior)
+            // char[N] can be passed to char* parameter
+            if (checkPointerArray(paramType, argType)) {
+                continue;  // Valid decay
+            }
+            
+            // Check the reverse (shouldn't normally happen, but for symmetry)
+            if (checkPointerArray(argType, paramType)) {
+                continue;  // Valid in reverse
+            }
+            
+            // If we reach here, types don't match
+            yyerror(("Function '" 
+                    + $1->place->id 
+                    + "': argument type mismatch at position " 
+                    + to_string(i + 1) 
+                    + ". Expected: " 
+                    + typeToString(paramType)
+                    + ", Got: " 
+                    + typeToString(argType)).c_str());
+            parse_errors++;
+        }
+
+        // === EMIT IR CODE ===
+        // Parameters in REVERSE order (C calling convention)
+        for (int i = providedArgs - 1; i >= 0; i--) {
+            intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
+        }
+
+        // Emit function call
+        intermediateCode.push_back(Code($$->place->id, $1->place->id, 
+                                       "call", to_string(providedArgs)));
     }
+}
     | postfix_expression DOT IDENTIFIER {
         if (!($1->type->isStruct)) {
             yyerror("Member access requires a struct type.");
@@ -345,14 +425,12 @@ postfix_expression
 
 argument_expression_list
     : assignment_expression {
-        $$ = new vector<Type*>();
-        $$->push_back($1->type);
-        intermediateCode.push_back(Code($1->place->id, "", "param", ""));
+        $$ = new vector<Expression*>();
+        $$->push_back($1);  
     }
     | argument_expression_list COMMA assignment_expression {
         $$ = $1;
-        $$->push_back($3->type);
-        intermediateCode.push_back(Code($3->place->id, "", "param", ""));
+        $$->push_back($3);  
     }
     ;
 
@@ -1387,6 +1465,26 @@ direct_declarator
         temp->isFunction = true;
         temp->isDefined = false;
         temp->argTypes = *($4);
+        temp->fixedParamCount = $4->size();  
+        temp->isVariadic = false;            
+        temp->size = 1;
+        $1->symbolType = temp;
+        typeSet.insert($1->symbolType);
+
+        switchTable(currentTable->parent);
+        $$ = $1;
+        currentSymbol = $$;
+    }
+    | direct_declarator LEFT_PAREN change_table parameter_list COMMA ELLIPSIS RIGHT_PAREN {
+        // NEW RULE: Function with variadic parameters
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isFunction = true;
+        temp->isDefined = false;
+        temp->argTypes = *($4);
+        temp->fixedParamCount = $4->size();  
+        temp->isVariadic = true;            
         temp->size = 1;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
@@ -1401,6 +1499,8 @@ direct_declarator
         temp->baseType = $1->symbolType;
         temp->isFunction = true;
         temp->isDefined = false;
+        temp->fixedParamCount = 0;
+        temp->isVariadic = false;
         temp->size = 1;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
@@ -1434,8 +1534,12 @@ pointer
 	;
 
 parameter_type_list
-    : parameter_list
-    | parameter_list COMMA ELLIPSIS
+    : parameter_list{
+        $$ = $1;
+    }
+    | parameter_list COMMA ELLIPSIS{
+        $$ = $1;
+    }
     ;
 
 parameter_list
@@ -1900,6 +2004,173 @@ void yyerror(const char *message) {
     fprintf(error_file, "Error at line %d: %s\n", yylineno, message);
 }
 
+void initializeLibraryFunctions(SymbolTable* globalTable) {
+    Type* intType = new Type();
+    intType->isPrimitive = true;
+    intType->primitiveType = INT_T;
+    intType->size = 4;
+    
+    Type* charType = new Type();
+    charType->isPrimitive = true;
+    charType->primitiveType = CHAR_T;
+    charType->size = 1;
+    
+    Type* floatType = new Type();
+    floatType->isPrimitive = true;
+    floatType->primitiveType = FLOAT_T;
+    floatType->size = 4;
+    
+    Type* voidType = new Type();
+    voidType->isPrimitive = true;
+    voidType->primitiveType = VOID_T;
+    voidType->size = 0;
+    
+    Type* charPtrType = new Type();
+    charPtrType->isPrimitive = false;
+    charPtrType->isPointer = true;
+    charPtrType->baseType = charType;
+    charPtrType->size = 4;
+    
+    Type* voidPtrType = new Type();
+    voidPtrType->isPrimitive = false;
+    voidPtrType->isPointer = true;
+    voidPtrType->baseType = voidType;
+    voidPtrType->size = 4;
+    
+    typeSet.insert(intType);
+    typeSet.insert(charType);
+    typeSet.insert(floatType);
+    typeSet.insert(voidType);
+    typeSet.insert(charPtrType);
+    typeSet.insert(voidPtrType);
+    
+    // ===== PRINTF: int printf(char* format, ...) =====
+    Symbol* printfSym = globalTable->findAndAdd("printf");
+    Type* printfType = new Type();
+    printfType->isPrimitive = false;
+    printfType->isFunction = true;
+    printfType->isDefined = true;
+    printfType->baseType = intType;
+    printfType->argTypes.push_back(charPtrType);  // format string
+    printfType->fixedParamCount = 1;              // 1 fixed param
+    printfType->isVariadic = true;                // variadic
+    printfType->size = 1;
+    printfSym->symbolType = printfType;
+    printfSym->isBuiltin = true;
+    typeSet.insert(printfType);
+    
+    // ===== SCANF: int scanf(char* format, ...) =====
+    Symbol* scanfSym = globalTable->findAndAdd("scanf");
+    Type* scanfType = new Type();
+    scanfType->isPrimitive = false;
+    scanfType->isFunction = true;
+    scanfType->isDefined = true;
+    scanfType->baseType = intType;
+    scanfType->argTypes.push_back(charPtrType);
+    scanfType->fixedParamCount = 1;
+    scanfType->isVariadic = true;
+    scanfType->size = 1;
+    scanfSym->symbolType = scanfType;
+    scanfSym->isBuiltin = true;
+    typeSet.insert(scanfType);
+    
+    // ===== FPRINTF: int fprintf(FILE* stream, char* format, ...) =====
+    Symbol* fprintfSym = globalTable->findAndAdd("fprintf");
+    Type* fprintfType = new Type();
+    fprintfType->isPrimitive = false;
+    fprintfType->isFunction = true;
+    fprintfType->isDefined = true;
+    fprintfType->baseType = intType;
+    fprintfType->argTypes.push_back(voidPtrType);  // FILE*
+    fprintfType->argTypes.push_back(charPtrType);  // format
+    fprintfType->fixedParamCount = 2;              // 2 fixed params
+    fprintfType->isVariadic = true;
+    fprintfType->size = 1;
+    fprintfSym->symbolType = fprintfType;
+    fprintfSym->isBuiltin = true;
+    typeSet.insert(fprintfType);
+    
+    // ===== FSCANF: int fscanf(FILE* stream, char* format, ...) =====
+    Symbol* fscanfSym = globalTable->findAndAdd("fscanf");
+    Type* fscanfType = new Type();
+    fscanfType->isPrimitive = false;
+    fscanfType->isFunction = true;
+    fscanfType->isDefined = true;
+    fscanfType->baseType = intType;
+    fscanfType->argTypes.push_back(voidPtrType);
+    fscanfType->argTypes.push_back(charPtrType);
+    fscanfType->fixedParamCount = 2;
+    fscanfType->isVariadic = true;
+    fscanfType->size = 1;
+    fscanfSym->symbolType = fscanfType;
+    fscanfSym->isBuiltin = true;
+    typeSet.insert(fscanfType);
+    
+    // ===== FOPEN: FILE* fopen(char* filename, char* mode) =====
+    Symbol* fopenSym = globalTable->findAndAdd("fopen");
+    Type* fopenType = new Type();
+    fopenType->isPrimitive = false;
+    fopenType->isFunction = true;
+    fopenType->isDefined = true;
+    fopenType->baseType = voidPtrType;
+    fopenType->argTypes.push_back(charPtrType);
+    fopenType->argTypes.push_back(charPtrType);
+    fopenType->fixedParamCount = 2;
+    fopenType->isVariadic = false;
+    fopenType->size = 1;
+    fopenSym->symbolType = fopenType;
+    fopenSym->isBuiltin = true;
+    typeSet.insert(fopenType);
+    
+    // ===== FCLOSE: int fclose(FILE* stream) =====
+    Symbol* fcloseSym = globalTable->findAndAdd("fclose");
+    Type* fcloseType = new Type();
+    fcloseType->isPrimitive = false;
+    fcloseType->isFunction = true;
+    fcloseType->isDefined = true;
+    fcloseType->baseType = intType;
+    fcloseType->argTypes.push_back(voidPtrType);
+    fcloseType->fixedParamCount = 1;
+    fcloseType->isVariadic = false;
+    fcloseType->size = 1;
+    fcloseSym->symbolType = fcloseType;
+    fcloseSym->isBuiltin = true;
+    typeSet.insert(fcloseType);
+    
+    // ===== FGETS: char* fgets(char* str, int n, FILE* stream) =====
+    Symbol* fgetsSym = globalTable->findAndAdd("fgets");
+    Type* fgetsType = new Type();
+    fgetsType->isPrimitive = false;
+    fgetsType->isFunction = true;
+    fgetsType->isDefined = true;
+    fgetsType->baseType = charPtrType;
+    fgetsType->argTypes.push_back(charPtrType);
+    fgetsType->argTypes.push_back(intType);
+    fgetsType->argTypes.push_back(voidPtrType);
+    fgetsType->fixedParamCount = 3;
+    fgetsType->isVariadic = false;
+    fgetsType->size = 1;
+    fgetsSym->symbolType = fgetsType;
+    fgetsSym->isBuiltin = true;
+    typeSet.insert(fgetsType);
+    
+    // ===== FPUTS: int fputs(char* str, FILE* stream) =====
+    Symbol* fputsSym = globalTable->findAndAdd("fputs");
+    Type* fputsType = new Type();
+    fputsType->isPrimitive = false;
+    fputsType->isFunction = true;
+    fputsType->isDefined = true;
+    fputsType->baseType = intType;
+    fputsType->argTypes.push_back(charPtrType);
+    fputsType->argTypes.push_back(voidPtrType);
+    fputsType->fixedParamCount = 2;
+    fputsType->isVariadic = false;
+    fputsType->size = 1;
+    fputsSym->symbolType = fputsType;
+    fputsSym->isBuiltin = true;
+    typeSet.insert(fputsType);
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 3) {
         printf("Usage: %s <input file> <output file> <error file>\n", argv[0]);
@@ -1920,7 +2191,7 @@ int main(int argc, char* argv[]) {
     globalTable = new SymbolTable("Global");
     currentTable = globalTable;
     currentSymbol = new Symbol("");
-    
+    initializeLibraryFunctions(globalTable);
     yyparse();
 
     printSymbolTable(globalTable, output_file);

@@ -1,0 +1,48 @@
+0: Global$t9 = 0
+1: global_counter = Global$t9
+2: Global$t11 = 100
+3: regular_global = Global$t11
+
+4: increment_counters:
+5: increment_counters_t$t1 = 1
+6: func_counter = increment_counters_t$t1
+7: increment_counters_t$t4 = 5
+8: temp = increment_counters_t$t4
+9: increment_counters_t$t5 = func_counter
+10: func_counter = func_counter + 1
+11: accumulator = accumulator + func_counter
+12: global_counter = global_counter + accumulator
+13: nop
+
+14: nested_function:
+15: nested_function_t$t1 = 10
+16: outer = nested_function_t$t1
+17: Block_2$t1 = 20
+18: inner_block1 = Block_2$t1
+19: Block_3$t1 = 30
+20: deeply_nested = Block_3$t1
+21: nop
+22: nop
+23: Block_4$t1 = 40
+24: inner_block2 = Block_4$t1
+25: nop
+26: nop
+
+27: function_a:
+28: function_a_t$t1 = 100
+29: shared_name = function_a_t$t1
+30: nop
+
+31: function_b:
+32: function_b_t$t1 = 200
+33: shared_name = function_b_t$t1
+34: nop
+
+35: calculate:
+36: calculate_t$t3 = 0
+37: call_count = calculate_t$t3
+38: calculate_t$t4 = call_count
+39: call_count = call_count + 1
+40: calculate_t$t5 = x + y
+41: return calculate_t$t5
+42: nop

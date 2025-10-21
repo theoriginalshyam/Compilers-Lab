@@ -1,0 +1,2 @@
+Error at line 5: syntax error, unexpected RIGHT_BRACKET, expecting NUMBER_INT
+Error at line 12: syntax error, unexpected RIGHT_BRACKET, expecting NUMBER_INT

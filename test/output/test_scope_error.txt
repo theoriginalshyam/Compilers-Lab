@@ -1,0 +1,2 @@
+Error at line 6: Incompatible types for equality operator.
+Error at line 9: Use of undeclared variable: cout

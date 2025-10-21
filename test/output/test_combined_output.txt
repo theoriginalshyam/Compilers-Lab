@@ -1,0 +1,24 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (9):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: compute  type: int(int)  size: 1
+
+SymbolTable: compute_t
+  Parent: Global
+  Symbols (7):
+  - id: n  type: int  size: 4
+  - id: arr  type: int[3]  size: 12
+  - id: i  type: int  size: 4
+  - id: compute_t$t3  type: int  size: 4  init: "0"
+  - id: compute_t$t4  type: int  size: 4
+  - id: compute_t$t5  type: int  size: 4
+  - id: *compute_t$t5  type: int  size: 4
+

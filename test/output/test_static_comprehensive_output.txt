@@ -1,0 +1,87 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (26):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: global_counter  type: int  size: 4  [static]  init: "initialized"
+  - id: Global$t9  type: int  size: 4  init: "0"
+  - id: regular_global  type: int  size: 4
+  - id: Global$t11  type: int  size: 4  init: "100"
+  - id: increment_counters  type: void()  size: 1
+  - id: increment_counters_t_func_counter_static_0  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: increment_counters_t_accumulator_static_1  type: int  size: 4  [static]
+  - id: nested_function  type: void()  size: 1
+  - id: nested_function_t_outer_static_2  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: nested_function_t_Block_2_inner_block1_static_3  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: nested_function_t_Block_2_Block_3_deeply_nested_static_4  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: nested_function_t_Block_4_inner_block2_static_5  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: function_a  type: void()  size: 1
+  - id: function_a_t_shared_name_static_6  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: function_b  type: void()  size: 1
+  - id: function_b_t_shared_name_static_7  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: calculate  type: int(int, int)  size: 1
+  - id: calculate_t_call_count_static_8  type: int  size: 4  [static]  [initialized]  init: "initialized"
+
+SymbolTable: increment_counters_t
+  Parent: Global
+  Symbols (6):
+  - id: func_counter  type: int  size: 4  [static]  mangled: increment_counters_t_func_counter_static_0
+  - id: increment_counters_t$t1  type: int  size: 4  init: "1"
+  - id: accumulator  type: int  size: 4  [static]  mangled: increment_counters_t_accumulator_static_1
+  - id: temp  type: int  size: 4
+  - id: increment_counters_t$t4  type: int  size: 4  init: "5"
+  - id: increment_counters_t$t5  type: int  size: 4
+
+SymbolTable: nested_function_t
+  Parent: Global
+  Symbols (2):
+  - id: outer  type: int  size: 4  [static]  mangled: nested_function_t_outer_static_2
+  - id: nested_function_t$t1  type: int  size: 4  init: "10"
+
+SymbolTable: Block_2
+  Parent: nested_function_t
+  Symbols (3):
+  - id: inner_block1  type: int  size: 4  [static]  mangled: nested_function_t_Block_2_inner_block1_static_3
+  - id: Block_2$t1  type: int  size: 4  init: "20"
+  - id: regular_var  type: int  size: 4
+
+SymbolTable: Block_3
+  Parent: Block_2
+  Symbols (2):
+  - id: deeply_nested  type: int  size: 4  [static]  mangled: nested_function_t_Block_2_Block_3_deeply_nested_static_4
+  - id: Block_3$t1  type: int  size: 4  init: "30"
+
+SymbolTable: Block_4
+  Parent: nested_function_t
+  Symbols (2):
+  - id: inner_block2  type: int  size: 4  [static]  mangled: nested_function_t_Block_4_inner_block2_static_5
+  - id: Block_4$t1  type: int  size: 4  init: "40"
+
+SymbolTable: function_a_t
+  Parent: Global
+  Symbols (2):
+  - id: shared_name  type: int  size: 4  [static]  mangled: function_a_t_shared_name_static_6
+  - id: function_a_t$t1  type: int  size: 4  init: "100"
+
+SymbolTable: function_b_t
+  Parent: Global
+  Symbols (2):
+  - id: shared_name  type: int  size: 4  [static]  mangled: function_b_t_shared_name_static_7
+  - id: function_b_t$t1  type: int  size: 4  init: "200"
+
+SymbolTable: calculate_t
+  Parent: Global
+  Symbols (6):
+  - id: x  type: int  size: 4
+  - id: y  type: int  size: 4
+  - id: call_count  type: int  size: 4  [static]  mangled: calculate_t_call_count_static_8
+  - id: calculate_t$t3  type: int  size: 4  init: "0"
+  - id: calculate_t$t4  type: int  size: 4
+  - id: calculate_t$t5  type: int  size: 4
+

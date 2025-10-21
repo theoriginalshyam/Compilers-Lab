@@ -12,7 +12,7 @@ vector<Code> intermediateCode;
 
 // Convert type to string for printing
 string typeToString(Type* type) {
-    if (!type) return "NULL";
+    if (type == nullptr) return "null";
     
     if (type->isPrimitive) {
         switch (type->primitiveType) {
@@ -29,11 +29,7 @@ string typeToString(Type* type) {
     }
     
     if (type->isArray) {
-        if (type->width > 0) {
-            return typeToString(type->baseType) + "[" + to_string(type->width) + "]";
-        } else {
-            return typeToString(type->baseType) + "[]";
-        }
+        return typeToString(type->baseType) + "[" + to_string(type->width) + "]";
     }
     
     if (type->isFunction) {
@@ -41,6 +37,10 @@ string typeToString(Type* type) {
         for (size_t i = 0; i < type->argTypes.size(); i++) {
             if (i > 0) result += ", ";
             result += typeToString(type->argTypes[i]);
+        }
+        if (type->isVariadic) {
+            if (!type->argTypes.empty()) result += ", ";
+            result += "...";
         }
         result += ")";
         return result;
@@ -50,7 +50,7 @@ string typeToString(Type* type) {
         return "struct";
     }
     
-    return "unknown";
+    return "unknown_type";
 }
 
 // Type::toString implementation
@@ -341,14 +341,23 @@ bool Type::isFloat() {
 }
 
 bool checkPointerArray(Type* t1, Type* t2) {
-    if (*t1 == *t2) return true;
-
-    if (!(t1->isPointer && t2->isArray)) return false;
-
-    t1 = t1->baseType;
-    t2 = t2->baseType;
-
-    return checkPointerArray(t1, t2);
+    // Case 1: t1 is pointer, t2 is array
+    if (t1->isPointer && t2->isArray) {
+        if (t1->baseType == nullptr || t2->baseType == nullptr) {
+            return false;
+        }
+        return *(t1->baseType) == *(t2->baseType);
+    }
+    
+    // Case 2: t1 is array, t2 is pointer (symmetric)
+    if (t1->isArray && t2->isPointer) {
+        if (t1->baseType == nullptr || t2->baseType == nullptr) {
+            return false;
+        }
+        return *(t1->baseType) == *(t2->baseType);
+    }
+    
+    return false;
 }
 
 void backpatch(list<int>& lst, int target) {

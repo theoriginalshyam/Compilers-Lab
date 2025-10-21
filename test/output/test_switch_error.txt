@@ -1,0 +1,2 @@
+Error at line 5: syntax error, unexpected KEYWORD_BREAK, expecting KEYWORD_CASE or KEYWORD_DEFAULT or RIGHT_BRACE
+Error at line 12: syntax error, unexpected RIGHT_BRACE
