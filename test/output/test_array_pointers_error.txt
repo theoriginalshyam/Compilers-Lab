@@ -4,4 +4,3 @@ Error at line 6: Use of undeclared variable: string
 Error at line 6: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
 Error at line 9: Type mismatch in initialization. Variable type: int**, Initializer type: int
 Error at line 11: Type mismatch in initialization. Variable type: char*, Initializer type: char
-Error at line 12: Type mismatch in assignment. Use typecasting. Left side type: char*, Right side type: int

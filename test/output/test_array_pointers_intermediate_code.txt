@@ -42,7 +42,8 @@
 40: *arr_ptr_t$t30 = arr_ptr_t$t40
 41: s = str
 42: arr_ptr_t$t42 = 2
-43: s = s +f arr_ptr_t$t42
-44: arr_ptr_t$t44 = 'x'
-45: *s = arr_ptr_t$t44
-46: nop
+43: arr_ptr_t$t43 = arr_ptr_t$t42 * 1
+44: s = s + arr_ptr_t$t43
+45: arr_ptr_t$t45 = 'x'
+46: *s = arr_ptr_t$t45
+47: nop

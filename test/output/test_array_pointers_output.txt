@@ -13,7 +13,7 @@ SymbolTable: Global
 
 SymbolTable: arr_ptr_t
   Parent: Global
-  Symbols (45):
+  Symbols (46):
   - id: arr  type: int[5]  size: 20
   - id: arr_ptr_t$t1  type: int  size: 4  init: "1"
   - id: arr_ptr_t$t2  type: int  size: 4  init: "2"
@@ -57,6 +57,7 @@ SymbolTable: arr_ptr_t
   - id: arr_ptr_t$t40  type: int  size: 4
   - id: s  type: char*  size: 4
   - id: arr_ptr_t$t42  type: int  size: 4  init: "2"
+  - id: arr_ptr_t$t43  type: int  size: 4
   - id: *s  type: char  size: 1
-  - id: arr_ptr_t$t44  type: char  size: 1  init: "'x'"
+  - id: arr_ptr_t$t45  type: char  size: 1  init: "'x'"
 
