@@ -139,16 +139,12 @@ primary_expression
         }
         $$ = new Expression();
         if ($1->symbolType->isReference) {
-            // References auto-dereference
-            // The symbol holds the address, we need to dereference it
             Symbol* derefSym = currentTable->findAndAdd("*" + $1->id);
             derefSym->symbolType = $1->symbolType->baseType;
-            
-            $$->type = $1->symbolType->baseType;  // Type is the referenced type
-            $$->place = derefSym;                  // Place is dereferenced
-            $$->isLvalue = true;                   // References are lvalues
+            $$->type = $1->symbolType->baseType;  
+            $$->place = derefSym;                  
+            $$->isLvalue = true;                  
         } else {
-            // Existing behavior for non-references
             $$->type = $1->symbolType;
             $$->place = $1;
             $$->isLvalue = true;
@@ -304,9 +300,8 @@ postfix_expression
         int fixedParams = $1->type->fixedParamCount;
         bool isVariadic = $1->type->isVariadic;
         
-        // === ARGUMENT COUNT VALIDATION ===
+        // ARGUMENT COUNT VALIDATION
         if (isVariadic) {
-            // Variadic: need at least fixedParams arguments
             if (providedArgs < fixedParams) {
                 yyerror(("Too few arguments to variadic function '" 
                         + $1->place->id 
@@ -317,7 +312,6 @@ postfix_expression
                 parse_errors++;
             }
         } else {
-            // Non-variadic: need exactly fixedParams arguments
             if (providedArgs != fixedParams) {
                 yyerror(("Function '" 
                         + $1->place->id 
@@ -329,9 +323,7 @@ postfix_expression
             }
         }
 
-        // === TYPE CHECKING - ONLY FOR FIXED PARAMETERS ===
-        // Variadic arguments (beyond fixedParams) are NOT type-checked
-        // This matches C semantics where variadic args undergo default promotions
+        // TYPE CHECKING ONLY FOR FIXED PARAMETERS
         int argsToCheck = min(providedArgs, fixedParams);
         
         for (int i = 0; i < argsToCheck; i++) {
@@ -350,7 +342,7 @@ postfix_expression
             Type* argType = (*$3)[i]->type;
             Expression* argExpr = (*$3)[i];
             
-            // NEW: If parameter is a reference type
+            // If parameter is a reference type
             if (paramType->isReference) {
                 // Argument must be an lvalue
                 if (!argExpr->isLvalue) {
@@ -374,7 +366,6 @@ postfix_expression
         + typeToString(argType)).c_str());
                     parse_errors++;
                 }
-                
                 // For reference params, pass the ADDRESS
                 Symbol* addrTemp = currentTable->generateTemp(paramType, "");
                 intermediateCode.push_back(Code(addrTemp->id, argExpr->place->id, "&"));
@@ -383,18 +374,17 @@ postfix_expression
             else{
             // Check for exact type match first
             if (*argType == *paramType) {
-                continue;  // Perfect match
+                continue;  
             }
             
-            // Check for array-to-pointer decay (C standard behavior)
-            // char[N] can be passed to char* parameter
+            // Check for array-to-pointer decay 
             if (checkPointerArray(paramType, argType)) {
-                continue;  // Valid decay
+                continue;  
             }
             
             // Check the reverse (shouldn't normally happen, but for symmetry)
             if (checkPointerArray(argType, paramType)) {
-                continue;  // Valid in reverse
+                continue; 
             }
             
             // If we reach here, types don't match
@@ -409,8 +399,6 @@ postfix_expression
             parse_errors++;
             }
         }
-
-        // === EMIT IR CODE ===
         // Parameters in REVERSE order (C calling convention)
         for (int i = providedArgs - 1; i >= 0; i--) {
             Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
@@ -1013,7 +1001,7 @@ equality_expression
             parse_errors++;
         }
 
-        // FIXED: Check type compatibility
+        // Check type compatibility
         if (!areTypesCompatible($1->type, $3->type)) {
             yyerror("Incompatible types for equality operator.");
             parse_errors++;
@@ -1042,7 +1030,7 @@ equality_expression
             parse_errors++;
         }
 
-        // FIXED: Check type compatibility
+        // Check type compatibility
         if (!areTypesCompatible($1->type, $3->type)) {
             yyerror("Incompatible types for inequality operator.");
             parse_errors++;
@@ -1270,11 +1258,11 @@ constant_expression
 
 declaration
     : declaration_specifiers SEMICOLON {
-        isTypedef = 0;  // Reset flags
+        isTypedef = 0; 
         isStatic = 0;
     }
     | declaration_specifiers init_declarator_list SEMICOLON {
-        isTypedef = 0;  // Reset flags
+        isTypedef = 0;   
         isStatic = 0;
     }
     | error SEMICOLON {
@@ -1302,24 +1290,15 @@ init_declarator_list
 init_declarator
     : declarator {
         if (isTypedef) {
-            // This is a typedef declaration
             if ($1->symbolType->isReference) {
                 yyerror("Cannot create typedef of reference type");
                 parse_errors++;
             }
-            
-            // Register the typedef name
             currentTable->typedefAliases[$1->id] = $1->symbolType;
-            
-            // Mark as typedef (optional, for debugging)
             $1->isTypedef = true;
-            
-            // DON'T reset here - let declaration rule handle it
-            
             $$ = $1;
         } 
         else {
-            // Regular variable declaration
             if ($1->symbolType->isReference) {
                 yyerror(("Reference variable '" + $1->id + "' must be initialized").c_str());
                 parse_errors++;
@@ -1348,40 +1327,30 @@ init_declarator
         if (isTypedef) {
             yyerror("Cannot initialize typedef declarations");
             parse_errors++;
-            // DON'T reset here either
             $$ = $1;
         }
         else {
-            // NEW: Infer array size if needed
             if ($1->symbolType->isArray && $1->symbolType->width == -1) {
                 if ($3->isList) {
-                    // Infer from initializer list size
                     $1->symbolType->width = $3->initList->size();
                     $1->symbolType->size = $1->symbolType->width * $1->symbolType->baseType->size;
                 } else if ($3->singleExpr != nullptr && $3->singleExpr->type->isArray) {
-                    // Infer from string literal or array expression
                     $1->symbolType->width = $3->singleExpr->type->width;
                     $1->symbolType->size = $1->symbolType->width * $1->symbolType->baseType->size;
                 } else {
                     yyerror(("Cannot infer size of array '" + $1->id + "' from initializer").c_str());
                     parse_errors++;
-                    // Set dummy size to avoid cascading errors
                     $1->symbolType->width = 1;
                     $1->symbolType->size = $1->symbolType->baseType->size;
                 }
             }
-            
-            // Check if this is an array initialization with a list
             if ($3->isList && $1->symbolType->isArray) {
                 handleArrayInitialization($1, $3);
             }
-            // Check if this is a single-value array initialization (string literal case)
             else if (!$3->isList && $1->symbolType->isArray && $3->singleExpr != nullptr) {
-                // Allow string literal initialization: char str[] = "hello";
                 if ($3->singleExpr->type->isArray && 
                     $3->singleExpr->type->baseType->primitiveType == CHAR_T &&
                     $1->symbolType->baseType->primitiveType == CHAR_T) {
-                    // String literal to char array - allowed
                     intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
                 } else {
                     yyerror(("Cannot initialize array with single value. Use initializer list: " + $1->id).c_str());
@@ -1423,7 +1392,6 @@ init_declarator
                     intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
                 }
             }
-            
             // Handle static variables
             if ($1->isStatic) {
                 if (currentTable != globalTable) {
@@ -1587,8 +1555,7 @@ reference
     : BITWISE_AND_OP {
         // Cannot create reference to reference - collapse it
         if (currentType->isReference) {
-            // Already a reference, keep it as-is (T& & becomes T&)
-            // Don't create a new type
+            // Already a reference(T& & becomes T&)
         } else {
             Type* temp = new Type();
             temp->isPrimitive = false;
@@ -1600,7 +1567,6 @@ reference
         }
     }
     | BITWISE_AND_OP reference {
-        // Multiple & operators - already handled by recursive call
         // No action needed, reference collapsing handled in base case
     }
     ;
@@ -1627,8 +1593,6 @@ change_table
             noOfSymbolTables++;
             temp->parent = currentTable;
             currentSymbol->nestedTable = temp;
-        
-            // Add function's nested table to parent's children
             currentTable->childScopes.push_back(temp);
         } else {
             temp = currentSymbol->nestedTable;
@@ -1645,10 +1609,8 @@ direct_declarator
         if (currentTable->findForRedeclaration($1->id)) {
             yyerror(("Redefinition of variable: " + string($1->id)).c_str());
             parse_errors++;
-            // Still add it to avoid cascade errors
             $1 = currentTable->findAndAdd($1->id);
         } else {
-            // Add to current scope
             $1 = currentTable->findAndAdd($1->id);
         }
 
@@ -1695,7 +1657,7 @@ direct_declarator
         temp->baseType = $1->symbolType;
         temp->isArray = true;
         temp->width = -1;  // Mark as "size to be inferred"
-        temp->size = -1;   // Will be set during initialization
+        temp->size = -1;   
         $1->symbolType = temp;
         typeSet.insert(temp);
         $$ = $1;
@@ -1718,7 +1680,6 @@ direct_declarator
         currentSymbol = $$;
     }
     | direct_declarator LEFT_PAREN change_table parameter_list COMMA ELLIPSIS RIGHT_PAREN {
-        // NEW RULE: Function with variadic parameters
         Type* temp = new Type();
         temp->isPrimitive = false;
         temp->baseType = $1->symbolType;
@@ -1842,11 +1803,10 @@ initializer
         $$->singleExpr = $1;
     }
     | LEFT_BRACE initializer_list RIGHT_BRACE {
-        $$ = $2;  // initializer_list already creates Initializer
+        $$ = $2; 
         $$->isList = true;
     }
     | LEFT_BRACE initializer_list COMMA RIGHT_BRACE {
-        // Allow trailing comma: {1, 2, 3,}
         $$ = $2;
         $$->isList = true;
     }
@@ -1881,14 +1841,12 @@ statement
 
 labeled_statement
     : IDENTIFIER COLON M statement {
-        // Find the enclosing function scope
         SymbolTable* funcScope = findFunctionScope(currentTable);
         
         if (funcScope == nullptr) {
             yyerror("Label outside of function scope");
             parse_errors++;
         } else {
-            // Check for label redefinition
             if (funcScope->labels.find($1->id) != funcScope->labels.end()) {
                 yyerror(("Redefinition of label: " + $1->id).c_str());
                 parse_errors++;
@@ -1952,7 +1910,6 @@ block_item_list
         $$->breakList = merge($1->breakList, $3->breakList);
         $$->continueList = merge($1->continueList, $3->continueList);
         $$->nextList = $3->nextList;
-        // backpatch($1->nextList, $2);
         backpatch($3->nextList, intermediateCode.size());
     }
     ;
@@ -2190,15 +2147,12 @@ jump_statement
     | KEYWORD_RETURN SEMICOLON {
         $$ = new Statement();
         intermediateCode.push_back(Code("", "", "return"));
-
-        // Find the enclosing function scope
         SymbolTable* funcScope = findFunctionScope(currentTable);
         
         if (funcScope == nullptr) {
             yyerror("Return statement outside of function");
             parse_errors++;
         } else {
-            // Get the function symbol
             Symbol* funcSym = getFunctionSymbol(funcScope);
             
             if (funcSym == nullptr) {
@@ -2209,8 +2163,6 @@ jump_statement
                 parse_errors++;
             } else {
                 Type* returnType = funcSym->symbolType->baseType;
-                
-                // Check if returning void
                 if (!(returnType->isPrimitive && returnType->primitiveType == VOID_T)) {
                     yyerror("Cannot return empty value in non-void function.");
                     parse_errors++;
@@ -2221,15 +2173,12 @@ jump_statement
     | KEYWORD_RETURN expression SEMICOLON {
         $$ = new Statement();
         intermediateCode.push_back(Code($2->place->id, "", "return"));
-
-        // Find the enclosing function scope
         SymbolTable* funcScope = findFunctionScope(currentTable);
         
         if (funcScope == nullptr) {
             yyerror("Return statement outside of function");
             parse_errors++;
         } else {
-            // Get the function symbol
             Symbol* funcSym = getFunctionSymbol(funcScope);
             
             if (funcSym == nullptr) {
@@ -2240,8 +2189,6 @@ jump_statement
                 parse_errors++;
             } else {
                 Type* returnType = funcSym->symbolType->baseType;
-                
-                // Check if return type matches
                 if ($2->type == nullptr) {
                     yyerror("Return expression has no type");
                     parse_errors++;
@@ -2356,7 +2303,6 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
     int arraySize = array->symbolType->width;
     int initCount = init->initList->size();
     
-    // Check if too many initializers
     if (initCount > arraySize) {
         yyerror(("Too many initializers for array '" 
                 + array->id 
@@ -2368,7 +2314,6 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
         return;
     }
     
-    // Generate code for each initializer
     for (int i = 0; i < initCount; i++) {
         Initializer* elemInit = (*(init->initList))[i];
         
@@ -2389,7 +2334,6 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
         
         Expression* elemExpr = elemInit->singleExpr;
         
-        // Type check
         if (elemExpr->type == nullptr) {
             yyerror(("Initializer at position " + to_string(i) + " has no type").c_str());
             parse_errors++;
@@ -2406,9 +2350,7 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
             parse_errors++;
             continue;
         }
-        
-        // Generate IR: array[i] = value
-        // Create temporary for index
+
         Type* intType = new Type();
         intType->isPrimitive = true;
         intType->primitiveType = INT_T;
@@ -2416,21 +2358,15 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
         
         Symbol* indexTemp = currentTable->generateTemp(intType, "");
         intermediateCode.push_back(Code(indexTemp->id, to_string(i)));
-        
-        // Calculate offset: i * sizeof(element)
+
         Symbol* offsetTemp = currentTable->generateTemp(intType, "");
         intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", to_string(elemType->size)));
-        
-        // Calculate address: array + offset
         Symbol* addrTemp = currentTable->generateTemp(intType, "");
         intermediateCode.push_back(Code(addrTemp->id, array->id, "+", offsetTemp->id));
-        
-        // Store value: *(array + offset) = value
         string targetAddr = "*" + addrTemp->id;
         intermediateCode.push_back(Code(targetAddr, elemExpr->place->id));
     }
     
-    // Zero-initialize remaining elements (optional, C standard behavior)
     if (initCount < arraySize) {
         for (int i = initCount; i < arraySize; i++) {
             Type* intType = new Type();
@@ -2446,8 +2382,6 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
             
             Symbol* addrTemp = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(addrTemp->id, array->id, "+", offsetTemp->id));
-            
-            // Create zero constant
             Symbol* zeroTemp = currentTable->generateTemp(elemType, "");
             if (elemType->isFloat()) {
                 intermediateCode.push_back(Code(zeroTemp->id, "0.0"));
@@ -2464,23 +2398,19 @@ SymbolTable* findFunctionScope(SymbolTable* current) {
     if (current == nullptr) return nullptr;
     
     SymbolTable* temp = current;
-    
-    // Walk up the scope chain
     while (temp != nullptr) {
-        // If parent is Global, this is a function scope (or Global itself)
         if (temp->parent != nullptr && temp->parent->id == "Global") {
             return temp;
         }
         
-        // If we reached Global without finding a function, error
         if (temp->id == "Global") {
-            return nullptr;  // Not inside a function
+            return nullptr;  
         }
         
         temp = temp->parent;
     }
     
-    return nullptr;  // Reached top without finding function
+    return nullptr; 
 }
 
 // Helper to get function symbol from function scope table name
@@ -2488,8 +2418,7 @@ Symbol* getFunctionSymbol(SymbolTable* funcScope) {
     if (funcScope == nullptr || funcScope->id.length() < 3) {
         return nullptr;
     }
-    
-    // Function scope names end with "_t" (e.g., "main_t")
+
     string funcName = funcScope->id;
     if (funcName.length() >= 2 && funcName.substr(funcName.length() - 2) == "_t") {
         funcName = funcName.substr(0, funcName.length() - 2);
@@ -2500,19 +2429,12 @@ Symbol* getFunctionSymbol(SymbolTable* funcScope) {
 
 bool areTypesCompatible(Type* t1, Type* t2) {
     if (t1 == nullptr || t2 == nullptr) return false;
-    
-    // Exact match
     if (*t1 == *t2) return true;
-    
-    // Both are integers (int, char)  compatible
+    // Both are integers (int, char) or float compatible
     if (t1->isIntInt() && t2->isIntInt()) return true;
-    
-    // Both are floats  compatible
-    if (t1->isFloat() && t2->isFloat()) return true;
-    
+    if (t1->isFloat() && t2->isFloat()) return true;   
     // Pointer/Array decay
     if (checkPointerArray(t1, t2) || checkPointerArray(t2, t1)) return true;
-    
     return false;
 }
 
@@ -2560,22 +2482,22 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     typeSet.insert(charPtrType);
     typeSet.insert(voidPtrType);
     
-    // ===== PRINTF: int printf(char* format, ...) =====
+    //PRINTF: int printf(char* format, ...)
     Symbol* printfSym = globalTable->findAndAdd("printf");
     Type* printfType = new Type();
     printfType->isPrimitive = false;
     printfType->isFunction = true;
     printfType->isDefined = true;
     printfType->baseType = intType;
-    printfType->argTypes.push_back(charPtrType);  // format string
-    printfType->fixedParamCount = 1;              // 1 fixed param
-    printfType->isVariadic = true;                // variadic
+    printfType->argTypes.push_back(charPtrType);  
+    printfType->fixedParamCount = 1;              
+    printfType->isVariadic = true;                
     printfType->size = 1;
     printfSym->symbolType = printfType;
     printfSym->isBuiltin = true;
     typeSet.insert(printfType);
     
-    // ===== SCANF: int scanf(char* format, ...) =====
+    //SCANF: int scanf(char* format, ...)
     Symbol* scanfSym = globalTable->findAndAdd("scanf");
     Type* scanfType = new Type();
     scanfType->isPrimitive = false;
@@ -2590,23 +2512,23 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     scanfSym->isBuiltin = true;
     typeSet.insert(scanfType);
     
-    // ===== FPRINTF: int fprintf(FILE* stream, char* format, ...) =====
+    //FPRINTF: int fprintf(FILE* stream, char* format, ...)
     Symbol* fprintfSym = globalTable->findAndAdd("fprintf");
     Type* fprintfType = new Type();
     fprintfType->isPrimitive = false;
     fprintfType->isFunction = true;
     fprintfType->isDefined = true;
     fprintfType->baseType = intType;
-    fprintfType->argTypes.push_back(voidPtrType);  // FILE*
-    fprintfType->argTypes.push_back(charPtrType);  // format
-    fprintfType->fixedParamCount = 2;              // 2 fixed params
+    fprintfType->argTypes.push_back(voidPtrType);  
+    fprintfType->argTypes.push_back(charPtrType);  
+    fprintfType->fixedParamCount = 2;              
     fprintfType->isVariadic = true;
     fprintfType->size = 1;
     fprintfSym->symbolType = fprintfType;
     fprintfSym->isBuiltin = true;
     typeSet.insert(fprintfType);
     
-    // ===== FSCANF: int fscanf(FILE* stream, char* format, ...) =====
+    //FSCANF: int fscanf(FILE* stream, char* format, ...)
     Symbol* fscanfSym = globalTable->findAndAdd("fscanf");
     Type* fscanfType = new Type();
     fscanfType->isPrimitive = false;
@@ -2622,7 +2544,7 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     fscanfSym->isBuiltin = true;
     typeSet.insert(fscanfType);
     
-    // ===== FOPEN: FILE* fopen(char* filename, char* mode) =====
+    //FOPEN: FILE* fopen(char* filename, char* mode)
     Symbol* fopenSym = globalTable->findAndAdd("fopen");
     Type* fopenType = new Type();
     fopenType->isPrimitive = false;
@@ -2638,7 +2560,7 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     fopenSym->isBuiltin = true;
     typeSet.insert(fopenType);
     
-    // ===== FCLOSE: int fclose(FILE* stream) =====
+    //FCLOSE: int fclose(FILE* stream)
     Symbol* fcloseSym = globalTable->findAndAdd("fclose");
     Type* fcloseType = new Type();
     fcloseType->isPrimitive = false;
@@ -2653,7 +2575,7 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     fcloseSym->isBuiltin = true;
     typeSet.insert(fcloseType);
     
-    // ===== FGETS: char* fgets(char* str, int n, FILE* stream) =====
+    //FGETS: char* fgets(char* str, int n, FILE* stream)
     Symbol* fgetsSym = globalTable->findAndAdd("fgets");
     Type* fgetsType = new Type();
     fgetsType->isPrimitive = false;
@@ -2670,7 +2592,7 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     fgetsSym->isBuiltin = true;
     typeSet.insert(fgetsType);
     
-    // ===== FPUTS: int fputs(char* str, FILE* stream) =====
+    //FPUTS: int fputs(char* str, FILE* stream)
     Symbol* fputsSym = globalTable->findAndAdd("fputs");
     Type* fputsType = new Type();
     fputsType->isPrimitive = false;

@@ -62,7 +62,6 @@ string Type::toString() const {
     return typeToString(const_cast<Type*>(this));
 }
 
-// In symboltable.cpp - Update operator==
 bool Type::operator==(const Type& other) const {
     // Dereference both sides if they're references
     const Type* t1 = this;
@@ -74,8 +73,7 @@ bool Type::operator==(const Type& other) const {
     while (t2 && t2->isReference) {
         t2 = t2->baseType;
     }
-    
-    // Null checks
+
     if (t1 == nullptr || t2 == nullptr) {
         return (t1 == nullptr && t2 == nullptr);
     }
@@ -116,13 +114,9 @@ void switchTable(SymbolTable* table) {
 // Generate a mangled name for static variables
 string generateMangledName(const string& varName, SymbolTable* scope) {
     static int staticCounter = 0;
-    
-    // Global static variables don't need name mangling
     if (scope == globalTable) {
         return varName;
     }
-    
-    // This function should only be called for local static variables
     string scopePath;
     SymbolTable* current = scope;
     while (current && current != globalTable) {
@@ -133,14 +127,11 @@ string generateMangledName(const string& varName, SymbolTable* scope) {
         }
         current = current->parent;
     }
-    
-    // Create mangled name: scopePath_varName_static_counter
     string mangledName = scopePath + "_" + varName + "_static_" + to_string(staticCounter++);
     
     return mangledName;
 }
 
-// SymbolTable destructor - for memory clean up
 SymbolTable::~SymbolTable() {
     for (Symbol* sym : table) {
         delete sym;
@@ -151,21 +142,17 @@ SymbolTable::~SymbolTable() {
     }
 }
 
-// Add symbol to THIS scope only (for declarations)
 Symbol* SymbolTable::findAndAdd(const string& name) {
     for (Symbol* sym : table) {
         if (sym->id == name) {
             return sym;  
         }
     }
-    
-    // Not found in current scope, create new
     Symbol* newSym = new Symbol(name);
     table.push_back(newSym);
     return newSym;
 }
 
-// Look up symbol in this scope and all parent scopes (for name resolution)
 Symbol* SymbolTable::lookup(const string& name) {
     // Check current scope
     for (Symbol* sym : table) {
@@ -173,8 +160,6 @@ Symbol* SymbolTable::lookup(const string& name) {
             return sym;
         }
     }
-    
-    // Not found, search parent scope
     if (parent) {
         return parent->lookup(name);
     }
@@ -182,7 +167,6 @@ Symbol* SymbolTable::lookup(const string& name) {
     return nullptr;
 }
 
-// Check if symbol exists in THIS scope only (for redeclaration detection)
 bool SymbolTable::findForRedeclaration(const string& name) {
     for (Symbol* sym : table) {
         if (sym->id == name) {
@@ -244,8 +228,6 @@ void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) 
 
 void printSymbolTable(SymbolTable* table, FILE* output_file) {
     if (!table) return;
-    
-    // Print current table header
     fprintf(output_file, "SymbolTable: %s\n", 
             (table->id.empty() ? "<anonymous>" : table->id.c_str()));
     fprintf(output_file, "  Parent: %s\n", 
@@ -281,16 +263,12 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
         }
         fprintf(output_file, "\n");
     }
-    
-    // Print labels if any
     if (!table->labels.empty()) {
         fprintf(output_file, "  Labels:\n");
         for (auto& lbl : table->labels) {
             fprintf(output_file, "    - %s\n", lbl.first.c_str());
         }
     }
-    
-    // Print gotos if any
     if (!table->gotos.empty()) {
         fprintf(output_file, "  Gotos:\n");
         for (auto& g : table->gotos) {
@@ -299,7 +277,6 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
     }
     
     fprintf(output_file, "\n");
-    // Recursively print all child block scopes
     for (SymbolTable* child : table->childScopes) {
         printSymbolTable(child, output_file);
     }
@@ -321,7 +298,6 @@ enum OpcodeType {
     OP_UNKNOWN
 };
 
-// Helper function to map opcode strings to enum values
 OpcodeType getOpcodeType(const string& opcode) {
     if (opcode == "=") return OP_ASSIGN;
     if (opcode == "*=") return OP_PTR_ASSIGN;
@@ -360,20 +336,14 @@ bool Type::isFloat() {
 
 bool checkPointerArray(Type* t1, Type* t2) {
     if (t1 == nullptr || t2 == nullptr) return false;
-    
-    // Case 1: t1 is pointer, t2 is array (e.g., int* = int[])
     if (t1->isPointer && t2->isArray) {
         if (t1->baseType == nullptr || t2->baseType == nullptr) return false;
         return (*t1->baseType == *t2->baseType);
     }
-    
-    // Case 2: t1 is array, t2 is pointer (e.g., int[] = int*)
     if (t1->isArray && t2->isPointer) {
         if (t1->baseType == nullptr || t2->baseType == nullptr) return false;
         return (*t1->baseType == *t2->baseType);
     }
-    
-    // Case 3: Both arrays of same element type (size doesn't matter for decay)
     if (t1->isArray && t2->isArray) {
         if (t1->baseType == nullptr || t2->baseType == nullptr) return false;
         return (*t1->baseType == *t2->baseType);

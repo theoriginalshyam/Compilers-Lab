@@ -38,7 +38,6 @@ public:
     Type* baseType;  // For pointers, arrays, functions
     vector<Type*> argTypes;  // For functions
     unordered_map<string, Type*> structMembers;  // For structs
-
     int size;  // Size in bytes
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
