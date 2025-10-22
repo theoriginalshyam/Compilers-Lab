@@ -10,6 +10,7 @@ extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
 void handleArrayInitialization(Symbol* array, Initializer* init);
 SymbolTable* findFunctionScope(SymbolTable* current);
 Symbol* getFunctionSymbol(SymbolTable* funcScope);
+bool areTypesCompatible(Type* t1, Type* t2);
 void yyerror(const char* message);
 int parse_errors = 0;
 
@@ -904,8 +905,8 @@ relational_expression
             parse_errors++;
         }
 
-        if (!(*($1->type) == *($3->type))) {
-            yyerror("Relational '<' operator requires both operands to be of same type. Use typecasting.");
+        if (!areTypesCompatible($1->type, $3->type)) {
+            yyerror("Relational '<' operator requires both operands to be of compatible type.");
             parse_errors++;
         }
 
@@ -929,8 +930,8 @@ relational_expression
             parse_errors++;
         }
 
-        if (!(*($1->type) == *($3->type))) {
-            yyerror("Relational '>' operator requires both operands to be of same type. Use typecasting.");
+         if (!areTypesCompatible($1->type, $3->type)) {
+            yyerror("Relational '>' operator requires both operands to be of compatible type.");
             parse_errors++;
         }
 
@@ -954,8 +955,8 @@ relational_expression
             parse_errors++;
         }
 
-        if (!(*($1->type) == *($3->type))) {
-            yyerror("Relational '<=' operator requires both operands to be of same type. Use typecasting.");
+         if (!areTypesCompatible($1->type, $3->type)) {
+            yyerror("Relational '<=' operator requires both operands to be of compatible type.");
             parse_errors++;
         }
 
@@ -979,8 +980,8 @@ relational_expression
             parse_errors++;
         }
 
-        if (!(*($1->type) == *($3->type))) {
-            yyerror("Relational '>=' operator requires both operands to be of same type. Use typecasting.");
+         if (!areTypesCompatible($1->type, $3->type)) {
+            yyerror("Relational '>=' operator requires both operands to be of compatible type.");
             parse_errors++;
         }
 
@@ -1011,7 +1012,8 @@ equality_expression
             parse_errors++;
         }
 
-        if (!(checkPointerArray($1->type, $3->type) || checkPointerArray($3->type, $1->type))) {
+        // FIXED: Check type compatibility
+        if (!areTypesCompatible($1->type, $3->type)) {
             yyerror("Incompatible types for equality operator.");
             parse_errors++;
         }
@@ -1039,7 +1041,8 @@ equality_expression
             parse_errors++;
         }
 
-        if (!(checkPointerArray($1->type, $3->type) || checkPointerArray($3->type, $1->type))) {
+        // FIXED: Check type compatibility
+        if (!areTypesCompatible($1->type, $3->type)) {
             yyerror("Incompatible types for inequality operator.");
             parse_errors++;
         }
@@ -1281,6 +1284,7 @@ declaration_specifiers
 
 init_declarator_list
     : init_declarator
+    | init_declarator_list COMMA init_declarator 
     ;
 
 init_declarator
@@ -2400,6 +2404,24 @@ Symbol* getFunctionSymbol(SymbolTable* funcScope) {
     }
     
     return globalTable->lookup(funcName);
+}
+
+bool areTypesCompatible(Type* t1, Type* t2) {
+    if (t1 == nullptr || t2 == nullptr) return false;
+    
+    // Exact match
+    if (*t1 == *t2) return true;
+    
+    // Both are integers (int, char)  compatible
+    if (t1->isIntInt() && t2->isIntInt()) return true;
+    
+    // Both are floats  compatible
+    if (t1->isFloat() && t2->isFloat()) return true;
+    
+    // Pointer/Array decay
+    if (checkPointerArray(t1, t2) || checkPointerArray(t2, t1)) return true;
+    
+    return false;
 }
 
 void yyerror(const char *message) {

@@ -169,6 +169,7 @@ public:
     Array() : type(nullptr) {}
 };
 
+
 // Global functions
 void switchTable(SymbolTable* table);
 void printSymbolTable(SymbolTable* table, FILE* output_file);

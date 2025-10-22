@@ -4,7 +4,6 @@ Error at line 13: syntax error, unexpected RIGHT_BRACE
 Error at line 16: syntax error, unexpected KEYWORD_CLASS
 Error at line 19: syntax error, unexpected KEYWORD_PUBLIC
 Error at line 25: syntax error, unexpected RIGHT_BRACE
-Error at line 29: syntax error, unexpected COMMA, expecting SEMICOLON
 Error at line 30: Use of undeclared variable: string
 Error at line 30: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
 Error at line 31: Use of undeclared variable: base

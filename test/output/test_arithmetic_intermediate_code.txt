@@ -6,32 +6,34 @@
 4: a = main_t$t3
 5: main_t$t4 = 5
 6: a = main_t$t4
-7: main_t$t5 = 3
-8: a = a + main_t$t5
-9: main_t$t7 = 2
-10: main_t$t8 = a * main_t$t7
-11: main_t$t9 = 3
-12: main_t$t10 = a % main_t$t9
-13: main_t$t11 = main_t$t8 / main_t$t10
-14: main_t$t12 = b - main_t$t11
-15: b = main_t$t12
-16: a = a + 1
-17: main_t$t14 = b
-18: b = b - 1
-19: main_t$t15 = a + main_t$t14
-20: c = main_t$t15
-21: if a == b goto 28
-22: goto 23
-23: main_t$t16 = 0
-24: if a != main_t$t16 goto 26
-25: goto 33
-26: if b >= c goto 28
-27: goto 33
-28: Block_1$t0 = 2
-29: Block_1$t1 = a << Block_1$t0
-30: c = c ^ Block_1$t1
-31: nop
-32: goto 33
-33: main_t$t17 = 0
-34: return main_t$t17
-35: nop
+7: main_t$t6 = 10
+8: b = main_t$t6
+9: main_t$t8 = 3
+10: a = a + main_t$t8
+11: main_t$t9 = 2
+12: main_t$t10 = a * main_t$t9
+13: main_t$t11 = 3
+14: main_t$t12 = a % main_t$t11
+15: main_t$t13 = main_t$t10 / main_t$t12
+16: main_t$t14 = b - main_t$t13
+17: b = main_t$t14
+18: a = a + 1
+19: main_t$t15 = b
+20: b = b - 1
+21: main_t$t16 = a + main_t$t15
+22: c = main_t$t16
+23: if a == b goto 30
+24: goto 25
+25: main_t$t17 = 0
+26: if a != main_t$t17 goto 28
+27: goto 35
+28: if b >= c goto 30
+29: goto 35
+30: Block_1$t0 = 2
+31: Block_1$t1 = a << Block_1$t0
+32: c = c ^ Block_1$t1
+33: nop
+34: goto 35
+35: main_t$t18 = 0
+36: return main_t$t18
+37: nop
