@@ -1,0 +1,16 @@
+0: Global$t10 = 5
+1: x = Global$t10
+2: Global$t12 = 10
+3: y = Global$t12
+4: Global$t15 = & x
+5: p = Global$t15
+6: Global$t18 = 'a'
+7: c = Global$t18
+
+8: main:
+9: main_t$t1 = x + y
+10: sum = main_t$t1
+11: main_t$t3 = 20
+12: *p = main_t$t3
+13: return sum
+14: nop

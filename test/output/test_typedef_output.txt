@@ -1,0 +1,32 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (20):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: Integer  type: int  size: 4
+  - id: x  type: int  size: 4
+  - id: Global$t10  type: int  size: 4  init: "5"
+  - id: y  type: int  size: 4
+  - id: Global$t12  type: int  size: 4  init: "10"
+  - id: IntPtr  type: int*  size: 4
+  - id: p  type: int*  size: 4
+  - id: Global$t15  type: int*  size: 4
+  - id: Byte  type: char  size: 1
+  - id: c  type: char  size: 1
+  - id: Global$t18  type: char  size: 1  init: "'a'"
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (4):
+  - id: sum  type: int  size: 4
+  - id: main_t$t1  type: int  size: 4
+  - id: *p  type: int  size: 4
+  - id: main_t$t3  type: int  size: 4  init: "20"
+
