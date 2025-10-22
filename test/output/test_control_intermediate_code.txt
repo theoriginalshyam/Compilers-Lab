@@ -40,5 +40,4 @@
 38: jump_demo_t$t7 = 0
 39: if i > jump_demo_t$t7 goto 35
 40: goto 41
-41: goto 3
-42: nop
+41: goto 
