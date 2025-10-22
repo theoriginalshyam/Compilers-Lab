@@ -85,11 +85,11 @@ public:
     bool isStaticInitialized;  
     string mangledName;         
     string initialValue;
-    
+    bool isTypedef;
     vector<Symbol*> arguments;  // For functions
     SymbolTable* nestedTable;   // For functions (their scope)
     
-    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false) {}
+    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false), isTypedef(false) {}
     
     Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr) {}
 };
@@ -101,7 +101,7 @@ public:
     SymbolTable* parent;                     
     vector<Symbol*> table;                   
     vector<SymbolTable*> childScopes;        
-    
+    unordered_map<string, Type*> typedefAliases;
     unordered_map<string, int> labels;       
     unordered_map<string, int> gotos;        
     unordered_map<string, Type*> structs;    
@@ -120,7 +120,25 @@ public:
     Type* findStruct(const string& name);
 
     Symbol* generateTemp(Type* t, string initialValue);
+    bool isTypedefName(string name) {
+        if (typedefAliases.find(name) != typedefAliases.end()) {
+            return true;
+        }
+        if (parent != nullptr) {
+            return parent->isTypedefName(name);
+        }
+        return false;
+    }
     
+    Type* getTypedefType(string name) {
+        if (typedefAliases.find(name) != typedefAliases.end()) {
+            return typedefAliases[name];
+        }
+        if (parent != nullptr) {
+            return parent->getTypedefType(name);
+        }
+        return nullptr;
+    }
     ~SymbolTable();
 };
 

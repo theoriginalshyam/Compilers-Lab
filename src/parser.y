@@ -24,6 +24,7 @@ extern SymbolTable* globalTable;
 int noOfSymbolTables = 0;
 extern unordered_set<Type*> typeSet;
 bool isStatic = 0;
+bool isTypedef = 0;
 extern Type* currentType;
 extern Type* currentStructType;
 extern vector<Code> intermediateCode;
@@ -53,7 +54,7 @@ extern vector<Code> intermediateCode;
     Initializer* initializer;
 }
 
-%token <symbol> IDENTIFIER
+%token <symbol> IDENTIFIER TYPEDEF_NAME
 %token <int_value> NUMBER_INT
 
 %token <string_value> CHAR_LITERAL STRING_LITERAL
@@ -1268,9 +1269,20 @@ constant_expression
     ;
 
 declaration
-    : declaration_specifiers SEMICOLON
-    | declaration_specifiers init_declarator_list SEMICOLON
-    | error SEMICOLON {yyclearin; yyerrok;}
+    : declaration_specifiers SEMICOLON {
+        isTypedef = 0;  // Reset flags
+        isStatic = 0;
+    }
+    | declaration_specifiers init_declarator_list SEMICOLON {
+        isTypedef = 0;  // Reset flags
+        isStatic = 0;
+    }
+    | error SEMICOLON {
+        isTypedef = 0;
+        isStatic = 0;
+        yyclearin; 
+        yyerrok;
+    }
     ;
 
 declaration_specifiers
@@ -1289,98 +1301,152 @@ init_declarator_list
 
 init_declarator
     : declarator {
-        if ($1->symbolType->isReference) {
-            yyerror(("Reference variable '" + $1->id + "' must be initialized").c_str());
-            parse_errors++;
-        }
-        if ($1->isStatic) {
-            if (currentTable != globalTable) {
-                $1->mangledName = generateMangledName($1->id, currentTable);
-                
-                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
-                globalStatic->symbolType = $1->symbolType;
-                globalStatic->isStatic = true;
-                globalStatic->isStaticInitialized = false;
-                globalStatic->id = $1->mangledName;
+        if (isTypedef) {
+            // This is a typedef declaration
+            if ($1->symbolType->isReference) {
+                yyerror("Cannot create typedef of reference type");
+                parse_errors++;
             }
+            
+            // Register the typedef name
+            currentTable->typedefAliases[$1->id] = $1->symbolType;
+            
+            // Mark as typedef (optional, for debugging)
+            $1->isTypedef = true;
+            
+            // DON'T reset here - let declaration rule handle it
+            
+            $$ = $1;
+        } 
+        else {
+            // Regular variable declaration
+            if ($1->symbolType->isReference) {
+                yyerror(("Reference variable '" + $1->id + "' must be initialized").c_str());
+                parse_errors++;
+            }
+            
+            if ($1->symbolType->isArray && $1->symbolType->width == -1) {
+                yyerror(("Array '" + $1->id + "' declared without size must have an initializer").c_str());
+                parse_errors++;
+            }
+            
+            if ($1->isStatic) {
+                if (currentTable != globalTable) {
+                    $1->mangledName = generateMangledName($1->id, currentTable);
+                    
+                    Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                    globalStatic->symbolType = $1->symbolType;
+                    globalStatic->isStatic = true;
+                    globalStatic->isStaticInitialized = false;
+                    globalStatic->id = $1->mangledName;
+                }
+            }
+            $$ = $1;
         }
-        $$ = $1;
     }
     | declarator ASSIGNMENT_OP initializer {
-        // Check if this is an array initialization with a list
-        if ($3->isList && $1->symbolType->isArray) {
-            handleArrayInitialization($1, $3);
+        if (isTypedef) {
+            yyerror("Cannot initialize typedef declarations");
+            parse_errors++;
+            // DON'T reset here either
+            $$ = $1;
         }
-        // Check if this is a single-value array initialization (string literal case)
-        else if (!$3->isList && $1->symbolType->isArray && $3->singleExpr != nullptr) {
-            // Allow string literal initialization: char str[] = "hello";
-            if ($3->singleExpr->type->isArray && 
-                $3->singleExpr->type->baseType->primitiveType == CHAR_T &&
-                $1->symbolType->baseType->primitiveType == CHAR_T) {
-                // String literal to char array - allowed
-                intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
-            } else {
-                yyerror(("Cannot initialize array with single value. Use initializer list: " + $1->id).c_str());
-                parse_errors++;
-            }
-        }
-        // Reference initialization
-        else if ($1->symbolType->isReference) {
-            if ($3->isList) {
-                yyerror(("Cannot initialize reference with initializer list: " + $1->id).c_str());
-                parse_errors++;
-            } else if (!$3->singleExpr->isLvalue) {
-                yyerror(("Reference '" + $1->id + "' must be initialized with an lvalue").c_str());
-                parse_errors++;
-            } else {
-                Type* refType = $1->symbolType->baseType;
-                if (!(*refType == *($3->singleExpr->type))) {
-                    yyerror(("Type mismatch in reference initialization for '" + $1->id + "'").c_str());
-                    parse_errors++;
-                }
-                intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id, "&"));
-            }
-        }
-        // Regular scalar initialization
         else {
-            if ($3->isList) {
-                yyerror(("Cannot initialize scalar with initializer list: " + $1->id).c_str());
-                parse_errors++;
-            } else {
-                if (!(*($1->symbolType) == *($3->singleExpr->type)) && 
-                    !checkPointerArray($1->symbolType, $3->singleExpr->type)) {
-                    yyerror(("Type mismatch in initialization. Variable type: " 
-                            + typeToString($1->symbolType) 
-                            + ", Initializer type: " 
-                            + typeToString($3->singleExpr->type)).c_str());
+            // NEW: Infer array size if needed
+            if ($1->symbolType->isArray && $1->symbolType->width == -1) {
+                if ($3->isList) {
+                    // Infer from initializer list size
+                    $1->symbolType->width = $3->initList->size();
+                    $1->symbolType->size = $1->symbolType->width * $1->symbolType->baseType->size;
+                } else if ($3->singleExpr != nullptr && $3->singleExpr->type->isArray) {
+                    // Infer from string literal or array expression
+                    $1->symbolType->width = $3->singleExpr->type->width;
+                    $1->symbolType->size = $1->symbolType->width * $1->symbolType->baseType->size;
+                } else {
+                    yyerror(("Cannot infer size of array '" + $1->id + "' from initializer").c_str());
+                    parse_errors++;
+                    // Set dummy size to avoid cascading errors
+                    $1->symbolType->width = 1;
+                    $1->symbolType->size = $1->symbolType->baseType->size;
+                }
+            }
+            
+            // Check if this is an array initialization with a list
+            if ($3->isList && $1->symbolType->isArray) {
+                handleArrayInitialization($1, $3);
+            }
+            // Check if this is a single-value array initialization (string literal case)
+            else if (!$3->isList && $1->symbolType->isArray && $3->singleExpr != nullptr) {
+                // Allow string literal initialization: char str[] = "hello";
+                if ($3->singleExpr->type->isArray && 
+                    $3->singleExpr->type->baseType->primitiveType == CHAR_T &&
+                    $1->symbolType->baseType->primitiveType == CHAR_T) {
+                    // String literal to char array - allowed
+                    intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
+                } else {
+                    yyerror(("Cannot initialize array with single value. Use initializer list: " + $1->id).c_str());
                     parse_errors++;
                 }
-                intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
             }
-        }
-        
-        // Handle static variables
-        if ($1->isStatic) {
-            if (currentTable != globalTable) {
-                $1->mangledName = generateMangledName($1->id, currentTable);
-                
-                Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
-                globalStatic->symbolType = $1->symbolType;
-                globalStatic->isStatic = true;
-                globalStatic->isStaticInitialized = true;
-                globalStatic->id = $1->mangledName;
-                globalStatic->initialValue = "initialized";
-            } else {
-                $1->initialValue = "initialized";
+            // Reference initialization
+            else if ($1->symbolType->isReference) {
+                if ($3->isList) {
+                    yyerror(("Cannot initialize reference with initializer list: " + $1->id).c_str());
+                    parse_errors++;
+                } else if (!$3->singleExpr->isLvalue) {
+                    yyerror(("Reference '" + $1->id + "' must be initialized with an lvalue").c_str());
+                    parse_errors++;
+                } else {
+                    Type* refType = $1->symbolType->baseType;
+                    if (!(*refType == *($3->singleExpr->type))) {
+                        yyerror(("Type mismatch in reference initialization for '" + $1->id + "'").c_str());
+                        parse_errors++;
+                    }
+                    intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id, "&"));
+                }
             }
+            // Regular scalar initialization
+            else {
+                if ($3->isList) {
+                    yyerror(("Cannot initialize scalar with initializer list: " + $1->id).c_str());
+                    parse_errors++;
+                } else {
+                    if (!(*($1->symbolType) == *($3->singleExpr->type)) && 
+                        !checkPointerArray($1->symbolType, $3->singleExpr->type) &&
+                        !checkPointerArray($3->singleExpr->type, $1->symbolType)) {
+                        yyerror(("Type mismatch in initialization. Variable type: " 
+                                + typeToString($1->symbolType) 
+                                + ", Initializer type: " 
+                                + typeToString($3->singleExpr->type)).c_str());
+                        parse_errors++;
+                    }
+                    intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
+                }
+            }
+            
+            // Handle static variables
+            if ($1->isStatic) {
+                if (currentTable != globalTable) {
+                    $1->mangledName = generateMangledName($1->id, currentTable);
+                    
+                    Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                    globalStatic->symbolType = $1->symbolType;
+                    globalStatic->isStatic = true;
+                    globalStatic->isStaticInitialized = true;
+                    globalStatic->id = $1->mangledName;
+                    globalStatic->initialValue = "initialized";
+                } else {
+                    $1->initialValue = "initialized";
+                }
+            }
+            
+            $$ = $1;
         }
-        
-        $$ = $1;
     }
     ;
 
 storage_class_specifier
-	: KEYWORD_TYPEDEF
+	: KEYWORD_TYPEDEF { isTypedef = 1; }
 	| KEYWORD_EXTERN
 	| KEYWORD_STATIC { isStatic = 1; }
 	;
@@ -1392,6 +1458,17 @@ type_specifier
     | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; currentType->size = 4; typeSet.insert(currentType); }
     | struct_or_union_specifier
     | enum_specifier
+    | TYPEDEF_NAME {
+        currentType = currentTable->getTypedefType($1->id);
+        if (currentType == nullptr) {
+            yyerror(("Unknown typedef name: " + $1->id).c_str());
+            parse_errors++;
+            currentType = new Type();
+            currentType->isPrimitive = true;
+            currentType->primitiveType = INT_T;
+            currentType->size = 4;
+        }
+    }
     ;
 
 unsigned_specifier
@@ -1606,6 +1683,21 @@ direct_declarator
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
 
+        $$ = $1;
+    }
+    | direct_declarator LEFT_BRACKET RIGHT_BRACKET {
+        if ($1->symbolType->isReference) {
+            yyerror("Cannot create array of references");
+            parse_errors++;
+        }
+        Type* temp = new Type();
+        temp->isPrimitive = false;
+        temp->baseType = $1->symbolType;
+        temp->isArray = true;
+        temp->width = -1;  // Mark as "size to be inferred"
+        temp->size = -1;   // Will be set during initialization
+        $1->symbolType = temp;
+        typeSet.insert(temp);
         $$ = $1;
     }
     | direct_declarator LEFT_PAREN change_table parameter_type_list RIGHT_PAREN {

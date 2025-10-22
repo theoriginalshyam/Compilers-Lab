@@ -115,7 +115,16 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 {STRING_LITERAL}         { print_token("STRING_LITERAL", yytext); yylval.string_value = strdup(yytext); count_newlines(yytext); return STRING_LITERAL; }
 {UNMATCHED_STRING}    { print_error("Unmatched string", yytext, num_line); }
 
-{IDENTIFIER}    { print_token("IDENTIFIER", yytext); yylval.symbol = new Symbol(yytext); return IDENTIFIER; }
+{IDENTIFIER}    { 
+    print_token("IDENTIFIER", yytext); 
+    yylval.symbol = new Symbol(yytext); 
+     if (currentTable && currentTable->isTypedefName(yytext)) {
+        return TYPEDEF_NAME;
+    }
+    
+
+    return IDENTIFIER; 
+    }
 
 "++"            { print_token("INCREMENT_OP", yytext); yylval.string_value = strdup(yytext); return INCREMENT_OP; }
 "--"            { print_token("DECREMENT_OP", yytext); yylval.string_value = strdup(yytext); return DECREMENT_OP; }

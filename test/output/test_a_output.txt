@@ -13,9 +13,9 @@ SymbolTable: Global
   - id: b  type: int  size: 4
   - id: c  type: int  size: 4
   - id: d  type: int***  size: 4
-  - id: e  type: int  size: 4
+  - id: e  type: int[-1][-1][-1]  size: -1
   - id: f  type: int  size: 4
   - id: x  type: int  size: 4
   - id: y  type: int  size: 4
-  - id: p  type: int*  size: 4
+  - id: p  type: int*[-1]  size: -1
 
