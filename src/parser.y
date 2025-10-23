@@ -11,6 +11,7 @@ void handleArrayInitialization(Symbol* array, Initializer* init);
 SymbolTable* findFunctionScope(SymbolTable* current);
 Symbol* getFunctionSymbol(SymbolTable* funcScope);
 bool areTypesCompatible(Type* t1, Type* t2);
+void printLambdaInfo(Symbol* lambdaSym, FILE* out);
 void yyerror(const char* message);
 int parse_errors = 0;
 
@@ -52,6 +53,8 @@ extern vector<Code> intermediateCode;
     vector<Expression*>* exprList; 
     vector<Type*>* paramTypes;
     Initializer* initializer;
+    CaptureList* captureList;
+    LambdaInfo* lambdaInfo;
 }
 
 %token <symbol> IDENTIFIER TYPEDEF_NAME
@@ -90,6 +93,9 @@ extern vector<Code> intermediateCode;
 
 %right THEN KEYWORD_ELSE
 
+%type <captureList> capture_list capture_list_items capture_item
+%type <lambdaInfo> lambda_expression
+%type <paramTypes> lambda_parameter_list
 %type <expression> expression primary_expression multiplicative_expression additive_expression shift_expression relational_expression
 %type <expression> equality_expression and_expression exclusive_or_expression inclusive_or_expression logical_and_expression
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement case_expression constant_expression
@@ -177,6 +183,383 @@ primary_expression
     }
     | LEFT_PAREN expression RIGHT_PAREN {
         $$ = $2;
+    }
+    | lambda_expression {
+        $$ = $1->expr;
+    }
+    ;
+
+lambda_expression
+    : LEFT_BRACKET capture_list RIGHT_BRACKET 
+      LEFT_PAREN lambda_parameter_list RIGHT_PAREN 
+      ARROW_OP type_name
+      LEFT_BRACE {
+        // Create lambda symbol and setup environment
+        static int lambdaCounter = 0;
+        string lambdaName = "lambda_" + to_string(lambdaCounter++);
+        
+        Symbol* lambdaSym = currentTable->findAndAdd(lambdaName);
+        lambdaSym->isLambda = true;
+        lambdaSym->lambdaName = lambdaName;
+        
+        // Setup lambda type (function type)
+        Type* lambdaType = new Type();
+        lambdaType->isPrimitive = false;
+        lambdaType->isFunction = true;
+        lambdaType->isLambda = true;
+        lambdaType->isDefined = false;
+        lambdaType->baseType = currentType;  // Return type from type_name
+        lambdaType->argTypes = *($5);
+        lambdaType->fixedParamCount = $5->size();
+        lambdaType->isVariadic = false;
+        lambdaType->size = 4;  // Lambda is essentially a pointer
+        
+        lambdaSym->symbolType = lambdaType;
+        
+        // Process captures
+        if ($2 != nullptr && $2->symbols != nullptr) {
+            for (size_t i = 0; i < $2->symbols->size(); i++) {
+                Symbol* capturedVar = (*($2->symbols))[i];
+                bool byRef = (*($2->byReference))[i];
+                
+                lambdaSym->capturedVars.push_back(capturedVar);
+                lambdaSym->captureByRef.push_back(byRef);
+                
+                // Store capture info in type as well
+                lambdaType->captures.push_back(
+                    make_pair(capturedVar->id, capturedVar->symbolType)
+                );
+            }
+        }
+        
+        // Create nested scope for lambda body
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "%s_scope", lambdaName.c_str());
+        SymbolTable* lambdaScope = new SymbolTable(scope_name);
+        lambdaScope->parent = currentTable;
+        lambdaSym->nestedTable = lambdaScope;
+        currentTable->childScopes.push_back(lambdaScope);
+        
+        switchTable(lambdaScope);
+        
+        // Add parameters to lambda scope
+        for (size_t i = 0; i < $5->size(); i++) {
+            char paramName[50];
+            snprintf(paramName, sizeof(paramName), "param_%zu", i);
+            Symbol* param = currentTable->findAndAdd(paramName);
+            param->symbolType = (*($5))[i];
+        }
+        
+        // Add captured variables to lambda scope
+        for (size_t i = 0; i < lambdaSym->capturedVars.size(); i++) {
+            Symbol* capturedVar = lambdaSym->capturedVars[i];
+            bool byRef = lambdaSym->captureByRef[i];
+            
+            // Add to lambda scope
+            Symbol* capturedInScope = currentTable->findAndAdd(capturedVar->id);
+            
+            if (byRef) {
+                // Captured by reference - create reference type
+                Type* refType = new Type();
+                refType->isPrimitive = false;
+                refType->isReference = true;
+                refType->baseType = capturedVar->symbolType;
+                refType->size = 4;
+                capturedInScope->symbolType = refType;
+                typeSet.insert(refType);
+            } else {
+                // Captured by value - copy the type
+                capturedInScope->symbolType = capturedVar->symbolType;
+            }
+        }
+        
+        // Emit lambda label
+        intermediateCode.push_back(Code(lambdaName, "", "lambda_begin", ""));
+        
+        currentSymbol = lambdaSym;
+      }
+      block_item_list_optional RIGHT_BRACE {
+        // Close lambda scope
+        intermediateCode.push_back(Code("", "", "lambda_end", ""));
+        
+        Symbol* lambdaSym = currentSymbol;
+        lambdaSym->symbolType->isDefined = true;
+        
+        switchTable(currentTable->parent);
+        
+        // Create expression for the lambda
+        $$ = new LambdaInfo();
+        $$->lambdaSymbol = lambdaSym;
+        $$->expr = new Expression();
+        $$->expr->type = lambdaSym->symbolType;
+        $$->expr->place = lambdaSym;
+        $$->expr->isLvalue = false;
+        
+        // Generate closure allocation code
+        intermediateCode.push_back(Code(
+            lambdaSym->id, 
+            "closure_create", 
+            lambdaSym->lambdaName,
+            to_string(lambdaSym->capturedVars.size())
+        ));
+        
+        // Store captured variables in closure
+        for (size_t i = 0; i < lambdaSym->capturedVars.size(); i++) {
+            Symbol* capturedVar = lambdaSym->capturedVars[i];
+            bool byRef = lambdaSym->captureByRef[i];
+            
+            if (byRef) {
+                // Store address of captured variable
+                intermediateCode.push_back(Code(
+                    lambdaSym->id,
+                    "closure_capture_ref",
+                    capturedVar->id,
+                    to_string(i)
+                ));
+            } else {
+                // Store value of captured variable
+                intermediateCode.push_back(Code(
+                    lambdaSym->id,
+                    "closure_capture_val",
+                    capturedVar->id,
+                    to_string(i)
+                ));
+            }
+        }
+    }
+    | LEFT_BRACKET capture_list RIGHT_BRACKET 
+      LEFT_PAREN lambda_parameter_list RIGHT_PAREN
+      LEFT_BRACE {
+        // Lambda without explicit return type (auto-deduce to void or int)
+        currentType = new Type();
+        currentType->isPrimitive = true;
+        currentType->primitiveType = VOID_T;
+        currentType->size = 0;
+        
+        // [Similar code as above, reuse the logic]
+        static int lambdaCounter = 0;
+        string lambdaName = "lambda_" + to_string(lambdaCounter++);
+        
+        Symbol* lambdaSym = currentTable->findAndAdd(lambdaName);
+        lambdaSym->isLambda = true;
+        lambdaSym->lambdaName = lambdaName;
+        
+        Type* lambdaType = new Type();
+        lambdaType->isPrimitive = false;
+        lambdaType->isFunction = true;
+        lambdaType->isLambda = true;
+        lambdaType->isDefined = false;
+        lambdaType->baseType = currentType;
+        lambdaType->argTypes = *($5);
+        lambdaType->fixedParamCount = $5->size();
+        lambdaType->isVariadic = false;
+        lambdaType->size = 4;
+        
+        lambdaSym->symbolType = lambdaType;
+        
+        if ($2 != nullptr && $2->symbols != nullptr) {
+            for (size_t i = 0; i < $2->symbols->size(); i++) {
+                Symbol* capturedVar = (*($2->symbols))[i];
+                bool byRef = (*($2->byReference))[i];
+                
+                lambdaSym->capturedVars.push_back(capturedVar);
+                lambdaSym->captureByRef.push_back(byRef);
+                lambdaType->captures.push_back(
+                    make_pair(capturedVar->id, capturedVar->symbolType)
+                );
+            }
+        }
+        
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "%s_scope", lambdaName.c_str());
+        SymbolTable* lambdaScope = new SymbolTable(scope_name);
+        lambdaScope->parent = currentTable;
+        lambdaSym->nestedTable = lambdaScope;
+        currentTable->childScopes.push_back(lambdaScope);
+        
+        switchTable(lambdaScope);
+        
+        for (size_t i = 0; i < $5->size(); i++) {
+            char paramName[50];
+            snprintf(paramName, sizeof(paramName), "param_%zu", i);
+            Symbol* param = currentTable->findAndAdd(paramName);
+            param->symbolType = (*($5))[i];
+        }
+        
+        for (size_t i = 0; i < lambdaSym->capturedVars.size(); i++) {
+            Symbol* capturedVar = lambdaSym->capturedVars[i];
+            bool byRef = lambdaSym->captureByRef[i];
+            
+            Symbol* capturedInScope = currentTable->findAndAdd(capturedVar->id);
+            
+            if (byRef) {
+                Type* refType = new Type();
+                refType->isPrimitive = false;
+                refType->isReference = true;
+                refType->baseType = capturedVar->symbolType;
+                refType->size = 4;
+                capturedInScope->symbolType = refType;
+                typeSet.insert(refType);
+            } else {
+                capturedInScope->symbolType = capturedVar->symbolType;
+            }
+        }
+        
+        intermediateCode.push_back(Code(lambdaName, "", "lambda_begin", ""));
+        currentSymbol = lambdaSym;
+      }
+      block_item_list_optional RIGHT_BRACE {
+        intermediateCode.push_back(Code("", "", "lambda_end", ""));
+        
+        Symbol* lambdaSym = currentSymbol;
+        lambdaSym->symbolType->isDefined = true;
+        
+        switchTable(currentTable->parent);
+        
+        $$ = new LambdaInfo();
+        $$->lambdaSymbol = lambdaSym;
+        $$->expr = new Expression();
+        $$->expr->type = lambdaSym->symbolType;
+        $$->expr->place = lambdaSym;
+        $$->expr->isLvalue = false;
+        
+        intermediateCode.push_back(Code(
+            lambdaSym->id, 
+            "closure_create", 
+            lambdaSym->lambdaName,
+            to_string(lambdaSym->capturedVars.size())
+        ));
+        
+        for (size_t i = 0; i < lambdaSym->capturedVars.size(); i++) {
+            Symbol* capturedVar = lambdaSym->capturedVars[i];
+            bool byRef = lambdaSym->captureByRef[i];
+            
+            if (byRef) {
+                intermediateCode.push_back(Code(
+                    lambdaSym->id,
+                    "closure_capture_ref",
+                    capturedVar->id,
+                    to_string(i)
+                ));
+            } else {
+                intermediateCode.push_back(Code(
+                    lambdaSym->id,
+                    "closure_capture_val",
+                    capturedVar->id,
+                    to_string(i)
+                ));
+            }
+        }
+    }
+    ;
+
+lambda_parameter_list
+    : /* empty */ {
+        $$ = new vector<Type*>();
+    }
+    | declaration_specifiers declarator {
+        vector<Type*>* temp = new vector<Type*>();
+        temp->push_back($2->symbolType);
+        $$ = temp;
+    }
+    | lambda_parameter_list COMMA declaration_specifiers declarator {
+        vector<Type*>* temp = $1;
+        temp->push_back($4->symbolType);
+        $$ = temp;
+    }
+    ;
+
+capture_list
+    : /* empty */ {
+        $$ = nullptr;
+    }
+    | capture_list_items {
+        $$ = $1;
+    }
+    | ASSIGNMENT_OP {
+        // [=] - capture all by value (default capture)
+        $$ = new CaptureList();
+        $$->symbols = new vector<Symbol*>();
+        $$->byReference = new vector<bool>();
+        
+        // Collect all variables from enclosing scopes
+        SymbolTable* scope = currentTable;
+        while (scope != nullptr && scope != globalTable) {
+            for (auto& entry : scope->table) {
+                Symbol* sym = entry;
+                if (!sym->isLambda && sym->symbolType != nullptr) {
+                    $$->symbols->push_back(sym);
+                    $$->byReference->push_back(false);  // By value
+                }
+            }
+            scope = scope->parent;
+        }
+    }
+    | BITWISE_AND_OP {
+        // [&] - capture all by reference
+        $$ = new CaptureList();
+        $$->symbols = new vector<Symbol*>();
+        $$->byReference = new vector<bool>();
+        
+        SymbolTable* scope = currentTable;
+        while (scope != nullptr && scope != globalTable) {
+            for (auto& entry : scope->table) {
+                Symbol* sym = entry;
+                if (!sym->isLambda && sym->symbolType != nullptr) {
+                    $$->symbols->push_back(sym);
+                    $$->byReference->push_back(true);  // By reference
+                }
+            }
+            scope = scope->parent;
+        }
+    }
+    ;
+
+capture_list_items
+    : capture_item {
+        $$ = $1;
+    }
+    | capture_list_items COMMA capture_item {
+        $$ = $1;
+        if ($3 != nullptr && $3->symbols != nullptr) {
+            for (size_t i = 0; i < $3->symbols->size(); i++) {
+                $$->symbols->push_back((*($3->symbols))[i]);
+                $$->byReference->push_back((*($3->byReference))[i]);
+            }
+        }
+    }
+    ;
+
+capture_item
+    : IDENTIFIER {
+        // Capture by value
+        Symbol* var = currentTable->lookup($1->id);
+        if (var == nullptr) {
+            yyerror(("Cannot capture undeclared variable: " + string($1->id)).c_str());
+            parse_errors++;
+            $$ = nullptr;
+        } else {
+            $$ = new CaptureList();
+            $$->symbols = new vector<Symbol*>();
+            $$->byReference = new vector<bool>();
+            $$->symbols->push_back(var);
+            $$->byReference->push_back(false);
+        }
+    }
+    | BITWISE_AND_OP IDENTIFIER {
+        // Capture by reference
+        Symbol* var = currentTable->lookup($2->id);
+        if (var == nullptr) {
+            yyerror(("Cannot capture undeclared variable: " + string($2->id)).c_str());
+            parse_errors++;
+            $$ = nullptr;
+        } else {
+            $$ = new CaptureList();
+            $$->symbols = new vector<Symbol*>();
+            $$->byReference = new vector<bool>();
+            $$->symbols->push_back(var);
+            $$->byReference->push_back(true);
+        }
     }
     ;
 
@@ -275,6 +658,48 @@ postfix_expression
         }
     }
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN {
+    if ($1->type->isLambda && $1->type->isFunction) {
+            $$ = new Expression();
+            $$->place = currentTable->generateTemp($1->type->baseType, "");
+            $$->type = $1->type->baseType;
+            $$->isBool = false;
+            $$->isLvalue = false;
+
+            int providedArgs = $3->size();
+            int fixedParams = $1->type->fixedParamCount;
+            
+            // Argument validation
+            if (providedArgs != fixedParams) {
+                yyerror(("Lambda argument count mismatch. Expected " 
+                        + to_string(fixedParams) 
+                        + ", got " 
+                        + to_string(providedArgs)).c_str());
+                parse_errors++;
+            }
+            
+            // Type checking for arguments
+            for (int i = 0; i < min(providedArgs, fixedParams); i++) {
+                if (!(*(*$3)[i]->type == *($1->type->argTypes)[i])) {
+                    yyerror(("Lambda argument type mismatch at position " 
+                            + to_string(i + 1)).c_str());
+                    parse_errors++;
+                }
+            }
+            
+            // Emit parameters
+            for (int i = providedArgs - 1; i >= 0; i--) {
+                intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
+            }
+            
+            // Call lambda through closure
+            intermediateCode.push_back(Code(
+                $$->place->id, 
+                $1->place->id, 
+                "call_lambda", 
+                to_string(providedArgs)
+            ));
+        }
+    else{
     if (!($1->type->isFunction)) {
         yyerror("Function call requires function type.");
         parse_errors++;
@@ -412,6 +837,7 @@ postfix_expression
         // Emit function call
         intermediateCode.push_back(Code($$->place->id, $1->place->id, 
                                        "call", to_string(providedArgs)));
+    }
     }
 }
     | postfix_expression DOT IDENTIFIER {
@@ -2607,6 +3033,34 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     fputsSym->symbolType = fputsType;
     fputsSym->isBuiltin = true;
     typeSet.insert(fputsType);
+}
+
+void printLambdaInfo(Symbol* lambdaSym, FILE* out) {
+    if (!lambdaSym->isLambda) return;
+    
+    fprintf(out, "  Lambda: %s\n", lambdaSym->lambdaName.c_str());
+    fprintf(out, "    Captures %zu variables:\n", lambdaSym->capturedVars.size());
+    
+    for (size_t i = 0; i < lambdaSym->capturedVars.size(); i++) {
+        Symbol* captured = lambdaSym->capturedVars[i];
+        bool byRef = lambdaSym->captureByRef[i];
+        fprintf(out, "      %s %s (by %s)\n", 
+                typeToString(captured->symbolType).c_str(),
+                captured->id.c_str(),
+                byRef ? "reference" : "value");
+    }
+    
+    if (lambdaSym->symbolType->argTypes.size() > 0) {
+        fprintf(out, "    Parameters:\n");
+        for (size_t i = 0; i < lambdaSym->symbolType->argTypes.size(); i++) {
+            fprintf(out, "      param_%zu: %s\n", 
+                    i, 
+                    typeToString(lambdaSym->symbolType->argTypes[i]).c_str());
+        }
+    }
+    
+    fprintf(out, "    Return type: %s\n", 
+            typeToString(lambdaSym->symbolType->baseType).c_str());
 }
 
 int main(int argc, char* argv[]) {

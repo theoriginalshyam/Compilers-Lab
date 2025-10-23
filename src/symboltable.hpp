@@ -33,6 +33,8 @@ public:
     bool isStruct;
     bool isDefined;
     bool isVariadic;
+    bool isLambda;
+    vector<pair<string, Type*>> captures;
     int width;  // For arrays
     int fixedParamCount;
     Type* baseType;  // For pointers, arrays, functions
@@ -42,7 +44,7 @@ public:
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isDefined(false), 
-             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), isReference(false), size(0) {}
+             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), isReference(false), size(0), isLambda(false) {}
     
     string toString() const;
     bool operator==(const Type& other) const;
@@ -87,8 +89,11 @@ public:
     bool isTypedef;
     vector<Symbol*> arguments;  // For functions
     SymbolTable* nestedTable;   // For functions (their scope)
-    
-    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false), isTypedef(false) {}
+    bool isLambda;
+    string lambdaName;  
+    vector<Symbol*> capturedVars;  
+    vector<bool> captureByRef; 
+    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false), isTypedef(false), isLambda(false) {}
     
     Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr) {}
 };
@@ -177,6 +182,16 @@ public:
     list<int> continueList;
 
     Statement() {}
+};
+
+
+struct CaptureList {
+        vector<Symbol*>* symbols;
+        vector<bool>* byReference;
+    };
+struct LambdaInfo {
+    Symbol* lambdaSymbol;
+    Expression* expr;
 };
 
 // Array class - represents array expressions
