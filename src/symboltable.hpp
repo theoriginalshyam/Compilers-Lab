@@ -31,9 +31,12 @@ public:
     bool isArray;
     bool isFunction;
     bool isStruct;
+    bool isUnion;
     bool isDefined;
     bool isVariadic;
     bool isLambda;
+    bool isEnum;
+    string enumTag;
     vector<pair<string, Type*>> captures;
     int width;  // For arrays
     int fixedParamCount;
@@ -43,8 +46,8 @@ public:
     int size;  // Size in bytes
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
-             isFunction(false), isStruct(false), isDefined(false), 
-             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), isReference(false), size(0), isLambda(false) {}
+             isFunction(false), isStruct(false), isUnion(false), isDefined(false), 
+             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), isReference(false), size(0), isLambda(false), isEnum(false) {}
     
     string toString() const;
     bool operator==(const Type& other) const;
@@ -93,9 +96,11 @@ public:
     string lambdaName;  
     vector<Symbol*> capturedVars;  
     vector<bool> captureByRef; 
-    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false), isTypedef(false), isLambda(false) {}
+    bool isEnumConstant;
+    int enumValue;
+    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false), isTypedef(false), isLambda(false),isEnumConstant(false), enumValue(0) {}
     
-    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr) {}
+    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isEnumConstant(false), enumValue(0) {}
 };
 
 // SymbolTable class - represents a scope

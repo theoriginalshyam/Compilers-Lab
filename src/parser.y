@@ -14,11 +14,13 @@ bool areTypesCompatible(Type* t1, Type* t2);
 void printLambdaInfo(Symbol* lambdaSym, FILE* out);
 void yyerror(const char* message);
 int parse_errors = 0;
-
+extern int currentEnumValue;  
+int currentEnumValue = 0;
 extern int yylex(void);
 extern int yyparse(void);
 extern int yylineno;
-
+extern int lastConstantValue;
+int lastConstantValue = 0;
 extern Symbol* currentSymbol;
 extern SymbolTable* currentTable;
 extern SymbolTable* globalTable;
@@ -591,7 +593,8 @@ constant
         tempType->size = 4;
         typeSet.insert(tempType);
         $$ = currentTable->generateTemp(tempType, to_string($1));
-
+        $$->initialValue = to_string($1);
+        lastConstantValue = $1;  
         intermediateCode.push_back(Code($$->id, to_string($1)));
     }
     ;
@@ -1895,8 +1898,22 @@ struct_or_union_specifier
     ;
 
 struct_or_union
-    : KEYWORD_STRUCT { currentStructType = new Type(); currentStructType->isPrimitive = false; currentStructType->isStruct = true; currentStructType->isDefined = false; typeSet.insert(currentStructType); }
-    | KEYWORD_UNION
+    : KEYWORD_STRUCT { 
+        currentStructType = new Type(); 
+        currentStructType->isPrimitive = false; 
+        currentStructType->isStruct = true;
+        currentStructType->isUnion = false;  // Add this flag
+        currentStructType->isDefined = false; 
+        typeSet.insert(currentStructType); 
+    }
+    | KEYWORD_UNION { 
+        currentStructType = new Type(); 
+        currentStructType->isPrimitive = false; 
+        currentStructType->isStruct = true;
+        currentStructType->isUnion = true;  // Add this flag
+        currentStructType->isDefined = false; 
+        typeSet.insert(currentStructType); 
+    }
     ;
 
 struct_declaration_list
@@ -1914,23 +1931,36 @@ specifier_qualifier_list
 	;
 
 struct_declarator_list
-	: struct_declarator {
+    : struct_declarator {
         if (currentStructType->structMembers.find($1->id) != currentStructType->structMembers.end()) {
-            yyerror(("Redefinition of member in struct: " + $1->id).c_str());
+            yyerror(("Redefinition of member: " + $1->id).c_str());
             parse_errors++;
         }
         currentStructType->structMembers[$1->id] = $1->symbolType;
-        currentStructType->size += $1->symbolType->size;
+        if (currentStructType->isUnion) {
+            // Union: size = max of all members
+            if ($1->symbolType->size > currentStructType->size) {
+                currentStructType->size = $1->symbolType->size;
+            }
+        } else {
+            currentStructType->size += $1->symbolType->size;
+        }
     }
-	| struct_declarator_list COMMA struct_declarator {
+    | struct_declarator_list COMMA struct_declarator {
         if (currentStructType->structMembers.find($3->id) != currentStructType->structMembers.end()) {
-            yyerror(("Redefinition of member in struct: " + $3->id).c_str());
+            yyerror(("Redefinition of member: " + $3->id).c_str());
             parse_errors++;
         }
         currentStructType->structMembers[$3->id] = $3->symbolType;
-        currentStructType->size += $3->symbolType->size;
+        if (currentStructType->isUnion) {
+            if ($3->symbolType->size > currentStructType->size) {
+                currentStructType->size = $3->symbolType->size;
+            }
+        } else {
+            currentStructType->size += $3->symbolType->size;
+        }
     }
-	;
+    ;
 
 struct_declarator
     : pointer struct_direct_declarator {
@@ -1962,10 +1992,83 @@ struct_direct_declarator
     ;
 
 enum_specifier
-	: KEYWORD_ENUM IDENTIFIER LEFT_BRACE enumerator_list RIGHT_BRACE
-	| KEYWORD_ENUM LEFT_BRACE enumerator_list RIGHT_BRACE
-	| KEYWORD_ENUM IDENTIFIER
-	;
+    : KEYWORD_ENUM IDENTIFIER LEFT_BRACE {
+        // Named enum: enum Color { ... }
+        currentEnumValue = 0;  // Reset counter
+        
+        // Check if enum already defined
+        if (currentTable->structs.find($2->id) != currentTable->structs.end()) {
+            Type* existingType = currentTable->structs[$2->id];
+            if (existingType->isEnum && existingType->isDefined) {
+                yyerror(("Redefinition of enum: " + string($2->id)).c_str());
+                parse_errors++;
+            }
+        }
+        
+        // Create enum type (treat as int for typing purposes)
+        Type* enumType = new Type();
+        enumType->isPrimitive = true;  // Enums are integer types
+        enumType->primitiveType = INT_T;
+        enumType->isEnum = true;
+        enumType->enumTag = $2->id;
+        enumType->isDefined = false;
+        enumType->size = 4;
+        typeSet.insert(enumType);
+        
+        currentType = enumType;
+        currentTable->structs[$2->id] = enumType;  // Store in structs map
+    } 
+    enumerator_list RIGHT_BRACE {
+        // Mark as defined
+        currentType->isDefined = true;
+    }
+    
+    | KEYWORD_ENUM LEFT_BRACE {
+        // Anonymous enum: enum { ... }
+        currentEnumValue = 0;
+        
+        Type* enumType = new Type();
+        enumType->isPrimitive = true;
+        enumType->primitiveType = INT_T;
+        enumType->isEnum = true;
+        enumType->enumTag = "";  // Anonymous
+        enumType->isDefined = false;
+        enumType->size = 4;
+        typeSet.insert(enumType);
+        
+        currentType = enumType;
+    } 
+    enumerator_list RIGHT_BRACE {
+        currentType->isDefined = true;
+    }
+    
+    | KEYWORD_ENUM IDENTIFIER {
+        // Forward declaration or usage: enum Color x;
+        
+        // Look up existing enum type
+        if (currentTable->findStruct($2->id)) {
+            Type* existingType = currentTable->findStruct($2->id);
+            if (!existingType->isEnum) {
+                yyerror(("'" + string($2->id) + "' is not an enum").c_str());
+                parse_errors++;
+            }
+            currentType = existingType;
+        } else {
+            // Forward declaration - create incomplete enum type
+            Type* enumType = new Type();
+            enumType->isPrimitive = true;
+            enumType->primitiveType = INT_T;
+            enumType->isEnum = true;
+            enumType->enumTag = $2->id;
+            enumType->isDefined = false;
+            enumType->size = 4;
+            typeSet.insert(enumType);
+            
+            currentType = enumType;
+            currentTable->structs[$2->id] = enumType;
+        }
+    }
+    ;
 
 enumerator_list
 	: enumerator
@@ -1973,9 +2076,79 @@ enumerator_list
 	;
 
 enumerator
-	: IDENTIFIER
-	| IDENTIFIER ASSIGNMENT_OP constant_expression
-	;
+    : IDENTIFIER {
+        // Auto-increment: enum { A, B, C } → 0, 1, 2
+        
+        // Check for redeclaration
+        if (currentTable->findForRedeclaration($1->id)) {
+            yyerror(("Redefinition of enumerator: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+        
+        // Add enumerator as integer constant symbol
+        Symbol* enumConst = currentTable->findAndAdd($1->id);
+        
+        // Create int type for the constant
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+        intType->size = 4;
+        typeSet.insert(intType);
+        
+        enumConst->symbolType = intType;
+        enumConst->isEnumConstant = true;
+        enumConst->enumValue = currentEnumValue;
+        
+        // Generate 3AC: enumerator_name = value
+        intermediateCode.push_back(Code(enumConst->id, to_string(currentEnumValue)));
+        
+        currentEnumValue++;  // Auto-increment for next enumerator
+    }
+    
+    | IDENTIFIER ASSIGNMENT_OP constant_expression {
+        if (!$3->type->isInt()) {
+            yyerror("Enumerator value must be an integer constant.");
+            parse_errors++;
+        }
+        int explicitValue = lastConstantValue;
+        if ($3->place && $3->place->id.find("$t") == string::npos) {
+            // It's a direct constant, try to parse it
+            try {
+                explicitValue = stoi($3->place->id);
+            } catch (...) {
+                // If we can't parse, look for the generated temp's initial value
+                // This requires storing initial values in Symbol
+                if ($3->place->initialValue != "") {
+                    try {
+                        explicitValue = stoi($3->place->initialValue);
+                    } catch (...) {
+                        yyerror("Cannot evaluate enumerator constant expression.");
+                        parse_errors++;
+                        explicitValue = 0;
+                    }
+                }
+            }
+        }
+        
+        // Check for redeclaration
+        if (currentTable->findForRedeclaration($1->id)) {
+            yyerror(("Redefinition of enumerator: " + string($1->id)).c_str());
+            parse_errors++;
+        }
+        Symbol* enumConst = currentTable->findAndAdd($1->id);
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+        intType->size = 4;
+        typeSet.insert(intType);
+        
+        enumConst->symbolType = intType;
+        enumConst->isEnumConstant = true;
+        enumConst->enumValue = explicitValue;
+        intermediateCode.push_back(Code(enumConst->id, to_string(explicitValue)));
+        currentEnumValue = explicitValue + 1; 
+    }
+    ;
 
 reference
     : BITWISE_AND_OP {

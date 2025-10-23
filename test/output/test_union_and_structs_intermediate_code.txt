@@ -1,0 +1,13 @@
+
+0: main:
+1: main_t$t2 = 1
+2: s.a = main_t$t2
+3: main_t$t4 = 2
+4: s.b = main_t$t4
+5: main_t$t7 = 1
+6: u.a = main_t$t7
+7: main_t$t9 = 2
+8: u.b = main_t$t9
+9: main_t$t10 = 0
+10: return main_t$t10
+11: nop
