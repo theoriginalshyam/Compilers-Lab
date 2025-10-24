@@ -1,9 +1,10 @@
-class Base { 
-    public: 
-    int p=5; 
+class Base { protected: int p=5; };
+class Derived: public Base {
+public:
+    void inc(){ p += 10; }
+    int read(){ return p; }
 };
-
 int main(){ 
-    Base d; 
-    return 0; 
-}
+    Derived d;
+    return 0;
+ }

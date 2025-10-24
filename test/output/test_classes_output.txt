@@ -21,13 +21,17 @@ SymbolTable: class_base
 
 SymbolTable: x_t
   Parent: class_base
+  Symbols (0):
+
+SymbolTable: class_derived
+  Parent: x_t
   Symbols (2):
   - id: tp  type: int  size: 4
   - id: main  type: int()  size: 1
 
 SymbolTable: main_t
-  Parent: x_t
-  Symbols (10):
+  Parent: class_derived
+  Symbols (8):
   - id: a  type: int  size: 4
   - id: main_t$t1  type: int  size: 4  init: "2"
   - id: b  type: int  size: 4
@@ -35,7 +39,14 @@ SymbolTable: main_t
   - id: tp  type: int  size: 4
   - id: main_t$t5  type: int  size: 4  init: "10"
   - id: string  type: int  size: 4
-  - id: base  type: int  size: 4
-  - id: derived  type: int  size: 4
-  - id: der  type: int  size: 4
+  - id: tanay  type: unknown_type  size: 0
+
+SymbolTable: tanay_t
+  Parent: main_t
+  Symbols (1):
+  - id: der  type: unknown_type  size: 0
+
+SymbolTable: der_t
+  Parent: tanay_t
+  Symbols (0):
 

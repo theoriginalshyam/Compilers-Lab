@@ -171,7 +171,7 @@ public:
     Type* findStruct(const string& name);
     Type* findClass(const string& name); 
     Symbol* generateTemp(Type* t, string initialValue);
-    
+   
     bool isTypedefName(string name) {
         if (typedefAliases.find(name) != typedefAliases.end()) {
             return true;
@@ -192,6 +192,26 @@ public:
         return nullptr;
     }
     
+Symbol* lookupWithInheritance(const string& name, Type* classContext) {
+    // First try normal lookup
+    Symbol* sym = lookup(name);
+    if (sym != nullptr) {
+        return sym;
+    }
+    // If we have a class context, check its members (including inherited ones)
+    if (classContext != nullptr && classContext->isClass) {
+        if (classContext->classMembers.find(name) != classContext->classMembers.end()) {
+            Symbol* inherited = this->findAndAdd(name);
+            inherited->symbolType = classContext->classMembers[name].type;
+            return inherited;
+        } else {
+        }
+    } else {
+    }
+    
+    return nullptr;
+}
+
     ~SymbolTable();
 };
 

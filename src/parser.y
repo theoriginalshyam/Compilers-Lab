@@ -64,6 +64,7 @@ AccessSpecifier currentAccess = PRIVATE;
 %token <symbol> IDENTIFIER TYPEDEF_NAME CLASS_NAME
 %token <int_value> NUMBER_INT
 %token <string_value> CHAR_LITERAL STRING_LITERAL
+%type <string_value> inheritance_item
 %token <string_value> ELLIPSIS
 %token <string_value> KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
 %token <string_value> KEYWORD_CASE KEYWORD_DEFAULT KEYWORD_BREAK KEYWORD_CONTINUE KEYWORD_GOTO KEYWORD_RETURN
@@ -134,19 +135,44 @@ AccessSpecifier currentAccess = PRIVATE;
 
 primary_expression
     : IDENTIFIER {
-        if ((currentTable->lookup($1->id) == nullptr)) {
+         Type* classCtx = nullptr;
+        SymbolTable* scope = currentTable;
+        
+        while (scope != nullptr) {
+            
+            if (scope->isClassScope) {
+                
+                // Try parent first
+                if (scope->parent) {
+                    classCtx = scope->parent->findClass(scope->currentClassName);
+                }
+                // If not found, try global
+                if (classCtx == nullptr) {
+                    classCtx = globalTable->findClass(scope->currentClassName);
+                }
+                
+                break;
+            }
+            scope = scope->parent;
+        }
+        
+        Symbol* sym = currentTable->lookupWithInheritance($1->id, classCtx);
+        
+        
+        if (sym == nullptr) {
             yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
             parse_errors++;
-        }
-        if (currentTable->lookup($1->id) != nullptr) {
-            $1 = currentTable->lookup($1->id);
-        } else {
+            
+            // Create a dummy symbol with int type to continue parsing
             $1 = currentTable->findAndAdd($1->id);
             $1->symbolType = new Type();
             $1->symbolType->isPrimitive = true;
             $1->symbolType->primitiveType = INT_T;
             $1->symbolType->size = 4;
+        } else {
+            $1 = sym;
         }
+        
         $$ = new Expression();
         if ($1->symbolType->isReference) {
             Symbol* derefSym = currentTable->findAndAdd("*" + $1->id);
@@ -1907,6 +1933,10 @@ class_specifier
         currentClassType->isDefined = false;
         currentClassType->defaultAccess = PRIVATE;
         typeSet.insert(currentClassType);
+        
+        // ⭐ Store class type BEFORE parsing members
+        currentTable->classes[$2->id] = currentClassType;
+        
         char scope_name[100];
         snprintf(scope_name, sizeof(scope_name), "class_%s", $2->id.c_str());
         SymbolTable* classScope = new SymbolTable(scope_name);
@@ -1918,6 +1948,7 @@ class_specifier
     } class_member_list RIGHT_BRACE {
         currentClassType->isDefined = true;
         currentType = currentClassType;
+        // Already stored, just update the reference
         currentTable->parent->classes[$2->id] = currentType;
         switchTable(currentTable->parent);
     }
@@ -1932,6 +1963,9 @@ class_specifier
         currentClassType->defaultAccess = PRIVATE;
         currentClassType->baseClasses = *$4;   
         typeSet.insert(currentClassType);
+        
+        // ⭐ Store class type BEFORE parsing members
+        currentTable->classes[$2->id] = currentClassType;
         
         char scope_name[100];
         snprintf(scope_name, sizeof(scope_name), "class_%s", $2->id.c_str());
@@ -1959,6 +1993,7 @@ class_specifier
     } class_member_list RIGHT_BRACE {
         currentClassType->isDefined = true;
         currentType = currentClassType;
+        // Already stored, just update the reference
         currentTable->parent->classes[$2->id] = currentType;
         switchTable(currentTable->parent);
     }
@@ -1981,16 +2016,42 @@ class_specifier
     ;
 
 inheritance_list
-    : IDENTIFIER {
+    : inheritance_item {
         $$ = new vector<string>();
-        $$->push_back($1->id);
+        $$->push_back($1);  // $1 is now a string
     }
-    | inheritance_list COMMA IDENTIFIER {
+    | inheritance_list COMMA inheritance_item {
         $$ = $1;
-        $$->push_back($3->id);
+        $$->push_back($3);  
     }
     ;
 
+inheritance_item
+    : IDENTIFIER {
+        $$ = strdup($1->id.c_str());
+    }
+    | CLASS_NAME {  // Add this!
+        $$ = strdup($1->id.c_str());
+    }
+    | KEYWORD_PUBLIC IDENTIFIER {
+        $$ = strdup($2->id.c_str());
+    }
+    | KEYWORD_PUBLIC CLASS_NAME { 
+        $$ = strdup($2->id.c_str());
+    }
+    | KEYWORD_PRIVATE IDENTIFIER {
+        $$ = strdup($2->id.c_str());
+    }
+    | KEYWORD_PRIVATE CLASS_NAME {  
+        $$ = strdup($2->id.c_str());
+    }
+    | KEYWORD_PROTECTED IDENTIFIER {
+        $$ = strdup($2->id.c_str());
+    }
+    | KEYWORD_PROTECTED CLASS_NAME {  
+        $$ = strdup($2->id.c_str());
+    }
+    ;
 class_member_list
     : /* empty */
     | class_member_list class_member
@@ -2017,6 +2078,17 @@ member_declaration
             memInfo.isStatic = $2->isStatic;
             currentClassType->classMembers[$2->id] = memInfo;
             currentClassType->size += $2->symbolType->size;
+        }
+    }
+    | declaration_specifiers declarator ASSIGNMENT_OP initializer SEMICOLON {
+        if (currentClassType) {
+            MemberInfo memInfo($2->symbolType, currentAccess);
+            memInfo.isStatic = $2->isStatic;
+            currentClassType->classMembers[$2->id] = memInfo;
+            currentClassType->size += $2->symbolType->size;
+            if (!$4->isList && $4->singleExpr != nullptr) {
+                intermediateCode.push_back(Code($2->id, $4->singleExpr->place->id, "member_init"));
+            }
         }
     }
     ;
@@ -2104,6 +2176,19 @@ constructor_declaration
             ctor->symbolType = ctorType;
             
             currentSymbol = ctor;
+            if (currentClassType && currentClassType->baseClasses.size() > 0) {
+            for (const string& baseName : currentClassType->baseClasses) {
+                Type* baseClass = currentTable->parent->findClass(baseName);
+                if (baseClass) {
+                    // Generate code to call base constructor
+                    intermediateCode.push_back(Code(
+                        baseName + "_constructor",
+                        "call_base_ctor",
+                        ""
+                    ));
+                }
+            }
+        }
         }
     } add_function_label function_compound_statement {
         if (currentSymbol) {
@@ -3588,6 +3673,7 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
 }
 
 Type* SymbolTable::findClass(const string& name) {
+
     if (classes.find(name) != classes.end()) {
         return classes[name];
     }

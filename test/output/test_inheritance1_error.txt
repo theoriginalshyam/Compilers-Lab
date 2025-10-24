@@ -1,5 +1,0 @@
-Error at line 3: syntax error, unexpected ASSIGNMENT_OP, expecting LEFT_BRACE
-Error at line 4: syntax error, unexpected RIGHT_BRACE
-Error at line 7: Use of undeclared variable: Base
-Error at line 7: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
-Error at line 8: Function has invalid type information
