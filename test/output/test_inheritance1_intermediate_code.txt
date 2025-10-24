@@ -1,0 +1,7 @@
+
+0: p:
+
+1: main:
+2: main_t$t1 = 0
+3: return main_t$t1
+4: nop

@@ -1,0 +1,2 @@
+Error at line 14: syntax error, unexpected NUMBER_INT
+Error at line 15: delete requires pointer type

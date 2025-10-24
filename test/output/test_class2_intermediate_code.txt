@@ -1,0 +1,10 @@
+
+0: example:
+1: x = y
+2: nop
+
+3: main:
+4: delete = obj1
+5: obj1_t$t0 = 0
+6: return obj1_t$t0
+7: nop

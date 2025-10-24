@@ -1,0 +1,16 @@
+
+0: calculateArea:
+1: calculateArea_t$t0 = width * height
+2: area = calculateArea_t$t0
+3: return area
+4: nop
+
+5: setDimensions:
+6: width = w
+7: height = h
+8: nop
+
+9: main:
+10: main_t$t1 = 0
+11: return main_t$t1
+12: nop

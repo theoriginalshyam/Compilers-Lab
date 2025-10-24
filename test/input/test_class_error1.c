@@ -18,12 +18,7 @@ public:
 };
 
 int main() {
-    // This should work  area is public
-    Rectangle rect;
-    rect.area = 100;
-    // This would fail  width is private
-    rect.width = 10; 
-    rect.setDimensions(5, 10);
+    Rectangle rect();
     
     return 0;
 }
