@@ -1,11 +1,11 @@
-0: Global$t10 = 5
-1: x = Global$t10
-2: Global$t12 = 10
-3: y = Global$t12
-4: Global$t15 = & x
-5: p = Global$t15
-6: Global$t18 = 'a'
-7: c = Global$t18
+0: Global$t14 = 5
+1: x = Global$t14
+2: Global$t16 = 10
+3: y = Global$t16
+4: Global$t19 = & x
+5: p = Global$t19
+6: Global$t22 = 'a'
+7: c = Global$t22
 
 8: main:
 9: main_t$t1 = x + y

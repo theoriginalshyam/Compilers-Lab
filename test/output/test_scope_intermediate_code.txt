@@ -1,5 +1,5 @@
-0: Global$t9 = 1
-1: a = Global$t9
+0: Global$t13 = 1
+1: a = Global$t13
 
 2: foo:
 3: foo_t$t2 = 2

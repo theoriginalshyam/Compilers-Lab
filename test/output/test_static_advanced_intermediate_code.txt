@@ -1,5 +1,5 @@
-0: Global$t9 = 100
-1: global_static = Global$t9
+0: Global$t13 = 100
+1: global_static = Global$t13
 
 2: function1:
 3: function1_t$t1 = 10

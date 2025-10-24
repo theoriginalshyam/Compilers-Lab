@@ -121,8 +121,9 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
      if (currentTable && currentTable->isTypedefName(yytext)) {
         return TYPEDEF_NAME;
     }
-    
-
+    if (currentTable && currentTable->findClass(std::string(yytext))) {
+        return CLASS_NAME;
+    }
     return IDENTIFIER; 
     }
 

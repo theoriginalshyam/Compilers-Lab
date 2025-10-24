@@ -196,6 +196,7 @@ Symbol* SymbolTable::generateTemp(Type* t, string initialValue) {
     return currentTable->table.back();
 }
 
+
 void printIntermediateCode(const vector<Code>& intermediateCode, FILE* IR_file) {
     int count = 0;
     for (const Code& code : intermediateCode) {

@@ -31,7 +31,8 @@ bool isTypedef = 0;
 extern Type* currentType;
 extern Type* currentStructType;
 extern vector<Code> intermediateCode;
-
+Type* currentClassType = nullptr;
+AccessSpecifier currentAccess = PRIVATE;
 %}
 
 %define parse.error verbose
@@ -57,11 +58,11 @@ extern vector<Code> intermediateCode;
     Initializer* initializer;
     CaptureList* captureList;
     LambdaInfo* lambdaInfo;
+    vector<string>* stringList;
 }
 
-%token <symbol> IDENTIFIER TYPEDEF_NAME
+%token <symbol> IDENTIFIER TYPEDEF_NAME CLASS_NAME
 %token <int_value> NUMBER_INT
-
 %token <string_value> CHAR_LITERAL STRING_LITERAL
 %token <string_value> ELLIPSIS
 %token <string_value> KEYWORD_IF KEYWORD_ELSE KEYWORD_FOR KEYWORD_WHILE KEYWORD_DO KEYWORD_SWITCH
@@ -87,7 +88,6 @@ extern vector<Code> intermediateCode;
 %token <string_value> LOGICAL_AND_OP LOGICAL_OR_OP LOGICAL_NOT_OP
 %token <string_value> BITWISE_AND_OP BITWISE_OR_OP BITWISE_XOR_OP BITWISE_COMPLEMENT
 %token <string_value> LESS_THAN GREATER_THAN PLUS_OP MINUS_OP MULTIPLY_OP DIVIDE_OP MODULO_OP
-
 %token <string_value> COMMA SEMICOLON LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE LEFT_BRACKET RIGHT_BRACKET
 %token <string_value> DOT ARROW_OP SCOPE COLON QUESTION_MARK
 
@@ -103,6 +103,7 @@ extern vector<Code> intermediateCode;
 %type <expression> logical_or_expression conditional_expression assignment_expression expression_statement case_expression constant_expression
 %type <stmt> statement labeled_statement case_statement case_statement_list compound_statement function_compound_statement selection_statement iteration_statement jump_statement block_item block_item_list block_item_list_optional N
 %type <type> pointer
+%type <stringList> inheritance_list
 %type <symbol> constant direct_declarator init_declarator declarator parameter_declaration struct_direct_declarator struct_declarator
 %type <expression> postfix_expression unary_expression cast_expression expression_semicolon
 %type <paramTypes> parameter_type_list parameter_list 
@@ -110,6 +111,7 @@ extern vector<Code> intermediateCode;
 %type <string_value> assignment_operator unary_operator
 %type <instruction> M
 %type <initializer> initializer initializer_list
+%type <expression> sizeof_expression
 /* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
 %type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
 %type <string_value> relational_expression equality_expression and_expression exclusive_or_expression
@@ -196,29 +198,22 @@ lambda_expression
       LEFT_PAREN lambda_parameter_list RIGHT_PAREN 
       ARROW_OP type_name
       LEFT_BRACE {
-        // Create lambda symbol and setup environment
         static int lambdaCounter = 0;
         string lambdaName = "lambda_" + to_string(lambdaCounter++);
-        
         Symbol* lambdaSym = currentTable->findAndAdd(lambdaName);
         lambdaSym->isLambda = true;
         lambdaSym->lambdaName = lambdaName;
-        
-        // Setup lambda type (function type)
         Type* lambdaType = new Type();
         lambdaType->isPrimitive = false;
         lambdaType->isFunction = true;
         lambdaType->isLambda = true;
         lambdaType->isDefined = false;
-        lambdaType->baseType = currentType;  // Return type from type_name
+        lambdaType->baseType = currentType;  
         lambdaType->argTypes = *($5);
         lambdaType->fixedParamCount = $5->size();
         lambdaType->isVariadic = false;
-        lambdaType->size = 4;  // Lambda is essentially a pointer
-        
+        lambdaType->size = 4;  
         lambdaSym->symbolType = lambdaType;
-        
-        // Process captures
         if ($2 != nullptr && $2->symbols != nullptr) {
             for (size_t i = 0; i < $2->symbols->size(); i++) {
                 Symbol* capturedVar = (*($2->symbols))[i];
@@ -226,15 +221,11 @@ lambda_expression
                 
                 lambdaSym->capturedVars.push_back(capturedVar);
                 lambdaSym->captureByRef.push_back(byRef);
-                
-                // Store capture info in type as well
                 lambdaType->captures.push_back(
                     make_pair(capturedVar->id, capturedVar->symbolType)
                 );
             }
         }
-        
-        // Create nested scope for lambda body
         char scope_name[100];
         snprintf(scope_name, sizeof(scope_name), "%s_scope", lambdaName.c_str());
         SymbolTable* lambdaScope = new SymbolTable(scope_name);
@@ -243,8 +234,6 @@ lambda_expression
         currentTable->childScopes.push_back(lambdaScope);
         
         switchTable(lambdaScope);
-        
-        // Add parameters to lambda scope
         for (size_t i = 0; i < $5->size(); i++) {
             char paramName[50];
             snprintf(paramName, sizeof(paramName), "param_%zu", i);
@@ -256,8 +245,6 @@ lambda_expression
         for (size_t i = 0; i < lambdaSym->capturedVars.size(); i++) {
             Symbol* capturedVar = lambdaSym->capturedVars[i];
             bool byRef = lambdaSym->captureByRef[i];
-            
-            // Add to lambda scope
             Symbol* capturedInScope = currentTable->findAndAdd(capturedVar->id);
             
             if (byRef) {
@@ -769,7 +756,6 @@ postfix_expression
             Type* paramType = ($1->type->argTypes)[i];
             Type* argType = (*$3)[i]->type;
             Expression* argExpr = (*$3)[i];
-            
             // If parameter is a reference type
             if (paramType->isReference) {
                 // Argument must be an lvalue
@@ -780,7 +766,6 @@ postfix_expression
                     parse_errors++;
                     continue;
                 }
-                
                 // Type must match (ignoring reference)
                 Type* paramBase = paramType->baseType;
                 if (!(*argType == *paramBase)) {
@@ -809,13 +794,10 @@ postfix_expression
             if (checkPointerArray(paramType, argType)) {
                 continue;  
             }
-            
-            // Check the reverse (shouldn't normally happen, but for symmetry)
             if (checkPointerArray(argType, paramType)) {
                 continue; 
             }
-            
-            // If we reach here, types don't match
+            // types don't match
             yyerror(("Function '" 
                     + $1->place->id 
                     + "': argument type mismatch at position " 
@@ -827,41 +809,60 @@ postfix_expression
             parse_errors++;
             }
         }
-        // Parameters in REVERSE order (C calling convention)
+        // Parameters in REVERSE order 
         for (int i = providedArgs - 1; i >= 0; i--) {
             Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
             if (paramType && paramType->isReference) {
-                // Already emitted above
                 continue;
             }
             intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
         }
-
-        // Emit function call
         intermediateCode.push_back(Code($$->place->id, $1->place->id, 
                                        "call", to_string(providedArgs)));
     }
     }
 }
     | postfix_expression DOT IDENTIFIER {
-        if (!($1->type->isStruct)) {
-            yyerror("Member access requires a struct type.");
-            parse_errors++;
-        } else if (!($1->isLvalue)) {
-            yyerror("Member access requires lvalue.");
-            parse_errors++;
-        } else if ($1->type->structMembers.find($3->id) == $1->type->structMembers.end()) {
-            yyerror(("Struct has no member named: " + string($3->id)).c_str());
+    if (!($1->type->isStruct || $1->type->isClass)) {
+        yyerror("Member access requires a struct or class type.");
+        parse_errors++;
+    } else if (!($1->isLvalue)) {
+        yyerror("Member access requires lvalue.");
+        parse_errors++;
+    } else {
+        bool memberFound = false;
+        Type* memberType = nullptr;
+        if ($1->type->isStruct && $1->type->structMembers.find($3->id) != $1->type->structMembers.end()) {
+            memberType = $1->type->structMembers[$3->id];
+            memberFound = true;
+        }
+        else if ($1->type->isClass && $1->type->classMembers.find($3->id) != $1->type->classMembers.end()) {
+            MemberInfo& memInfo = $1->type->classMembers[$3->id];
+            if (!$1->type->isMemberAccessible($3->id, currentTable)) {
+                yyerror(("Cannot access private/protected member: " + string($3->id)).c_str());
+                parse_errors++;
+            }
+            
+            memberType = memInfo.type;
+            memberFound = true;
+        }
+        
+        if (!memberFound) {
+            yyerror(("Struct/Class has no member named: " + string($3->id)).c_str());
             parse_errors++;
         }
+        
         Symbol* temp = currentTable->findAndAdd($1->place->id + "." + $3->id);
-        temp->symbolType = $1->type->structMembers[$3->id];
+        if (memberType) {
+            temp->symbolType = memberType;
+        }
 
         $$ = new Expression();
         $$->type = temp->symbolType;
         $$->place = temp;
         $$->isLvalue = true;
     }
+}
     | postfix_expression ARROW_OP IDENTIFIER { }
     | postfix_expression INCREMENT_OP {
         if (!($1->isLvalue)) {
@@ -892,6 +893,33 @@ postfix_expression
         intermediateCode.push_back(Code($1->place->id, $1->place->id, "-", "1"));
         $$->isLvalue = false;
         $$->type = $1->type;
+    }
+    | KEYWORD_NEW type_name {
+        $$ = new Expression();
+        Type* ptrType = new Type();
+        ptrType->isPrimitive = false;
+        ptrType->isPointer = true;
+        ptrType->baseType = currentType;
+        ptrType->size = 4;
+        
+        $$->type = ptrType;
+        $$->place = currentTable->generateTemp(ptrType, "");
+        $$->isLvalue = false;
+        
+        intermediateCode.push_back(Code($$->place->id, "new", to_string(currentType->size)));
+    }
+    | KEYWORD_DELETE unary_expression {
+        if (!$2->type->isPointer) {
+            yyerror("delete requires pointer type");
+            parse_errors++;
+        }
+        
+        $$ = new Expression();
+        $$->type = $2->type;
+        $$->place = $2->place;
+        $$->isLvalue = false;
+        
+        intermediateCode.push_back(Code("delete", $2->place->id));
     }
     ;
 
@@ -1019,8 +1047,28 @@ unary_expression
             $$->isLvalue = true;
         }
     }
-    | KEYWORD_SIZEOF unary_expression
-    | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN
+    | KEYWORD_SIZEOF unary_expression{
+        $$ = new Expression();
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+        intType->size = 4;
+        $$->type = intType;
+        $$->place = currentTable->generateTemp(intType, to_string($2->type->size));
+        $$->isLvalue = false;
+        intermediateCode.push_back(Code($$->place->id, to_string($2->type->size)));
+    }
+    | KEYWORD_SIZEOF LEFT_PAREN type_name RIGHT_PAREN {
+        $$ = new Expression();
+        Type* intType = new Type();
+        intType->isPrimitive = true;
+        intType->primitiveType = INT_T;
+        intType->size = 4;
+        $$->type = intType;
+        $$->place = currentTable->generateTemp(intType, to_string(currentType->size));
+        $$->isLvalue = false;
+        intermediateCode.push_back(Code($$->place->id, to_string(currentType->size)));
+    }
     ;
 
 unary_operator
@@ -1848,12 +1896,282 @@ storage_class_specifier
 	| KEYWORD_STATIC { isStatic = 1; }
 	;
 
+class_specifier
+    : KEYWORD_CLASS IDENTIFIER {
+        currentAccess = PRIVATE;  
+    } LEFT_BRACE {
+        currentClassType = new Type();
+        currentClassType->isPrimitive = false;
+        currentClassType->isClass = true;
+        currentClassType->className = $2->id;
+        currentClassType->isDefined = false;
+        currentClassType->defaultAccess = PRIVATE;
+        typeSet.insert(currentClassType);
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "class_%s", $2->id.c_str());
+        SymbolTable* classScope = new SymbolTable(scope_name);
+        classScope->parent = currentTable;
+        classScope->isClassScope = true;
+        classScope->currentClassName = $2->id;
+        currentTable->childScopes.push_back(classScope);
+        switchTable(classScope);
+    } class_member_list RIGHT_BRACE {
+        currentClassType->isDefined = true;
+        currentType = currentClassType;
+        currentTable->parent->classes[$2->id] = currentType;
+        switchTable(currentTable->parent);
+    }
+    | KEYWORD_CLASS IDENTIFIER COLON inheritance_list {
+        currentAccess = PRIVATE;
+    } LEFT_BRACE {
+        currentClassType = new Type();
+        currentClassType->isPrimitive = false;
+        currentClassType->isClass = true;
+        currentClassType->className = $2->id;
+        currentClassType->isDefined = false;
+        currentClassType->defaultAccess = PRIVATE;
+        currentClassType->baseClasses = *$4;   
+        typeSet.insert(currentClassType);
+        
+        char scope_name[100];
+        snprintf(scope_name, sizeof(scope_name), "class_%s", $2->id.c_str());
+        SymbolTable* classScope = new SymbolTable(scope_name);
+        classScope->parent = currentTable;
+        classScope->isClassScope = true;
+        classScope->currentClassName = $2->id;
+        currentTable->childScopes.push_back(classScope);
+        switchTable(classScope);
+        
+        // Inherit members from base classes
+        for (const string& baseName : *$4) {
+            Type* baseClass = currentTable->parent->findClass(baseName);
+            if (baseClass == nullptr) {
+                yyerror(("Unknown base class: " + baseName).c_str());
+                parse_errors++;
+            } else {
+                for (auto& member : baseClass->classMembers) {
+                    if (member.second.access != PRIVATE) {
+                        currentClassType->classMembers[member.first] = member.second;
+                    }
+                }
+            }
+        }
+    } class_member_list RIGHT_BRACE {
+        currentClassType->isDefined = true;
+        currentType = currentClassType;
+        currentTable->parent->classes[$2->id] = currentType;
+        switchTable(currentTable->parent);
+    }
+    | KEYWORD_CLASS IDENTIFIER {
+        currentType = currentClassType;
+        if (currentTable->findClass($2->id)) {
+            currentType = currentTable->findClass($2->id);
+        } else {
+            currentClassType = new Type();
+            currentClassType->isPrimitive = false;
+            currentClassType->isClass = true;
+            currentClassType->className = $2->id;
+            currentClassType->isDefined = false;
+            currentClassType->defaultAccess = PRIVATE;
+            typeSet.insert(currentClassType);
+            currentType = currentClassType;
+            currentTable->classes[$2->id] = currentType;
+        }
+    }
+    ;
+
+inheritance_list
+    : IDENTIFIER {
+        $$ = new vector<string>();
+        $$->push_back($1->id);
+    }
+    | inheritance_list COMMA IDENTIFIER {
+        $$ = $1;
+        $$->push_back($3->id);
+    }
+    ;
+
+class_member_list
+    : /* empty */
+    | class_member_list class_member
+    ;
+
+class_member
+    : access_specifier
+    | member_declaration
+    | method_declaration
+    | constructor_declaration
+    | destructor_declaration
+    ;
+
+access_specifier
+    : KEYWORD_PUBLIC COLON { currentAccess = PUBLIC; }
+    | KEYWORD_PRIVATE COLON { currentAccess = PRIVATE; }
+    | KEYWORD_PROTECTED COLON { currentAccess = PROTECTED; }
+    ;
+
+member_declaration
+    : declaration_specifiers declarator SEMICOLON {
+        if (currentClassType) {
+            MemberInfo memInfo($2->symbolType, currentAccess);
+            memInfo.isStatic = $2->isStatic;
+            currentClassType->classMembers[$2->id] = memInfo;
+            currentClassType->size += $2->symbolType->size;
+        }
+    }
+    ;
+
+method_declaration
+    : declaration_specifiers declarator {
+        $2->isMethod = true;
+        if (currentTable->parent && currentTable->parent->isClassScope) {
+            $2->className = currentTable->parent->currentClassName;
+            $2->access = currentAccess;
+        }
+        currentSymbol = $2;
+    } add_function_label change_table function_compound_statement {
+        if (currentTable->parent && currentTable->parent->parent && 
+            currentTable->parent->parent->isClassScope) {
+            Symbol* methodSym = currentTable->parent->parent->lookup($2->id);
+            if (methodSym && currentClassType) {
+                currentClassType->methods[$2->id] = methodSym;
+            }
+        }
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+        
+        switchTable(currentTable->parent);
+    }
+    | KEYWORD_VIRTUAL declaration_specifiers declarator {
+        $3->isMethod = true;
+        $3->isVirtual = true;
+        if (currentTable->parent && currentTable->parent->isClassScope) {
+            $3->className = currentTable->parent->currentClassName;
+            $3->access = currentAccess;
+        }
+        currentSymbol = $3;
+    } add_function_label change_table function_compound_statement {
+        if (currentTable->parent && currentTable->parent->parent && 
+            currentTable->parent->parent->isClassScope) {
+            
+            Symbol* methodSym = currentTable->parent->parent->lookup($3->id);
+            if (methodSym && currentClassType) {
+                currentClassType->methods[$3->id] = methodSym;
+            }
+        }
+        
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+        
+        switchTable(currentTable->parent);
+    }
+    ;
+
+constructor_declaration
+    : IDENTIFIER {
+        if (currentTable->isClassScope && $1->id != currentTable->currentClassName) {
+            yyerror("Constructor name must match class name");
+            parse_errors++;
+        }
+    } LEFT_PAREN change_table parameter_type_list RIGHT_PAREN {
+        if (currentTable->parent && currentTable->parent->isClassScope) {
+            Symbol* ctor = currentTable->parent->findAndAdd($1->id);
+            ctor->isConstructor = true;
+            ctor->isMethod = true;
+            ctor->className = currentTable->parent->currentClassName;
+            ctor->access = currentAccess;
+            
+            Type* ctorType = new Type();
+            ctorType->isFunction = true;
+            ctorType->isDefined = false;
+            ctorType->baseType = new Type();
+            ctorType->baseType->isPrimitive = true;
+            ctorType->baseType->primitiveType = VOID_T;
+            ctorType->argTypes = *$5;
+            ctorType->fixedParamCount = $5->size();
+            ctor->symbolType = ctorType;
+            
+            currentSymbol = ctor;
+        }
+    } add_function_label function_compound_statement {
+        if (currentSymbol) {
+            currentSymbol->symbolType->isDefined = true;
+        }
+        
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+        
+        switchTable(currentTable->parent);
+    }
+    ;
+
+destructor_declaration
+    : BITWISE_COMPLEMENT IDENTIFIER {
+        if (currentTable->isClassScope && $2->id != currentTable->currentClassName) {
+            yyerror("Destructor name must match class name");
+            parse_errors++;
+        }
+    } LEFT_PAREN change_table RIGHT_PAREN {
+        if (currentTable->parent && currentTable->parent->isClassScope) {
+            Symbol* dtor = currentTable->parent->findAndAdd("~" + $2->id);
+            dtor->isDestructor = true;
+            dtor->isMethod = true;
+            dtor->className = currentTable->parent->currentClassName;
+            dtor->access = currentAccess;
+            
+            Type* dtorType = new Type();
+            dtorType->isFunction = true;
+            dtorType->isDefined = false;
+            dtorType->baseType = new Type();
+            dtorType->baseType->isPrimitive = true;
+            dtorType->baseType->primitiveType = VOID_T;
+            dtor->symbolType = dtorType;
+            
+            currentSymbol = dtor;
+        }
+    } add_function_label function_compound_statement {
+        if (currentSymbol) {
+            currentSymbol->symbolType->isDefined = true;
+        }
+        
+        for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
+            if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
+                yyerror(("Undefined label: " + it->first).c_str());
+                parse_errors++;
+            } else {
+                intermediateCode[it->second].res = to_string(currentTable->labels[it->first]);
+            }
+        }
+        
+        switchTable(currentTable->parent);
+    }
+    ;
+
 type_specifier
     : TYPE_VOID { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = VOID_T; currentType->size = 0; typeSet.insert(currentType);}
     | TYPE_CHAR { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = CHAR_T; currentType->size = 1; typeSet.insert(currentType);}
     | TYPE_FLOAT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = FLOAT_T; currentType->size = 4; typeSet.insert(currentType); }
     | TYPE_INT { currentType = new Type();  currentType->isPrimitive = true; currentType->primitiveType = INT_T; currentType->size = 4; typeSet.insert(currentType); }
     | struct_or_union_specifier
+    | class_specifier
     | enum_specifier
     | TYPEDEF_NAME {
         currentType = currentTable->getTypedefType($1->id);
@@ -1864,6 +2182,18 @@ type_specifier
             currentType->isPrimitive = true;
             currentType->primitiveType = INT_T;
             currentType->size = 4;
+        }
+    }
+    | CLASS_NAME {
+        currentType = currentTable->findClass($1->id);
+        if (currentType == nullptr) {
+            yyerror(("Unknown class name: " + $1->id).c_str());
+            parse_errors++;
+            currentType = new Type();
+            currentType->isPrimitive = true;
+            currentType->primitiveType = INT_T;
+            currentType->size = 4;
+            typeSet.insert(currentType);
         }
     }
     ;
@@ -1902,7 +2232,7 @@ struct_or_union
         currentStructType = new Type(); 
         currentStructType->isPrimitive = false; 
         currentStructType->isStruct = true;
-        currentStructType->isUnion = false;  // Add this flag
+        currentStructType->isUnion = false;  
         currentStructType->isDefined = false; 
         typeSet.insert(currentStructType); 
     }
@@ -1910,7 +2240,7 @@ struct_or_union
         currentStructType = new Type(); 
         currentStructType->isPrimitive = false; 
         currentStructType->isStruct = true;
-        currentStructType->isUnion = true;  // Add this flag
+        currentStructType->isUnion = true;  
         currentStructType->isDefined = false; 
         typeSet.insert(currentStructType); 
     }
@@ -1938,7 +2268,6 @@ struct_declarator_list
         }
         currentStructType->structMembers[$1->id] = $1->symbolType;
         if (currentStructType->isUnion) {
-            // Union: size = max of all members
             if ($1->symbolType->size > currentStructType->size) {
                 currentStructType->size = $1->symbolType->size;
             }
@@ -1993,10 +2322,7 @@ struct_direct_declarator
 
 enum_specifier
     : KEYWORD_ENUM IDENTIFIER LEFT_BRACE {
-        // Named enum: enum Color { ... }
-        currentEnumValue = 0;  // Reset counter
-        
-        // Check if enum already defined
+        currentEnumValue = 0; 
         if (currentTable->structs.find($2->id) != currentTable->structs.end()) {
             Type* existingType = currentTable->structs[$2->id];
             if (existingType->isEnum && existingType->isDefined) {
@@ -2004,8 +2330,6 @@ enum_specifier
                 parse_errors++;
             }
         }
-        
-        // Create enum type (treat as int for typing purposes)
         Type* enumType = new Type();
         enumType->isPrimitive = true;  // Enums are integer types
         enumType->primitiveType = INT_T;
@@ -2019,19 +2343,16 @@ enum_specifier
         currentTable->structs[$2->id] = enumType;  // Store in structs map
     } 
     enumerator_list RIGHT_BRACE {
-        // Mark as defined
         currentType->isDefined = true;
     }
     
     | KEYWORD_ENUM LEFT_BRACE {
-        // Anonymous enum: enum { ... }
         currentEnumValue = 0;
-        
         Type* enumType = new Type();
         enumType->isPrimitive = true;
         enumType->primitiveType = INT_T;
         enumType->isEnum = true;
-        enumType->enumTag = "";  // Anonymous
+        enumType->enumTag = "";  
         enumType->isDefined = false;
         enumType->size = 4;
         typeSet.insert(enumType);
@@ -2041,10 +2362,7 @@ enum_specifier
     enumerator_list RIGHT_BRACE {
         currentType->isDefined = true;
     }
-    
     | KEYWORD_ENUM IDENTIFIER {
-        // Forward declaration or usage: enum Color x;
-        
         // Look up existing enum type
         if (currentTable->findStruct($2->id)) {
             Type* existingType = currentTable->findStruct($2->id);
@@ -2077,32 +2395,21 @@ enumerator_list
 
 enumerator
     : IDENTIFIER {
-        // Auto-increment: enum { A, B, C } → 0, 1, 2
-        
-        // Check for redeclaration
         if (currentTable->findForRedeclaration($1->id)) {
             yyerror(("Redefinition of enumerator: " + string($1->id)).c_str());
             parse_errors++;
         }
-        
-        // Add enumerator as integer constant symbol
         Symbol* enumConst = currentTable->findAndAdd($1->id);
-        
-        // Create int type for the constant
         Type* intType = new Type();
         intType->isPrimitive = true;
         intType->primitiveType = INT_T;
         intType->size = 4;
         typeSet.insert(intType);
-        
         enumConst->symbolType = intType;
         enumConst->isEnumConstant = true;
         enumConst->enumValue = currentEnumValue;
-        
-        // Generate 3AC: enumerator_name = value
         intermediateCode.push_back(Code(enumConst->id, to_string(currentEnumValue)));
-        
-        currentEnumValue++;  // Auto-increment for next enumerator
+        currentEnumValue++; 
     }
     
     | IDENTIFIER ASSIGNMENT_OP constant_expression {
@@ -2116,8 +2423,6 @@ enumerator
             try {
                 explicitValue = stoi($3->place->id);
             } catch (...) {
-                // If we can't parse, look for the generated temp's initial value
-                // This requires storing initial values in Symbol
                 if ($3->place->initialValue != "") {
                     try {
                         explicitValue = stoi($3->place->initialValue);
@@ -2129,7 +2434,6 @@ enumerator
                 }
             }
         }
-        
         // Check for redeclaration
         if (currentTable->findForRedeclaration($1->id)) {
             yyerror(("Redefinition of enumerator: " + string($1->id)).c_str());
@@ -2212,18 +2516,24 @@ direct_declarator
         } else {
             $1 = currentTable->findAndAdd($1->id);
         }
-
+        // Check for undefined struct/class types
         if (currentType->isStruct && !currentType->isDefined) {
             yyerror(("Use of undefined struct type for variable: " + string($1->id)).c_str());
             parse_errors++;
         }
-
+        if (currentType->isClass && !currentType->isDefined) {
+            yyerror(("Use of undefined class type for variable: " + string($1->id)).c_str());
+            parse_errors++;
+        }
         $1->symbolType = currentType;
         if (isStatic) {
             $1->isStatic = true;
             isStatic = 0;
         }
-
+        // Generate code for class object instantiation
+        if (currentType->isClass && currentType->isDefined) {
+            intermediateCode.push_back(Code($1->id, "allocate", to_string(currentType->size)));
+        }
         $$ = $1;
         currentSymbol = $1;
     }
@@ -2998,21 +3308,25 @@ SymbolTable* findFunctionScope(SymbolTable* current) {
     
     SymbolTable* temp = current;
     while (temp != nullptr) {
-        if (temp->parent != nullptr && temp->parent->id == "Global") {
-            return temp;
+        if (temp->parent != nullptr) {
+            if (temp->parent->id == "Global") {
+                return temp;
+            }
+            if (temp->parent->isClassScope) {
+                return temp;
+            }
         }
-        
         if (temp->id == "Global") {
-            return nullptr;  
+            return nullptr;
         }
         
         temp = temp->parent;
     }
     
-    return nullptr; 
+    return nullptr;
 }
 
-// Helper to get function symbol from function scope table name
+// Helper to get function/method symbol from scope
 Symbol* getFunctionSymbol(SymbolTable* funcScope) {
     if (funcScope == nullptr || funcScope->id.length() < 3) {
         return nullptr;
@@ -3022,7 +3336,10 @@ Symbol* getFunctionSymbol(SymbolTable* funcScope) {
     if (funcName.length() >= 2 && funcName.substr(funcName.length() - 2) == "_t") {
         funcName = funcName.substr(0, funcName.length() - 2);
     }
-    
+    if (funcScope->parent) {
+        Symbol* sym = funcScope->parent->lookup(funcName);
+        if (sym) return sym;
+    }
     return globalTable->lookup(funcName);
 }
 
@@ -3206,6 +3523,109 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     fputsSym->symbolType = fputsType;
     fputsSym->isBuiltin = true;
     typeSet.insert(fputsType);
+
+    // MALLOC: void* malloc(int size)
+    Symbol* mallocSym = globalTable->findAndAdd("malloc");
+    Type* mallocType = new Type();
+    mallocType->isPrimitive = false;
+    mallocType->isFunction = true;
+    mallocType->isDefined = true;
+    mallocType->baseType = voidPtrType;  
+    mallocType->argTypes.push_back(intType);  // Takes size as int
+    mallocType->fixedParamCount = 1;
+    mallocType->isVariadic = false;
+    mallocType->size = 1;
+    mallocSym->symbolType = mallocType;
+    mallocSym->isBuiltin = true;
+    typeSet.insert(mallocType);
+    
+    // CALLOC: void* calloc(int count, int size)
+    Symbol* callocSym = globalTable->findAndAdd("calloc");
+    Type* callocType = new Type();
+    callocType->isPrimitive = false;
+    callocType->isFunction = true;
+    callocType->isDefined = true;
+    callocType->baseType = voidPtrType;
+    callocType->argTypes.push_back(intType); 
+    callocType->argTypes.push_back(intType);
+    callocType->fixedParamCount = 2;
+    callocType->isVariadic = false;
+    callocType->size = 1;
+    callocSym->symbolType = callocType;
+    callocSym->isBuiltin = true;
+    typeSet.insert(callocType);
+    
+    // REALLOC: void* realloc(void* ptr, int size)
+    Symbol* reallocSym = globalTable->findAndAdd("realloc");
+    Type* reallocType = new Type();
+    reallocType->isPrimitive = false;
+    reallocType->isFunction = true;
+    reallocType->isDefined = true;
+    reallocType->baseType = voidPtrType;
+    reallocType->argTypes.push_back(voidPtrType); 
+    reallocType->argTypes.push_back(intType);      // new size
+    reallocType->fixedParamCount = 2;
+    reallocType->isVariadic = false;
+    reallocType->size = 1;
+    reallocSym->symbolType = reallocType;
+    reallocSym->isBuiltin = true;
+    typeSet.insert(reallocType);
+    
+    // FREE: void free(void* ptr)
+    Symbol* freeSym = globalTable->findAndAdd("free");
+    Type* freeType = new Type();
+    freeType->isPrimitive = false;
+    freeType->isFunction = true;
+    freeType->isDefined = true;
+    freeType->baseType = voidType;  
+    freeType->argTypes.push_back(voidPtrType); 
+    freeType->fixedParamCount = 1;
+    freeType->isVariadic = false;
+    freeType->size = 1;
+    freeSym->symbolType = freeType;
+    freeSym->isBuiltin = true;
+    typeSet.insert(freeType);
+}
+
+Type* SymbolTable::findClass(const string& name) {
+    if (classes.find(name) != classes.end()) {
+        return classes[name];
+    }
+    if (parent != nullptr) {
+        return parent->findClass(name);
+    }
+    return nullptr;
+}
+
+bool Type::isMemberAccessible(const string& memberName, SymbolTable* currentScope) {
+    if (classMembers.find(memberName) == classMembers.end()) {
+        return false;
+    }
+    
+    MemberInfo& member = classMembers[memberName];
+    
+    if (member.access == PUBLIC) {
+        return true;
+    }
+    
+    // Check if we're in the class scope or a derived class
+    if (currentScope && currentScope->isClassScope) {
+        if (currentScope->currentClassName == className) {
+            return true;  // Same class
+        }
+        if (member.access == PROTECTED) {
+            Type* derivedClass = currentScope->findClass(currentScope->currentClassName);
+            if (derivedClass) {
+                for (const string& base : derivedClass->baseClasses) {
+                    if (base == className) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    
+    return false;
 }
 
 void printLambdaInfo(Symbol* lambdaSym, FILE* out) {

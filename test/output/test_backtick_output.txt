@@ -1,6 +1,6 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (20):
+  Symbols (24):
   - id: printf  type: int(char*, ...)  size: 1
   - id: scanf  type: int(char*, ...)  size: 1
   - id: fprintf  type: int(void*, char*, ...)  size: 1
@@ -9,16 +9,20 @@ SymbolTable: Global
   - id: fclose  type: int(void*)  size: 1
   - id: fgets  type: char*(char*, int, void*)  size: 1
   - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
   - id: a  type: int  size: 4
-  - id: Global$t9  type: int  size: 4  init: "8"
-  - id: Global$t10  type: int  size: 4
-  - id: b  type: int  size: 4
-  - id: Global$t12  type: int  size: 4  init: "8"
-  - id: Global$t13  type: int  size: 4  init: "7"
+  - id: Global$t13  type: int  size: 4  init: "8"
   - id: Global$t14  type: int  size: 4
-  - id: Global$t15  type: int  size: 4
-  - id: c  type: int  size: 4
-  - id: Global$t17  type: int  size: 4  init: "8"
-  - id: Global$t18  type: int  size: 4  init: "7"
+  - id: b  type: int  size: 4
+  - id: Global$t16  type: int  size: 4  init: "8"
+  - id: Global$t17  type: int  size: 4  init: "7"
+  - id: Global$t18  type: int  size: 4
   - id: Global$t19  type: int  size: 4
+  - id: c  type: int  size: 4
+  - id: Global$t21  type: int  size: 4  init: "8"
+  - id: Global$t22  type: int  size: 4  init: "7"
+  - id: Global$t23  type: int  size: 4
 

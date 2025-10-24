@@ -1,7 +1,7 @@
-0: Global$t9 = 0
-1: global_counter = Global$t9
-2: Global$t11 = 100
-3: regular_global = Global$t11
+0: Global$t13 = 0
+1: global_counter = Global$t13
+2: Global$t15 = 100
+3: regular_global = Global$t15
 
 4: increment_counters:
 5: increment_counters_t$t1 = 1

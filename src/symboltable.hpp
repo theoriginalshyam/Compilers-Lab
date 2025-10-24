@@ -21,6 +21,24 @@ enum PrimitiveType {
     FLOAT_T
 };
 
+// Access specifier enumeration
+enum AccessSpecifier {
+    PUBLIC,
+    PRIVATE,
+    PROTECTED
+};
+
+// Member info for class members
+struct MemberInfo {
+    Type* type;
+    AccessSpecifier access;
+    bool isStatic;
+    bool isVirtual;
+    
+    MemberInfo() : type(nullptr), access(PRIVATE), isStatic(false), isVirtual(false) {}
+    MemberInfo(Type* t, AccessSpecifier a = PRIVATE) : type(t), access(a), isStatic(false), isVirtual(false) {}
+};
+
 // Type class - represents all types in the language
 class Type {
 public:
@@ -32,22 +50,30 @@ public:
     bool isFunction;
     bool isStruct;
     bool isUnion;
+    bool isClass;  
     bool isDefined;
     bool isVariadic;
     bool isLambda;
     bool isEnum;
     string enumTag;
+    string className;  
     vector<pair<string, Type*>> captures;
     int width;  // For arrays
     int fixedParamCount;
     Type* baseType;  // For pointers, arrays, functions
     vector<Type*> argTypes;  // For functions
     unordered_map<string, Type*> structMembers;  // For structs
+    unordered_map<string, MemberInfo> classMembers;  
+    unordered_map<string, Symbol*> methods;  // Class methods
+    vector<string> baseClasses;  // Inheritance (simple single/multiple inheritance)
+    AccessSpecifier defaultAccess;  // Default access (private for class, public for struct)
     int size;  // Size in bytes
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
-             isFunction(false), isStruct(false), isUnion(false), isDefined(false), 
-             width(0), fixedParamCount(0), baseType(nullptr), isVariadic(false), isReference(false), size(0), isLambda(false), isEnum(false) {}
+             isFunction(false), isStruct(false), isUnion(false), isClass(false),
+             isDefined(false), width(0), fixedParamCount(0), baseType(nullptr), 
+             isVariadic(false), isReference(false), size(0), isLambda(false), 
+             isEnum(false), defaultAccess(PRIVATE) {}
     
     string toString() const;
     bool operator==(const Type& other) const;
@@ -59,13 +85,16 @@ public:
         if (isReference) return baseType;
         return nullptr;
     }
+    
+    // Check if member is accessible
+    bool isMemberAccessible(const string& memberName, SymbolTable* currentScope);
 };
 
 class Initializer {
 public:
-    bool isList;                      // true if {...}, false if single expression
-    Expression* singleExpr;           // For single value: int x = 5;
-    vector<Initializer*>* initList;   // For list: int arr[] = {1, 2, 3};
+    bool isList;
+    Expression* singleExpr;
+    vector<Initializer*>* initList;
     
     Initializer() : isList(false), singleExpr(nullptr), initList(nullptr) {}
     
@@ -90,17 +119,32 @@ public:
     string mangledName;         
     string initialValue;
     bool isTypedef;
-    vector<Symbol*> arguments;  // For functions
-    SymbolTable* nestedTable;   // For functions (their scope)
+    vector<Symbol*> arguments;
+    SymbolTable* nestedTable;
     bool isLambda;
     string lambdaName;  
     vector<Symbol*> capturedVars;  
     vector<bool> captureByRef; 
     bool isEnumConstant;
     int enumValue;
-    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isBuiltin(false), isTypedef(false), isLambda(false),isEnumConstant(false), enumValue(0) {}
+    bool isMethod;  
+    bool isConstructor;  // Is this a constructor?
+    bool isDestructor;  // Is this a destructor?
+    bool isVirtual;  // Virtual method?
+    string className;  // Class this method belongs to
+    AccessSpecifier access;  // Access specifier for members
     
-    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), isStaticInitialized(false), nestedTable(nullptr), isEnumConstant(false), enumValue(0) {}
+    Symbol() : symbolType(nullptr), isStatic(false), isStaticInitialized(false), 
+               nestedTable(nullptr), isBuiltin(false), isTypedef(false), 
+               isLambda(false), isEnumConstant(false), enumValue(0),
+               isMethod(false), isConstructor(false), isDestructor(false),
+               isVirtual(false), access(PRIVATE) {}
+    
+    Symbol(const string& name) : id(name), symbolType(nullptr), isStatic(false), 
+                                 isStaticInitialized(false), nestedTable(nullptr), 
+                                 isEnumConstant(false), enumValue(0),
+                                 isMethod(false), isConstructor(false), 
+                                 isDestructor(false), isVirtual(false), access(PRIVATE) {}
 };
 
 // SymbolTable class - represents a scope
@@ -114,21 +158,20 @@ public:
     unordered_map<string, int> labels;       
     unordered_map<string, int> gotos;        
     unordered_map<string, Type*> structs;    
+    unordered_map<string, Type*> classes;  
+    bool isClassScope;  
+    string currentClassName;  
     
-    SymbolTable(const string& name) : id(name), parent(nullptr) {}
+    SymbolTable(const string& name) : id(name), parent(nullptr), 
+                                      isClassScope(false), currentClassName("") {}
     
-    // Add a symbol to THIS scope only (for declarations)
     Symbol* findAndAdd(const string& name);
-    
-    // To Look up a symbol in this scope and parent scopes (for usage/references)
     Symbol* lookup(const string& name);
-    
-    // To Check if a symbol exists in THIS scope only (for redeclaration checks)
     bool findForRedeclaration(const string& name);
-
     Type* findStruct(const string& name);
-
+    Type* findClass(const string& name); 
     Symbol* generateTemp(Type* t, string initialValue);
+    
     bool isTypedefName(string name) {
         if (typedefAliases.find(name) != typedefAliases.end()) {
             return true;
@@ -148,6 +191,7 @@ public:
         }
         return nullptr;
     }
+    
     ~SymbolTable();
 };
 
@@ -179,7 +223,6 @@ public:
     Expression() : type(nullptr), place(nullptr), isBool(false), isLvalue(false) {}
 };
 
-// Statement class - represents statements in the AST
 class Statement {
 public:
     list<int> nextList;
@@ -189,23 +232,21 @@ public:
     Statement() {}
 };
 
-
 struct CaptureList {
-        vector<Symbol*>* symbols;
-        vector<bool>* byReference;
-    };
+    vector<Symbol*>* symbols;
+    vector<bool>* byReference;
+};
+
 struct LambdaInfo {
     Symbol* lambdaSymbol;
     Expression* expr;
 };
 
-// Array class - represents array expressions
 class Array {
 public:
     Type* type;
     Array() : type(nullptr) {}
 };
-
 
 // Global functions
 void switchTable(SymbolTable* table);
@@ -217,12 +258,14 @@ string typeToString(Type* type);
 string generateMangledName(const string& varName, SymbolTable* scope);
 list<int> merge(const list<int>& list1, const list<int>& list2);
 
-// Global variables (declared here, defined in parser)
+// Global variables
 extern SymbolTable* currentTable;
 extern SymbolTable* globalTable;
 extern Symbol* currentSymbol;
 extern Type* currentType;
 extern Type* currentStructType;
+extern Type* currentClassType;  
+extern AccessSpecifier currentAccess;  
 extern int noOfSymbolTables;
 extern unordered_set<Type*> typeSet;
 
