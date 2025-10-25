@@ -3287,6 +3287,47 @@ function_definition
 %%
 
 /* ===== Helpers & driver ===== */
+void flattenInitializer(Initializer* init, vector<Expression*>& flatList) {
+    if (init == nullptr) return;
+    
+    if (!init->isList) {
+        if (init->singleExpr != nullptr) {
+            flatList.push_back(init->singleExpr);
+        }
+    } else {
+        if (init->initList != nullptr) {
+            for (Initializer* subInit : *(init->initList)) {
+                flattenInitializer(subInit, flatList);
+            }
+        }
+    }
+}
+
+int calculateTotalArraySize(Type* arrayType) {
+    if (arrayType == nullptr || !arrayType->isArray) {
+        return 1;
+    }
+    
+    int size = arrayType->width;
+    Type* baseType = arrayType->baseType;
+    
+    // If the base type is also an array, multiply dimensions
+    while (baseType != nullptr && baseType->isArray) {
+        size *= baseType->width;
+        baseType = baseType->baseType;
+    }
+    
+    return size;
+}
+
+Type* getUltimateBaseType(Type* arrayType) {
+    Type* base = arrayType;
+    while (base != nullptr && base->isArray) {
+        base = base->baseType;
+    }
+    return base;
+}
+
 void handleArrayInitialization(Symbol* array, Initializer* init) {
     if (array == nullptr || array->symbolType == nullptr) {
         yyerror("Invalid array in initialization");
@@ -3300,55 +3341,38 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
         return;
     }
     
-    if (init == nullptr || !init->isList || init->initList == nullptr) {
-        yyerror("Expected initializer list for array");
+    if (init == nullptr) {
+        yyerror("Invalid initializer");
         parse_errors++;
         return;
     }
     
-    Type* elemType = array->symbolType->baseType;
+    vector<Expression*> flatInitializers;
+    flattenInitializer(init, flatInitializers);
+    int totalSize = calculateTotalArraySize(array->symbolType);
+    int initCount = flatInitializers.size();
+    Type* elemType = getUltimateBaseType(array->symbolType);
+    
     if (elemType == nullptr) {
         yyerror("Array has no element type");
         parse_errors++;
         return;
     }
-    
-    int arraySize = array->symbolType->width;
-    int initCount = init->initList->size();
-    
-    if (initCount > arraySize) {
+    if (initCount > totalSize) {
         yyerror(("Too many initializers for array '" 
                 + array->id 
                 + "'. Array size: " 
-                + to_string(arraySize) 
+                + to_string(totalSize) 
                 + ", Initializers: " 
                 + to_string(initCount)).c_str());
         parse_errors++;
         return;
     }
-    
     for (int i = 0; i < initCount; i++) {
-        Initializer* elemInit = (*(init->initList))[i];
+        Expression* elemExpr = flatInitializers[i];
         
-        if (elemInit->isList) {
-            yyerror(("Nested initializer lists not supported for element " 
-                    + to_string(i) 
-                    + " of array '" 
-                    + array->id + "'").c_str());
-            parse_errors++;
-            continue;
-        }
-        
-        if (elemInit->singleExpr == nullptr) {
+        if (elemExpr == nullptr || elemExpr->type == nullptr) {
             yyerror(("Invalid initializer at position " + to_string(i)).c_str());
-            parse_errors++;
-            continue;
-        }
-        
-        Expression* elemExpr = elemInit->singleExpr;
-        
-        if (elemExpr->type == nullptr) {
-            yyerror(("Initializer at position " + to_string(i) + " has no type").c_str());
             parse_errors++;
             continue;
         }
@@ -3363,50 +3387,53 @@ void handleArrayInitialization(Symbol* array, Initializer* init) {
             parse_errors++;
             continue;
         }
-
-        Type* intType = new Type();
-        intType->isPrimitive = true;
-        intType->primitiveType = INT_T;
-        intType->size = 4;
+    }
+    Type* intType = new Type();
+    intType->isPrimitive = true;
+    intType->primitiveType = INT_T;
+    intType->size = 4;
+    for (int i = 0; i < initCount; i++) {
+        Expression* elemExpr = flatInitializers[i];
         
+        // Calculate linear offset: i * element_size
         Symbol* indexTemp = currentTable->generateTemp(intType, "");
         intermediateCode.push_back(Code(indexTemp->id, to_string(i)));
-
+        
         Symbol* offsetTemp = currentTable->generateTemp(intType, "");
-        intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", to_string(elemType->size)));
+        intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", 
+                                       to_string(elemType->size)));
+        
         Symbol* addrTemp = currentTable->generateTemp(intType, "");
-        intermediateCode.push_back(Code(addrTemp->id, array->id, "+", offsetTemp->id));
+        intermediateCode.push_back(Code(addrTemp->id, array->id, "+", 
+                                       offsetTemp->id));
+        
         string targetAddr = "*" + addrTemp->id;
         intermediateCode.push_back(Code(targetAddr, elemExpr->place->id));
     }
-    
-    if (initCount < arraySize) {
-        for (int i = initCount; i < arraySize; i++) {
-            Type* intType = new Type();
-            intType->isPrimitive = true;
-            intType->primitiveType = INT_T;
-            intType->size = 4;
-            
-            Symbol* indexTemp = currentTable->generateTemp(intType, "");
-            intermediateCode.push_back(Code(indexTemp->id, to_string(i)));
-            
-            Symbol* offsetTemp = currentTable->generateTemp(intType, "");
-            intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", to_string(elemType->size)));
-            
-            Symbol* addrTemp = currentTable->generateTemp(intType, "");
-            intermediateCode.push_back(Code(addrTemp->id, array->id, "+", offsetTemp->id));
-            Symbol* zeroTemp = currentTable->generateTemp(elemType, "");
-            if (elemType->isFloat()) {
-                intermediateCode.push_back(Code(zeroTemp->id, "0.0"));
-            } else {
-                intermediateCode.push_back(Code(zeroTemp->id, "0"));
-            }
-            
-            string targetAddr = "*" + addrTemp->id;
-            intermediateCode.push_back(Code(targetAddr, zeroTemp->id));
+    for (int i = initCount; i < totalSize; i++) {
+        Symbol* indexTemp = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(indexTemp->id, to_string(i)));
+        
+        Symbol* offsetTemp = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(offsetTemp->id, indexTemp->id, "*", 
+                                       to_string(elemType->size)));
+        
+        Symbol* addrTemp = currentTable->generateTemp(intType, "");
+        intermediateCode.push_back(Code(addrTemp->id, array->id, "+", 
+                                       offsetTemp->id));
+        
+        Symbol* zeroTemp = currentTable->generateTemp(elemType, "");
+        if (elemType->isFloat()) {
+            intermediateCode.push_back(Code(zeroTemp->id, "0.0"));
+        } else {
+            intermediateCode.push_back(Code(zeroTemp->id, "0"));
         }
+        
+        string targetAddr = "*" + addrTemp->id;
+        intermediateCode.push_back(Code(targetAddr, zeroTemp->id));
     }
 }
+
 SymbolTable* findFunctionScope(SymbolTable* current) {
     if (current == nullptr) return nullptr;
     
