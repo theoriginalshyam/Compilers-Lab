@@ -1,0 +1,9 @@
+
+0: main:
+1: main_t$t1 = 0
+2: x = main_t$t1
+3: main_t$t3 = 0.0
+4: y = main_t$t3
+5: main_t$t5 = 0
+6: z = main_t$t5
+7: nop

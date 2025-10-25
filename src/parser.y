@@ -32,6 +32,7 @@ extern Type* currentType;
 extern Type* currentStructType;
 extern vector<Code> intermediateCode;
 Type* currentClassType = nullptr;
+Type* baseType = nullptr;
 AccessSpecifier currentAccess = PRIVATE;
 %}
 
@@ -475,11 +476,15 @@ lambda_parameter_list
     | declaration_specifiers declarator {
         vector<Type*>* temp = new vector<Type*>();
         temp->push_back($2->symbolType);
+        baseType = currentType;  
         $$ = temp;
     }
-    | lambda_parameter_list COMMA declaration_specifiers declarator {
+    | lambda_parameter_list COMMA {
+        currentType = baseType;  
+    } declaration_specifiers declarator {
         vector<Type*>* temp = $1;
-        temp->push_back($4->symbolType);
+        temp->push_back($5->symbolType);
+        baseType = currentType; 
         $$ = temp;
     }
     ;
@@ -1777,17 +1782,24 @@ declaration
     ;
 
 declaration_specifiers
-	: storage_class_specifier
-	| storage_class_specifier declaration_specifiers
-    | type_specifier
-	| type_specifier unsigned_specifier
+    : storage_class_specifier
+    | storage_class_specifier declaration_specifiers
+    | type_specifier {
+        baseType = currentType;
+    }
+    | type_specifier unsigned_specifier {
+        baseType = currentType;
+    }
     | type_specifier declaration_specifiers
-	| type_specifier unsigned_specifier declaration_specifiers
-	;
+    | type_specifier unsigned_specifier declaration_specifiers
+    ;
+
 
 init_declarator_list
     : init_declarator
-    | init_declarator_list COMMA init_declarator 
+    | init_declarator_list COMMA {
+        currentType = baseType;
+    } init_declarator 
     ;
 
 init_declarator
@@ -2341,9 +2353,12 @@ struct_declaration
 	;
 
 specifier_qualifier_list
-	: type_specifier specifier_qualifier_list
-	| type_specifier
-	;
+    : type_specifier specifier_qualifier_list
+    | type_specifier {
+        baseType = currentType;
+    }
+    ;
+
 
 struct_declarator_list
     : struct_declarator {
@@ -2360,18 +2375,20 @@ struct_declarator_list
             currentStructType->size += $1->symbolType->size;
         }
     }
-    | struct_declarator_list COMMA struct_declarator {
-        if (currentStructType->structMembers.find($3->id) != currentStructType->structMembers.end()) {
-            yyerror(("Redefinition of member: " + $3->id).c_str());
+    | struct_declarator_list COMMA {
+        currentType = baseType;
+    } struct_declarator {
+        if (currentStructType->structMembers.find($4->id) != currentStructType->structMembers.end()) {
+            yyerror(("Redefinition of member: " + $4->id).c_str());
             parse_errors++;
         }
-        currentStructType->structMembers[$3->id] = $3->symbolType;
+        currentStructType->structMembers[$4->id] = $4->symbolType;
         if (currentStructType->isUnion) {
-            if ($3->symbolType->size > currentStructType->size) {
-                currentStructType->size = $3->symbolType->size;
+            if ($4->symbolType->size > currentStructType->size) {
+                currentStructType->size = $4->symbolType->size;
             }
         } else {
-            currentStructType->size += $3->symbolType->size;
+            currentStructType->size += $4->symbolType->size;
         }
     }
     ;
@@ -2750,9 +2767,11 @@ parameter_list
         temp->push_back($1->symbolType);
         $$ = temp;
     }
-    | parameter_list COMMA parameter_declaration {
+    | parameter_list COMMA {
+        currentType = baseType;
+    } parameter_declaration {
         vector<Type*>* temp = $1;
-        temp->push_back($3->symbolType);
+        temp->push_back($4->symbolType);
         $$ = temp;
     }
     ;
