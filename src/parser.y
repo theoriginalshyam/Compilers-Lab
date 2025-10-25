@@ -1394,16 +1394,25 @@ shift_expression
     }
     ;
 
+
 relational_expression
     : shift_expression {$$ = $1;}
     | relational_expression LESS_THAN shift_expression {
+        // STRICT: Both operands must be numeric (but same type)
         if (!($1->type->isInt() || $1->type->isFloat())) {
             yyerror("Relational '<' operator requires integer or float type.");
             parse_errors++;
         }
+        if (!($3->type->isInt() || $3->type->isFloat())) {
+            yyerror("Relational '<' operator requires integer or float type.");
+            parse_errors++;
+        }
 
-        if (!areTypesCompatible($1->type, $3->type)) {
-            yyerror("Relational '<' operator requires both operands to be of compatible type.");
+        // STRICT: Must be EXACT same type (removed areTypesCompatible)
+        if (!(*($1->type) == *($3->type))) {
+            yyerror(("Relational '<' operator requires both operands to be of exact same type. "
+                    "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
+                    ". Use explicit cast.").c_str());
             parse_errors++;
         }
 
@@ -1426,9 +1435,16 @@ relational_expression
             yyerror("Relational '>' operator requires integer or float type.");
             parse_errors++;
         }
+        if (!($3->type->isInt() || $3->type->isFloat())) {
+            yyerror("Relational '>' operator requires integer or float type.");
+            parse_errors++;
+        }
 
-         if (!areTypesCompatible($1->type, $3->type)) {
-            yyerror("Relational '>' operator requires both operands to be of compatible type.");
+        // STRICT: Exact type match required
+        if (!(*($1->type) == *($3->type))) {
+            yyerror(("Relational '>' operator requires both operands to be of exact same type. "
+                    "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
+                    ". Use explicit cast.").c_str());
             parse_errors++;
         }
 
@@ -1451,9 +1467,16 @@ relational_expression
             yyerror("Relational '<=' operator requires integer or float type.");
             parse_errors++;
         }
+        if (!($3->type->isInt() || $3->type->isFloat())) {
+            yyerror("Relational '<=' operator requires integer or float type.");
+            parse_errors++;
+        }
 
-         if (!areTypesCompatible($1->type, $3->type)) {
-            yyerror("Relational '<=' operator requires both operands to be of compatible type.");
+        // STRICT: Exact type match required
+        if (!(*($1->type) == *($3->type))) {
+            yyerror(("Relational '<=' operator requires both operands to be of exact same type. "
+                    "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
+                    ". Use explicit cast.").c_str());
             parse_errors++;
         }
 
@@ -1476,9 +1499,16 @@ relational_expression
             yyerror("Relational '>=' operator requires integer or float type.");
             parse_errors++;
         }
+        if (!($3->type->isInt() || $3->type->isFloat())) {
+            yyerror("Relational '>=' operator requires integer or float type.");
+            parse_errors++;
+        }
 
-         if (!areTypesCompatible($1->type, $3->type)) {
-            yyerror("Relational '>=' operator requires both operands to be of compatible type.");
+        // STRICT: Exact type match required
+        if (!(*($1->type) == *($3->type))) {
+            yyerror(("Relational '>=' operator requires both operands to be of exact same type. "
+                    "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
+                    ". Use explicit cast.").c_str());
             parse_errors++;
         }
 
@@ -1498,6 +1528,7 @@ relational_expression
     }
     ;
 
+
 equality_expression
     : relational_expression {$$ = $1;}
     | equality_expression EQUALITY_OP relational_expression {
@@ -1509,9 +1540,13 @@ equality_expression
             parse_errors++;
         }
 
-        // Check type compatibility
-        if (!areTypesCompatible($1->type, $3->type)) {
-            yyerror("Incompatible types for equality operator.");
+        // STRICT: Exact type match (no areTypesCompatible)
+        if (!(*($1->type) == *($3->type)) && 
+            !checkPointerArray($1->type, $3->type) && 
+            !checkPointerArray($3->type, $1->type)) {
+            yyerror(("Incompatible types for equality operator. "
+                    "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
+                    ". Use explicit cast.").c_str());
             parse_errors++;
         }
 
@@ -1538,9 +1573,13 @@ equality_expression
             parse_errors++;
         }
 
-        // Check type compatibility
-        if (!areTypesCompatible($1->type, $3->type)) {
-            yyerror("Incompatible types for inequality operator.");
+        // STRICT: Exact type match (no areTypesCompatible)
+        if (!(*($1->type) == *($3->type)) && 
+            !checkPointerArray($1->type, $3->type) && 
+            !checkPointerArray($3->type, $1->type)) {
+            yyerror(("Incompatible types for inequality operator. "
+                    "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
+                    ". Use explicit cast.").c_str());
             parse_errors++;
         }
 
@@ -1559,6 +1598,7 @@ equality_expression
         intermediateCode.push_back(Code("", "", "goto"));
     }
     ;
+
 
 and_expression
     : equality_expression { $$ = $1; }
@@ -3476,12 +3516,13 @@ Symbol* getFunctionSymbol(SymbolTable* funcScope) {
 
 bool areTypesCompatible(Type* t1, Type* t2) {
     if (t1 == nullptr || t2 == nullptr) return false;
+    
+    // STRICT: Only exact type match
     if (*t1 == *t2) return true;
-    // Both are integers (int, char) or float compatible
-    if (t1->isIntInt() && t2->isIntInt()) return true;
-    if (t1->isFloat() && t2->isFloat()) return true;   
-    // Pointer/Array decay
+
+    // e.g., int[] can be passed where int* is expected
     if (checkPointerArray(t1, t2) || checkPointerArray(t2, t1)) return true;
+    
     return false;
 }
 
