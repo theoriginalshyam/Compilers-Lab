@@ -163,7 +163,6 @@ primary_expression
         if (sym == nullptr) {
             yyerror(("Use of undeclared variable: " + string($1->id)).c_str());
             parse_errors++;
-            
             // Create a dummy symbol with int type to continue parsing
             $1 = currentTable->findAndAdd($1->id);
             $1->symbolType = new Type();
@@ -652,34 +651,152 @@ postfix_expression
 
         $$->place = temp3;
     }
-    | postfix_expression LEFT_PAREN RIGHT_PAREN {
-        if (!($1->type->isFunction)) {
-            yyerror("Function call requires function type.");
-            parse_errors++;
-
-            $$ = new Expression();
-            $$->place = currentTable->generateTemp($1->type, "");
-            $$->isLvalue = false;
-            Type* tempType = new Type(); tempType->isPrimitive = true; tempType->primitiveType = INT_T; tempType->size = 4;
-            $$->type = tempType;
-            $$->isBool = false;
-        } else {
-            $$ = new Expression();
-            $$->place = currentTable->generateTemp($1->type->baseType, "");
-            $$->type = $1->type->baseType;
-            $$->isBool = false;
-            $$->isLvalue = false;
-
-            if ($1->type->fixedParamCount != 0) {
-                yyerror("Function call argument count mismatch.");
+    | postfix_expression LEFT_PAREN RIGHT_PAREN{
+        $$ = new Expression();
+        
+        // Check if this is a method call
+        if ($1->isMethodAccess) {
+            // METHOD CALL: obj.method()
+            if (!$1->type->isFunction) {
+                yyerror("Method call requires function type.");
                 parse_errors++;
+                $$->place = currentTable->generateTemp($1->type, "");
+                $$->type = new Type(); 
+                $$->type->isPrimitive = true; 
+                $$->type->primitiveType = INT_T;
+                $$->type->size = 4;
+            } else {
+                $$->type = $1->type->baseType;
+                $$->place = currentTable->generateTemp($$->type, "");
+                
+                if ($1->type->fixedParamCount != 0) {
+                    yyerror("Method call argument count mismatch.");
+                    parse_errors++;
+                }
+                
+                // Pass 'this' pointer (the object)
+                intermediateCode.push_back(Code($1->objectExpr->place->id, "", "param", ""));
+                
+                // Call the method
+                string methodLabel = $1->objectExpr->type->className + "::" + $1->methodName;
+                intermediateCode.push_back(Code($$->place->id, methodLabel, "call", "1"));
             }
-
-            intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", "0"));
+        } 
+        else {
+            // REGULAR FUNCTION CALL
+            if (!($1->type->isFunction)) {
+                yyerror("Function call requires function type.");
+                parse_errors++;
+                $$->place = currentTable->generateTemp($1->type, "");
+                $$->type = new Type(); 
+                $$->type->isPrimitive = true; 
+                $$->type->primitiveType = INT_T;
+                $$->type->size = 4;
+            } else {
+                $$->place = currentTable->generateTemp($1->type->baseType, "");
+                $$->type = $1->type->baseType;
+                
+                if ($1->type->fixedParamCount != 0) {
+                    yyerror("Function call argument count mismatch.");
+                    parse_errors++;
+                }
+                
+                intermediateCode.push_back(Code($$->place->id, $1->place->id, "call", "0"));
+            }
         }
+        
+        $$->isBool = false;
+        $$->isLvalue = false;
     }
     | postfix_expression LEFT_PAREN argument_expression_list RIGHT_PAREN {
-    if ($1->type->isLambda && $1->type->isFunction) {
+     $$ = new Expression();
+        
+        // Check if this is a method call
+        if ($1->isMethodAccess) {
+            // METHOD CALL: obj.method(args)
+            if (!$1->type->isFunction) {
+                yyerror("Method call requires function type.");
+                parse_errors++;
+                $$->place = currentTable->generateTemp($1->type, "");
+                $$->type = new Type();
+                $$->type->isPrimitive = true;
+                $$->type->primitiveType = INT_T;
+                $$->type->size = 4;
+            } else {
+                $$->type = $1->type->baseType;
+                $$->place = currentTable->generateTemp($$->type, "");
+                
+                int providedArgs = $3->size();
+                int fixedParams = $1->type->fixedParamCount;
+                bool isVariadic = $1->type->isVariadic;
+                
+                // Argument count validation
+                if (isVariadic) {
+                    if (providedArgs < fixedParams) {
+                        yyerror(("Too few arguments to variadic method. Expected at least " 
+                                + to_string(fixedParams) + ", got " + to_string(providedArgs)).c_str());
+                        parse_errors++;
+                    }
+                } else {
+                    if (providedArgs != fixedParams) {
+                        yyerror(("Method argument count mismatch. Expected " 
+                                + to_string(fixedParams) + ", got " + to_string(providedArgs)).c_str());
+                        parse_errors++;
+                    }
+                }
+                
+                // Type checking for arguments
+                int argsToCheck = min(providedArgs, fixedParams);
+                for (int i = 0; i < argsToCheck; i++) {
+                    if ((*$3)[i] == nullptr || (*$3)[i]->type == nullptr) continue;
+                    if (i >= (int)($1->type->argTypes).size()) continue;
+                    if (($1->type->argTypes)[i] == nullptr) continue;
+                    
+                    Type* paramType = ($1->type->argTypes)[i];
+                    Type* argType = (*$3)[i]->type;
+                    
+                    if (paramType->isReference) {
+                        if (!(*$3)[i]->isLvalue) {
+                            yyerror(("Argument " + to_string(i+1) + " must be an lvalue (reference parameter)").c_str());
+                            parse_errors++;
+                            continue;
+                        }
+                        Type* paramBase = paramType->baseType;
+                        if (!(*argType == *paramBase)) {
+                            yyerror(("Method reference parameter type mismatch at position " + to_string(i+1)).c_str());
+                            parse_errors++;
+                        }
+                    } else {
+                        if (!(*argType == *paramType) && 
+                            !checkPointerArray(paramType, argType) &&
+                            !checkPointerArray(argType, paramType)) {
+                            yyerror(("Method argument type mismatch at position " + to_string(i+1)).c_str());
+                            parse_errors++;
+                        }
+                    }
+                }
+                
+                // Emit parameters in reverse order
+                for (int i = providedArgs - 1; i >= 0; i--) {
+                    Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
+                    if (paramType && paramType->isReference) {
+                        Symbol* addrTemp = currentTable->generateTemp(paramType, "");
+                        intermediateCode.push_back(Code(addrTemp->id, (*$3)[i]->place->id, "&"));
+                        intermediateCode.push_back(Code(addrTemp->id, "", "param", ""));
+                    } else {
+                        intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
+                    }
+                }
+                
+                // Pass 'this' pointer first
+                intermediateCode.push_back(Code($1->objectExpr->place->id, "", "param", ""));
+                
+                // Call the method
+                string methodLabel = $1->objectExpr->type->className + "::" + $1->methodName;
+                intermediateCode.push_back(Code($$->place->id, methodLabel, "call", to_string(providedArgs + 1)));
+            }
+        }
+    else if ($1->type->isLambda && $1->type->isFunction) {
             $$ = new Expression();
             $$->place = currentTable->generateTemp($1->type->baseType, "");
             $$->type = $1->type->baseType;
@@ -854,46 +971,92 @@ postfix_expression
     }
 }
     | postfix_expression DOT IDENTIFIER {
-    if (!($1->type->isStruct || $1->type->isClass)) {
-        yyerror("Member access requires a struct or class type.");
-        parse_errors++;
-    } else if (!($1->isLvalue)) {
-        yyerror("Member access requires lvalue.");
-        parse_errors++;
-    } else {
-        bool memberFound = false;
-        Type* memberType = nullptr;
-        if ($1->type->isStruct && $1->type->structMembers.find($3->id) != $1->type->structMembers.end()) {
-            memberType = $1->type->structMembers[$3->id];
-            memberFound = true;
-        }
-        else if ($1->type->isClass && $1->type->classMembers.find($3->id) != $1->type->classMembers.end()) {
-            MemberInfo& memInfo = $1->type->classMembers[$3->id];
-            if (!$1->type->isMemberAccessible($3->id, currentTable)) {
-                yyerror(("Cannot access private/protected member: " + string($3->id)).c_str());
-                parse_errors++;
+        $$ = new Expression();
+        
+        if (!($1->type->isStruct || $1->type->isClass)) {
+            yyerror("Member access requires a struct or class type.");
+            parse_errors++;
+            // Create dummy int type to continue parsing
+            $$->type = new Type();
+            $$->type->isPrimitive = true;
+            $$->type->primitiveType = INT_T;
+            $$->type->size = 4;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            $$->isMethodAccess = false;
+        } else if (!($1->isLvalue)) {
+            yyerror("Member access requires lvalue.");
+            parse_errors++;
+            $$->type = new Type();
+            $$->type->isPrimitive = true;
+            $$->type->primitiveType = INT_T;
+            $$->type->size = 4;
+            $$->place = currentTable->generateTemp($$->type, "");
+            $$->isLvalue = false;
+            $$->isMethodAccess = false;
+        } else {
+            bool memberFound = false;
+            Type* memberType = nullptr;
+            bool isMethod = false;
+            
+            if ($1->type->isStruct && $1->type->structMembers.find($3->id) != $1->type->structMembers.end()) {
+                memberType = $1->type->structMembers[$3->id];
+                memberFound = true;
+            }
+            else if ($1->type->isClass) {
+                // Check if it's a method
+                if ($1->type->methods.find($3->id) != $1->type->methods.end()) {
+                    Symbol* methodSym = $1->type->methods[$3->id];
+                    memberType = methodSym->symbolType;
+                    memberFound = true;
+                    isMethod = true;
+                } 
+                // Check if it's a data member
+                else if ($1->type->classMembers.find($3->id) != $1->type->classMembers.end()) {
+                    MemberInfo& memInfo = $1->type->classMembers[$3->id];
+                    if (!$1->type->isMemberAccessible($3->id, currentTable)) {
+                        yyerror(("Cannot access private/protected member: " + string($3->id)).c_str());
+                        parse_errors++;
+                    }
+                    memberType = memInfo.type;
+                    memberFound = true;
+                }
             }
             
-            memberType = memInfo.type;
-            memberFound = true;
+            if (!memberFound) {
+                yyerror(("Struct/Class has no member named: " + string($3->id)).c_str());
+                parse_errors++;
+                // Create dummy to continue parsing
+                $$->type = new Type();
+                $$->type->isPrimitive = true;
+                $$->type->primitiveType = INT_T;
+                $$->type->size = 4;
+                $$->place = currentTable->generateTemp($$->type, "");
+                $$->isLvalue = false;
+                $$->isMethodAccess = false;
+            } else {
+                $$->type = memberType;
+                
+                if (isMethod) {
+                    // Mark this as a method access - store context
+                    $$->isMethodAccess = true;
+                    $$->objectExpr = $1;          
+                    $$->methodName = $3->id;      
+                    $$->place = $1->type->methods[$3->id];  
+                    $$->isLvalue = false;         
+                } else {
+                    // Regular data member
+                    Symbol* temp = currentTable->findAndAdd($1->place->id + "." + $3->id);
+                    if (memberType) {
+                        temp->symbolType = memberType;
+                    }
+                    $$->place = temp;
+                    $$->isLvalue = true;
+                    $$->isMethodAccess = false;
+                }
+            }
         }
-        
-        if (!memberFound) {
-            yyerror(("Struct/Class has no member named: " + string($3->id)).c_str());
-            parse_errors++;
-        }
-        
-        Symbol* temp = currentTable->findAndAdd($1->place->id + "." + $3->id);
-        if (memberType) {
-            temp->symbolType = memberType;
-        }
-
-        $$ = new Expression();
-        $$->type = temp->symbolType;
-        $$->place = temp;
-        $$->isLvalue = true;
     }
-}
     | postfix_expression ARROW_OP IDENTIFIER { }
     | postfix_expression INCREMENT_OP {
         if (!($1->isLvalue)) {
@@ -1398,7 +1561,7 @@ shift_expression
 relational_expression
     : shift_expression {$$ = $1;}
     | relational_expression LESS_THAN shift_expression {
-        // STRICT: Both operands must be numeric (but same type)
+        // Both operands must be numeric
         if (!($1->type->isInt() || $1->type->isFloat())) {
             yyerror("Relational '<' operator requires integer or float type.");
             parse_errors++;
@@ -1407,8 +1570,6 @@ relational_expression
             yyerror("Relational '<' operator requires integer or float type.");
             parse_errors++;
         }
-
-        // STRICT: Must be EXACT same type (removed areTypesCompatible)
         if (!(*($1->type) == *($3->type))) {
             yyerror(("Relational '<' operator requires both operands to be of exact same type. "
                     "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
@@ -1440,7 +1601,7 @@ relational_expression
             parse_errors++;
         }
 
-        // STRICT: Exact type match required
+        // Exact type match required
         if (!(*($1->type) == *($3->type))) {
             yyerror(("Relational '>' operator requires both operands to be of exact same type. "
                     "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
@@ -1472,7 +1633,7 @@ relational_expression
             parse_errors++;
         }
 
-        // STRICT: Exact type match required
+        // Exact type match required
         if (!(*($1->type) == *($3->type))) {
             yyerror(("Relational '<=' operator requires both operands to be of exact same type. "
                     "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
@@ -1504,7 +1665,7 @@ relational_expression
             parse_errors++;
         }
 
-        // STRICT: Exact type match required
+        // Exact type match required
         if (!(*($1->type) == *($3->type))) {
             yyerror(("Relational '>=' operator requires both operands to be of exact same type. "
                     "Left: " + typeToString($1->type) + ", Right: " + typeToString($3->type) +
@@ -1540,7 +1701,7 @@ equality_expression
             parse_errors++;
         }
 
-        // STRICT: Exact type match (no areTypesCompatible)
+        // Exact type match (no areTypesCompatible)
         if (!(*($1->type) == *($3->type)) && 
             !checkPointerArray($1->type, $3->type) && 
             !checkPointerArray($3->type, $1->type)) {
@@ -1573,7 +1734,7 @@ equality_expression
             parse_errors++;
         }
 
-        // STRICT: Exact type match (no areTypesCompatible)
+        // Exact type match (no areTypesCompatible)
         if (!(*($1->type) == *($3->type)) && 
             !checkPointerArray($1->type, $3->type) && 
             !checkPointerArray($3->type, $1->type)) {
@@ -1985,8 +2146,6 @@ class_specifier
         currentClassType->isDefined = false;
         currentClassType->defaultAccess = PRIVATE;
         typeSet.insert(currentClassType);
-        
-        // ⭐ Store class type BEFORE parsing members
         currentTable->classes[$2->id] = currentClassType;
         
         char scope_name[100];
@@ -2015,10 +2174,7 @@ class_specifier
         currentClassType->defaultAccess = PRIVATE;
         currentClassType->baseClasses = *$4;   
         typeSet.insert(currentClassType);
-        
-        // ⭐ Store class type BEFORE parsing members
         currentTable->classes[$2->id] = currentClassType;
-        
         char scope_name[100];
         snprintf(scope_name, sizeof(scope_name), "class_%s", $2->id.c_str());
         SymbolTable* classScope = new SymbolTable(scope_name);
@@ -2082,7 +2238,7 @@ inheritance_item
     : IDENTIFIER {
         $$ = strdup($1->id.c_str());
     }
-    | CLASS_NAME {  // Add this!
+    | CLASS_NAME { 
         $$ = strdup($1->id.c_str());
     }
     | KEYWORD_PUBLIC IDENTIFIER {
@@ -2148,19 +2304,20 @@ member_declaration
 method_declaration
     : declaration_specifiers declarator {
         $2->isMethod = true;
-        if (currentTable->parent && currentTable->parent->isClassScope) {
-            $2->className = currentTable->parent->currentClassName;
+        if (currentTable->isClassScope) {
+            $2->className = currentTable->currentClassName;
             $2->access = currentAccess;
         }
+        if (currentClassType && $2->symbolType && $2->symbolType->isFunction) {
+            currentClassType->methods[$2->id] = $2;
+        }
+        
         currentSymbol = $2;
     } add_function_label change_table function_compound_statement {
-        if (currentTable->parent && currentTable->parent->parent && 
-            currentTable->parent->parent->isClassScope) {
-            Symbol* methodSym = currentTable->parent->parent->lookup($2->id);
-            if (methodSym && currentClassType) {
-                currentClassType->methods[$2->id] = methodSym;
-            }
+        if (currentSymbol && currentSymbol->symbolType) {
+            currentSymbol->symbolType->isDefined = true;
         }
+        
         for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
             if (currentTable->labels.find(it->first) == currentTable->labels.end()) {
                 yyerror(("Undefined label: " + it->first).c_str());
@@ -2175,19 +2332,18 @@ method_declaration
     | KEYWORD_VIRTUAL declaration_specifiers declarator {
         $3->isMethod = true;
         $3->isVirtual = true;
-        if (currentTable->parent && currentTable->parent->isClassScope) {
-            $3->className = currentTable->parent->currentClassName;
+        if (currentTable->isClassScope) {
+            $3->className = currentTable->currentClassName;
             $3->access = currentAccess;
         }
+        if (currentClassType && $3->symbolType && $3->symbolType->isFunction) {
+            currentClassType->methods[$3->id] = $3;
+        }
+        
         currentSymbol = $3;
     } add_function_label change_table function_compound_statement {
-        if (currentTable->parent && currentTable->parent->parent && 
-            currentTable->parent->parent->isClassScope) {
-            
-            Symbol* methodSym = currentTable->parent->parent->lookup($3->id);
-            if (methodSym && currentClassType) {
-                currentClassType->methods[$3->id] = methodSym;
-            }
+        if (currentSymbol && currentSymbol->symbolType) {
+            currentSymbol->symbolType->isDefined = true;
         }
         
         for (auto it = currentTable->gotos.begin(); it != currentTable->gotos.end(); it++) {
@@ -2473,7 +2629,7 @@ enum_specifier
             }
         }
         Type* enumType = new Type();
-        enumType->isPrimitive = true;  // Enums are integer types
+        enumType->isPrimitive = true;
         enumType->primitiveType = INT_T;
         enumType->isEnum = true;
         enumType->enumTag = $2->id;
@@ -2482,8 +2638,7 @@ enum_specifier
         typeSet.insert(enumType);
         
         currentType = enumType;
-        currentTable->structs[$2->id] = enumType;  // Store in structs map
-    } 
+        currentTable->structs[$2->id] = enumType; 
     enumerator_list RIGHT_BRACE {
         currentType->isDefined = true;
     }
@@ -2505,7 +2660,6 @@ enum_specifier
         currentType->isDefined = true;
     }
     | KEYWORD_ENUM IDENTIFIER {
-        // Look up existing enum type
         if (currentTable->findStruct($2->id)) {
             Type* existingType = currentTable->findStruct($2->id);
             if (!existingType->isEnum) {
@@ -2514,7 +2668,6 @@ enum_specifier
             }
             currentType = existingType;
         } else {
-            // Forward declaration - create incomplete enum type
             Type* enumType = new Type();
             enumType->isPrimitive = true;
             enumType->primitiveType = INT_T;
@@ -3516,11 +3669,7 @@ Symbol* getFunctionSymbol(SymbolTable* funcScope) {
 
 bool areTypesCompatible(Type* t1, Type* t2) {
     if (t1 == nullptr || t2 == nullptr) return false;
-    
-    // STRICT: Only exact type match
     if (*t1 == *t2) return true;
-
-    // e.g., int[] can be passed where int* is expected
     if (checkPointerArray(t1, t2) || checkPointerArray(t2, t1)) return true;
     
     return false;

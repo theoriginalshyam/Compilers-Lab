@@ -37,9 +37,13 @@ SymbolTable: setDimensions_t
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (4):
+  Symbols (8):
   - id: rect  type: unknown_type  size: 12
   - id: rect.area  type: int  size: 4
   - id: main_t$t2  type: int  size: 4  init: "100"
-  - id: main_t$t3  type: int  size: 4  init: "0"
+  - id: main_t$t3  type: int  size: 4  init: "5"
+  - id: main_t$t4  type: int  size: 4  init: "10"
+  - id: main_t$t5  type: void  size: 0
+  - id: main_t$t6  type: int  size: 4
+  - id: main_t$t7  type: int  size: 4  init: "0"
 

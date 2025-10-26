@@ -20,5 +20,7 @@ public:
 int main() {
     Rectangle rect;
     rect.area = 100;
+    rect.setDimensions(5,10);
+    rect.calculateArea();
     return 0;
 }

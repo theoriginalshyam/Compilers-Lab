@@ -240,7 +240,12 @@ public:
     list<int> falseList;
     list<int> nextList;
 
-    Expression() : type(nullptr), place(nullptr), isBool(false), isLvalue(false) {}
+    bool isMethodAccess;        
+    Expression* objectExpr;     
+    string methodName;  
+
+    Expression() : type(nullptr), place(nullptr), isBool(false), isLvalue(false), isMethodAccess(false), 
+    objectExpr(nullptr), methodName("") {}
 };
 
 class Statement {
