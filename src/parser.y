@@ -34,14 +34,16 @@ extern vector<Code> intermediateCode;
 Type* currentClassType = nullptr;
 Type* baseType = nullptr;
 AccessSpecifier currentAccess = PRIVATE;
+
+int loopDepth = 0; 
+int switchDepth = 0;
 %}
 
 %define parse.error verbose
 
 %code requires {
   #include <vector>
-  #include "symboltable.hpp"   /* must provide declarations for Symbol, Type, Expression, ... */
-  /* Optionally: using std::vector;  but prefer fully-qualified below */
+  #include "symboltable.hpp"
 }
 
 %union {
@@ -114,21 +116,6 @@ AccessSpecifier currentAccess = PRIVATE;
 %type <instruction> M
 %type <initializer> initializer initializer_list
 %type <expression> sizeof_expression
-/* %type <string_value> primary_expression postfix_expression argument_expression_list unary_expression
-%type <string_value> unary_operator cast_expression multiplicative_expression additive_expression shift_expression
-%type <string_value> relational_expression equality_expression and_expression exclusive_or_expression
-%type <string_value> inclusive_or_expression logical_and_expression logical_or_expression conditional_expression
-%type <string_value> assignment_expression assignment_operator expression constant_expression
-%type <string_value> declaration declaration_specifiers init_declarator_list init_declarator
-%type <string_value> storage_class_specifier type_specifier struct_or_union_specifier struct_or_union
-%type <string_value> struct_declaration_list struct_declaration specifier_qualifier_list struct_declarator_list
-%type <string_value> struct_declarator enum_specifier enumerator_list enumerator
-%type <string_value> declarator direct_declarator pointer parameter_type_list
-%type <string_value> parameter_list parameter_declaration identifier_list type_name abstract_declarator
-%type <string_value> direct_abstract_declarator initializer initializer_list statement
-%type <string_value> labeled_statement compound_statement declaration_list statement_list expression_statement
-%type <string_value> selection_statement iteration_statement jump_statement
-%type <string_value> translation_unit external_declaration function_definition */
 
 %start translation_unit
 
@@ -890,7 +877,6 @@ postfix_expression
         int argsToCheck = min(providedArgs, fixedParams);
         
         for (int i = 0; i < argsToCheck; i++) {
-            // Safety checks
             if ((*$3)[i] == nullptr || (*$3)[i]->type == nullptr) {
                 continue;
             }
@@ -1709,7 +1695,6 @@ equality_expression
             parse_errors++;
         }
 
-        // Exact type match (no areTypesCompatible)
         if (!(*($1->type) == *($3->type)) && 
             !checkPointerArray($1->type, $3->type) && 
             !checkPointerArray($3->type, $1->type)) {
@@ -2365,7 +2350,6 @@ constructor_declaration
             for (const string& baseName : currentClassType->baseClasses) {
                 Type* baseClass = currentTable->parent->findClass(baseName);
                 if (baseClass) {
-                    // Generate code to call base constructor
                     intermediateCode.push_back(Code(
                         baseName + "_constructor",
                         "call_base_ctor",
@@ -3165,7 +3149,7 @@ selection_statement
         $$->breakList = merge($6->breakList, $10->breakList);
         $$->continueList = merge($6->continueList, $10->continueList);
     }
-	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN LEFT_BRACE case_statement_list RIGHT_BRACE {
+	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN LEFT_BRACE { switchDepth++; } case_statement_list RIGHT_BRACE {
         if (!($3->type->isInt())) {
             yyerror("Condition in switch statement must be of integer or char type.");
             parse_errors++;
@@ -3179,7 +3163,7 @@ selection_statement
                 temp = "cha$";
         }
 
-        $$ = $6;
+        $$ = $7;
         for (auto it = intermediateCode.begin(); it != intermediateCode.end(); ++it) {
             if (it->arg1 == "@case") {
                 if (temp != it->arg2.substr(0, 4)) {
@@ -3191,7 +3175,8 @@ selection_statement
             }
         }
 
-        $$->nextList.merge($6->breakList);
+        $$->nextList.merge($7->breakList);
+        switchDepth--;
     }
 	;
 
@@ -3212,46 +3197,49 @@ expression_semicolon
     ;
 
 iteration_statement
-	: KEYWORD_WHILE LEFT_PAREN M expression RIGHT_PAREN M statement {
+	: KEYWORD_WHILE LEFT_PAREN M expression RIGHT_PAREN M { loopDepth++; } statement {
         if (!($4->isBool)) {
             yyerror("Condition in while statement must be boolean.");
             parse_errors++;
         }
 
         $$ = new Statement();
-        backpatch($7->nextList, $3);
+        backpatch($8->nextList, $3);
         backpatch($4->trueList, $6);
         intermediateCode.push_back(Code(to_string($3), "", "goto"));
-        $$->nextList = merge($4->falseList, $7->breakList);
-        backpatch($7->continueList, $3);
+        $$->nextList = merge($4->falseList, $8->breakList);
+        backpatch($8->continueList, $3);
+        loopDepth--;
     }
-    | KEYWORD_UNTIL LEFT_PAREN M expression RIGHT_PAREN M statement {
+    | KEYWORD_UNTIL LEFT_PAREN M expression RIGHT_PAREN M { loopDepth++; } statement {
         if (!($4->isBool)) {
             yyerror("Condition in until statement must be boolean.");
             parse_errors++;
         }
 
         $$ = new Statement();
-        backpatch($7->nextList, $3);
+        backpatch($8->nextList, $3);
         backpatch($4->falseList, $6);
         intermediateCode.push_back(Code(to_string($3), "", "goto"));
-        $$->nextList = merge($4->trueList, $7->breakList);
-        backpatch($7->continueList, $3);
+        $$->nextList = merge($4->trueList, $8->breakList);
+        backpatch($8->continueList, $3);
+        loopDepth--;
     }
-	| KEYWORD_DO M statement M KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON {
-        if (!($7->isBool)) {
+	| KEYWORD_DO M { loopDepth++; } statement M KEYWORD_WHILE LEFT_PAREN expression RIGHT_PAREN SEMICOLON {
+        if (!($8->isBool)) {
             yyerror("Condition in do while statement must be boolean.");
             parse_errors++;
         }
 
         $$ = new Statement();
 
-        backpatch($7->trueList, $2);
-        backpatch($3->nextList, $4);
-        $$->nextList = merge($7->falseList, $3->breakList);
-        backpatch($3->continueList, $4);
+        backpatch($8->trueList, $2);
+        backpatch($4->nextList, $5);
+        $$->nextList = merge($8->falseList, $4->breakList);
+        backpatch($4->continueList, $5);
+        loopDepth--;
     }
-	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon RIGHT_PAREN M statement {
+	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon RIGHT_PAREN M { loopDepth++; } statement {
         if (!($5->isBool)) {
             yyerror("Condition in for statement must be boolean.");
             parse_errors++;
@@ -3262,11 +3250,12 @@ iteration_statement
         $$ = new Statement();
 
         backpatch($5->trueList, $7);
-        backpatch($8->nextList, $4);
-        $$->nextList = merge($5->falseList, $8->breakList);
-        backpatch($8->continueList, $4);
+        backpatch($9->nextList, $4);
+        $$->nextList = merge($5->falseList, $9->breakList);
+        backpatch($9->continueList, $4);
+        loopDepth--;
     }
-	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon M expression N RIGHT_PAREN M statement {
+	| KEYWORD_FOR LEFT_PAREN expression_statement M expression_semicolon M expression N RIGHT_PAREN M { loopDepth++; } statement {
         if (!($5->isBool)) {
             yyerror("Condition in for statement must be boolean.");
             parse_errors++;
@@ -3278,9 +3267,10 @@ iteration_statement
 
         backpatch($5->trueList, $10);
         backpatch($8->nextList, $4);
-        backpatch($11->nextList, $6);
-        $$->nextList = merge($11->breakList, $5->falseList);
-        backpatch($11->continueList, $6);
+        backpatch($12->nextList, $6);
+        $$->nextList = merge($12->breakList, $5->falseList);
+        backpatch($12->continueList, $6);
+        loopDepth--;
     }
 	;
 
@@ -3299,12 +3289,20 @@ jump_statement
         }
     }
     | KEYWORD_CONTINUE SEMICOLON {
+        if (loopDepth == 0) {
+            yyerror("Continue statement not within a loop");
+            parse_errors++;
+        }
         $$ = new Statement();
         list<int> temp = list<int>(1, intermediateCode.size());
         $$->continueList = temp;
         intermediateCode.push_back(Code("", "", "goto"));
     }
     | KEYWORD_BREAK SEMICOLON {
+        if (loopDepth == 0 && switchDepth == 0) {
+            yyerror("Break statement not within a loop or switch");
+            parse_errors++;
+        }
         $$ = new Statement();
         list<int> temp = list<int>(1, intermediateCode.size());
         $$->breakList = temp;
@@ -3959,7 +3957,6 @@ int main(int argc, char* argv[]) {
     output_file = fopen(argv[2], "w");
     error_file = fopen(argv[3], "w");
     IR_file = fopen(argv[4], "w");
-    /* debug_file = fopen(argv[4], "w"); */
 
     if (!yyin || !output_file || !error_file || !IR_file) {
         printf("Error opening files\n");
@@ -3979,7 +3976,6 @@ int main(int argc, char* argv[]) {
     fclose(output_file);
     fclose(error_file);
     fclose(IR_file);
-    /* fclose(debug_file); */
     
     return 0;
 }
