@@ -1,0 +1,16 @@
+
+0: main:
+1: main_t$t1 = 0
+2: i = main_t$t1
+3: main_t$t2 = 3
+4: if i < main_t$t2 goto 6
+5: goto 14
+6: Block_1$t0 = "%d"
+7: param i
+8: param Block_1$t0
+9: Block_1$t1 = call printf, 2
+10: Block_1$t2 = i
+11: i = i + 1
+12: nop
+13: goto 3
+14: nop

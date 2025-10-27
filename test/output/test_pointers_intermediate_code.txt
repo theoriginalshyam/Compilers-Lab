@@ -1,0 +1,18 @@
+
+0: arr_ptr:
+1: ptr = arr
+2: arr_ptr_t$t2 = 2
+3: arr_ptr_t$t3 = arr_ptr_t$t2 * 4
+4: arr_ptr_t$t4 = ptr + arr_ptr_t$t3
+5: arr_ptr_t$t6 = 10
+6: *arr_ptr_t$t4 = arr_ptr_t$t6
+7: nop
+
+8: pointers:
+9: pointers_t$t1 = 5
+10: a = pointers_t$t1
+11: pointers_t$t3 = & a
+12: p = pointers_t$t3
+13: pointers_t$t5 = 10
+14: *p = pointers_t$t5
+15: nop

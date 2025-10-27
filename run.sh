@@ -15,7 +15,7 @@ fi
 shopt -s nullglob
 for input_file in "${TEST_IN_DIR}"/*.c; do
   base_name=$(basename "$input_file" .c)
-  out="${TEST_OUT_DIR}/${base_name}_output.txt"
+  out="${TEST_OUT_DIR}/${base_name}_symbol_table_output.txt"
   err="${TEST_OUT_DIR}/${base_name}_error.txt"
   lexout="${TEST_OUT_DIR}/${base_name}_lexer_output.txt"
   inter="${TEST_OUT_DIR}/${base_name}_intermediate_code.txt"
