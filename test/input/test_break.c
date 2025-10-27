@@ -7,3 +7,5 @@ int main() {
     }
     return 0;
 }
+
+//Also see test_break_error.c for error case

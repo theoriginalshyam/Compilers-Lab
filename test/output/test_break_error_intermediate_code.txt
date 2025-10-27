@@ -1,0 +1,8 @@
+
+0: main:
+1: main_t$t1 = 0
+2: i = main_t$t1
+3: goto 
+4: main_t$t2 = 0
+5: return main_t$t2
+6: nop
