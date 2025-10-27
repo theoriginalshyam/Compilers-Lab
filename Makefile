@@ -57,6 +57,28 @@ run-tests: compile
 	@chmod +x run.sh
 	./run.sh
 
+# 🔹 Run a single test 
+run-single-test: compile
+	@if [ -z "$(FILE)" ]; then \
+		echo "Usage: make run-single-test FILE=<path-to-test-file>"; \
+	else \
+		echo "Running single test: $(FILE)"; \
+		mkdir -p $(OUTPUT_DIR); \
+		BASE=$$(basename $(FILE) .c); \
+		OUT=$(OUTPUT_DIR)/$${BASE}_symbol_table_output.txt; \
+		ERR=$(OUTPUT_DIR)/$${BASE}_error.txt; \
+		LEXOUT=$(OUTPUT_DIR)/$${BASE}_lexer_output.txt; \
+		INTER=$(OUTPUT_DIR)/$${BASE}_intermediate_code.txt; \
+		ASM=$(OUTPUT_DIR)/$${BASE}_code_generation.s; \
+		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2>> "$$ERR" || echo "Parser returned non-zero for $(FILE) (see $$ERR)"; \
+		echo "Generated:"; \
+		echo "  $$OUT"; \
+		echo "  $$ERR"; \
+		echo "  $$LEXOUT"; \
+		echo "  $$INTER"; \
+		echo "  $$ASM"; \
+	fi
+
 # Clean up
 clean:
 	rm -f $(LEXER_C) $(PARSER_C) $(PARSER_H) $(PARSER_BIN)

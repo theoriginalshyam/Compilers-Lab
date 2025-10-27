@@ -14,23 +14,22 @@ We are implementing a **toy compiler** named **Shoot! Not Another C Compiler (SN
 - **Three Address Code (TAC)**
 - **MIPS Assembly**
 
-Currently, we have implemented the **lexer** component.  
-The project will progressively expand to include the parser, semantic analyzer, code generation, and optimization phases.
+Currently, we have implemented the **lexer** component, the **parser** component and the **Intermediate Code Generator**.
 
 ---
 
 ## How to Run
-1. Compile using:
+1. Compile and run available test-cases using:
    ```bash
-   make
+   make run-tests
    ```
-2. Give execution permission to the script:
+2. If you only want to compile and not run test cases:
    ```bash
-   chmod +x run.sh
+   make compile
    ```
-3. Run the lexer:
+3. To run a single testcase:
    ```bash
-   ./run.sh
+   make run-single-test FILE=test/input/file_name.c
    ```
 
 ---
@@ -59,7 +58,6 @@ The project will progressively expand to include the parser, semantic analyzer, 
 - Function calls with variable arguments  
 - Dynamic memory allocation (`malloc`, `free`, etc.)  
 - Lambda functions  
-- Function pointers  
 - Command-line input handling  
 - `public`, `private`, and `protected` access specifiers  
 - `typedef`  
@@ -67,11 +65,11 @@ The project will progressively expand to include the parser, semantic analyzer, 
 - `enum` and `union`  
 - File manipulation (`fopen`, `fclose`, etc.)  
 - `until` loop  
-- Multi-level pointers  
-- Multi-dimensional arrays   
+- Multi-level pointers    
 
 ## TestCases
-- All advanced edge cases are added in test_advanced.c
-- Other test cases test all basic features along with some edge cases according to the name of testcase
+- We have created test cases for all functionality in `test/input/` directory.
+- We have also added comments inside testcases for things we support and do not support at different features.
+- We have also written error testcases to show error handling. They are also commented out in some which can be ran by decommenting them to reproduce the error.
 
 ---
