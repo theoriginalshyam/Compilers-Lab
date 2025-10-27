@@ -33,7 +33,24 @@ string typeToString(Type* type) {
     }
     
     if (type->isArray) {
-        return typeToString(type->baseType) + "[" + to_string(type->width) + "]";
+        // Collect all dimensions to print in correct order
+        vector<int> dimensions;
+        Type* current = type;
+        while (current != nullptr && current->isArray) {
+            dimensions.push_back(current->width);
+            current = current->baseType;
+        }
+        
+        // Build string with base type
+        string result = typeToString(current);
+        
+        // Append dimensions in the order they appear in the type structure
+        // (which is now correct after fixing the parser)
+        for (size_t i = 0; i < dimensions.size(); i++) {
+            result += "[" + to_string(dimensions[i]) + "]";
+        }
+        
+        return result;
     }
     
     if (type->isFunction) {

@@ -1,3 +1,0 @@
-Error at line 11: Type mismatch in initialization. Variable type: int, Initializer type: float
-Error at line 18: Use of undeclared variable: myInt
-Error at line 18: syntax error, unexpected IDENTIFIER, expecting SEMICOLON

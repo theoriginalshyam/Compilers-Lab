@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <iostream>
+#include <functional>
 #include "symboltable.hpp"
 
 extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
@@ -2619,16 +2620,44 @@ struct_direct_declarator
         currentSymbol = $1;
     }
     | struct_direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
-        Type* temp = new Type();
-        temp->isPrimitive = false;
-        temp->baseType = $1->symbolType;
-        temp->isArray = true;
-        temp->width = $3;
-        temp->size = temp->width * temp->baseType->size;
-        $1->symbolType = temp;
-        typeSet.insert($1->symbolType);
-
-        $$ = $1;
+        // Same logic as direct_declarator for multidimensional arrays
+        Type* ultimateBase = $1->symbolType;
+        while (ultimateBase != nullptr && ultimateBase->isArray) {
+            ultimateBase = ultimateBase->baseType;
+        }
+        
+        Type* newArrayType = new Type();
+        newArrayType->isPrimitive = false;
+        newArrayType->isArray = true;
+        newArrayType->width = $3;
+        newArrayType->baseType = ultimateBase;
+        newArrayType->size = newArrayType->width * ultimateBase->size;
+        typeSet.insert(newArrayType);
+        
+        if ($1->symbolType->isArray) {
+            Type* innermost = $1->symbolType;
+            while (innermost->baseType != nullptr && innermost->baseType->isArray) {
+                innermost = innermost->baseType;
+            }
+            innermost->baseType = newArrayType;
+            
+            // Fix sizes recursively
+            std::function<void(Type*)> fixSizes = [&](Type* t) {
+                if (t == nullptr || !t->isArray) return;
+                if (t->baseType != nullptr && t->baseType->isArray) {
+                    fixSizes(t->baseType);
+                }
+                if (t->baseType != nullptr) {
+                    t->size = t->width * t->baseType->size;
+                }
+            };
+            fixSizes($1->symbolType);
+            
+            $$ = $1;
+        } else {
+            $1->symbolType = newArrayType;
+            $$ = $1;
+        }
     }
     ;
 
@@ -2829,19 +2858,57 @@ direct_declarator
     }
     | direct_declarator LEFT_BRACKET NUMBER_INT RIGHT_BRACKET {
         if ($1->symbolType->isReference) {
-        yyerror("Cannot create array of references");
-        parse_errors++;
+            yyerror("Cannot create array of references");
+            parse_errors++;
         }
-        Type* temp = new Type();
-        temp->isPrimitive = false;
-        temp->baseType = $1->symbolType;
-        temp->isArray = true;
-        temp->width = $3;
-        temp->size = temp->width * temp->baseType->size;
-        $1->symbolType = temp;
-        typeSet.insert($1->symbolType);
-
-        $$ = $1;
+        
+        // For multidimensional arrays in C: int arr[2][3] means array of 2 arrays of 3 ints
+        // Grammar processes [2] first, then [3] (bottom-up parsing)
+        // We need to insert new dimensions at the innermost level
+        
+        // Find the ultimate base type (non-array)
+        Type* ultimateBase = $1->symbolType;
+        while (ultimateBase != nullptr && ultimateBase->isArray) {
+            ultimateBase = ultimateBase->baseType;
+        }
+        
+        // Create new array type with ultimate base
+        Type* newArrayType = new Type();
+        newArrayType->isPrimitive = false;
+        newArrayType->isArray = true;
+        newArrayType->width = $3;
+        newArrayType->baseType = ultimateBase;
+        newArrayType->size = newArrayType->width * ultimateBase->size;
+        typeSet.insert(newArrayType);
+        
+        // If there were existing array dimensions, update their base
+        if ($1->symbolType->isArray) {
+            // Find the innermost array and update its base to point to our new array
+            Type* innermost = $1->symbolType;
+            while (innermost->baseType != nullptr && innermost->baseType->isArray) {
+                innermost = innermost->baseType;
+            }
+            innermost->baseType = newArrayType;
+            
+            // Recursively recalculate sizes from innermost to outermost
+            // Helper lambda to fix sizes
+            std::function<void(Type*)> fixSizes = [&](Type* t) {
+                if (t == nullptr || !t->isArray) return;
+                if (t->baseType != nullptr && t->baseType->isArray) {
+                    fixSizes(t->baseType);
+                }
+                if (t->baseType != nullptr) {
+                    t->size = t->width * t->baseType->size;
+                }
+            };
+            fixSizes($1->symbolType);
+            
+            $$ = $1;  // Keep root
+        } else {
+            // First dimension
+            $1->symbolType = newArrayType;
+            $$ = $1;
+        }
     }
     | direct_declarator LEFT_BRACKET RIGHT_BRACKET {
         if ($1->symbolType->isReference) {
