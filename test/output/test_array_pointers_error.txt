@@ -1,4 +1,0 @@
-Error at line 1: syntax error, unexpected KEYWORD_USING
-Error at line 6: Use of undeclared variable: string
-Error at line 6: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
-Error at line 9: Type mismatch in initialization. Variable type: int**, Initializer type: int
