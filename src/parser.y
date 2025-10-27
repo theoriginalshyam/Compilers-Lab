@@ -2639,10 +2639,10 @@ enum_specifier
         
         currentType = enumType;
         currentTable->structs[$2->id] = enumType; 
+    }
     enumerator_list RIGHT_BRACE {
         currentType->isDefined = true;
     }
-    
     | KEYWORD_ENUM LEFT_BRACE {
         currentEnumValue = 0;
         Type* enumType = new Type();
