@@ -1,1 +1,0 @@
-Error at line 25: Use of undeclared variable: b

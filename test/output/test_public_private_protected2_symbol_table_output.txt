@@ -37,16 +37,13 @@ SymbolTable: class_Derived
 
 SymbolTable: show_t
   Parent: class_Derived
-  Symbols (9):
+  Symbols (6):
   - id: show_t$t0  type: char[6]  size: 6  init: ""%d ""
   - id: a  type: int  size: 4
   - id: show_t$t2  type: int  size: 4
-  - id: show_t$t3  type: char[6]  size: 6  init: ""%d ""
-  - id: b  type: int  size: 4
-  - id: show_t$t5  type: int  size: 4
-  - id: show_t$t6  type: char[7]  size: 7  init: ""%d\n""
+  - id: show_t$t3  type: char[7]  size: 7  init: ""%d\n""
   - id: c  type: int  size: 4
-  - id: show_t$t8  type: int  size: 4
+  - id: show_t$t5  type: int  size: 4
 
 SymbolTable: main_t
   Parent: Global

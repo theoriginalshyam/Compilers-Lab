@@ -58,13 +58,6 @@
 [TOKEN] SEMICOLON            | ;
 [TOKEN] IDENTIFIER           | printf
 [TOKEN] LEFT_PAREN           | (
-[TOKEN] STRING_LITERAL       | "%d "
-[TOKEN] COMMA                | ,
-[TOKEN] IDENTIFIER           | b
-[TOKEN] RIGHT_PAREN          | )
-[TOKEN] SEMICOLON            | ;
-[TOKEN] IDENTIFIER           | printf
-[TOKEN] LEFT_PAREN           | (
 [TOKEN] STRING_LITERAL       | "%d\n"
 [TOKEN] COMMA                | ,
 [TOKEN] IDENTIFIER           | c
