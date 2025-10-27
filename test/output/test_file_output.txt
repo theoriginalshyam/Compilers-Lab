@@ -1,0 +1,35 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (13):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (14):
+  - id: fp  type: void*  size: 4
+  - id: main_t$t1  type: char[11]  size: 11  init: ""test.txt""
+  - id: main_t$t2  type: char[4]  size: 4  init: ""w""
+  - id: main_t$t3  type: void*  size: 4
+  - id: x  type: int  size: 4
+  - id: main_t$t5  type: int  size: 4  init: "100"
+  - id: main_t$t6  type: char[14]  size: 14  init: ""Value: %d\n""
+  - id: main_t$t7  type: int  size: 4
+  - id: main_t$t8  type: char[14]  size: 14  init: ""A=%d B=%d\n""
+  - id: main_t$t9  type: int  size: 4  init: "1"
+  - id: main_t$t10  type: int  size: 4  init: "2"
+  - id: main_t$t11  type: int  size: 4
+  - id: main_t$t12  type: int  size: 4
+  - id: main_t$t13  type: int  size: 4  init: "0"
+

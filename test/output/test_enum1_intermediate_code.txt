@@ -1,0 +1,11 @@
+0: RED = 0
+1: GREEN = 1
+2: BLUE = 2
+
+3: main:
+4: x = RED
+5: y = GREEN
+6: z = BLUE
+7: main_t$t3 = 0
+8: return main_t$t3
+9: nop

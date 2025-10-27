@@ -1,0 +1,11 @@
+
+0: x:
+
+1: main:
+2: main_t$t1 = 2
+3: a = main_t$t1
+4: main_t$t3 = 3
+5: b = main_t$t3
+6: main_t$t5 = 10
+7: tp = main_t$t5
+8: nop

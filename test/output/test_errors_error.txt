@@ -1,0 +1,8 @@
+Error at line 3: syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+Error at line 4: Type mismatch in initialization. Variable type: int, Initializer type: float
+Error at line 5: Type mismatch in initialization. Variable type: int, Initializer type: float
+Error at line 5: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Error at line 6: Type mismatch in initialization. Variable type: int, Initializer type: float
+Error at line 6: syntax error, unexpected NUMBER_FLOAT, expecting COMMA or SEMICOLON
+Error at line 8: Use of undeclared variable: cout
+Error at line 8: Left shift operator requires integer type.

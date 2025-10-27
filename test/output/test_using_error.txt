@@ -1,0 +1,11 @@
+Error at line 1: syntax error, unexpected KEYWORD_NAMESPACE
+Error at line 4: syntax error, unexpected RIGHT_BRACE
+Error at line 8: syntax error, unexpected RIGHT_BRACE
+Error at line 13: syntax error, unexpected RIGHT_BRACE
+Error at line 20: Use of undeclared variable: add
+Error at line 20: Function call requires function type.
+Error at line 21: Use of undeclared variable: mathlib
+Error at line 21: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
+Error at line 22: Use of undeclared variable: advanced
+Error at line 22: syntax error, unexpected SCOPE, expecting COMMA or SEMICOLON
+Error at line 24: Redefinition of variable: add

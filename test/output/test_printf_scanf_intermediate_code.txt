@@ -1,0 +1,14 @@
+
+0: main:
+1: main_t$t1 = "%d"
+2: main_t$t2 = & x
+3: param main_t$t2
+4: param main_t$t1
+5: main_t$t3 = call scanf, 2
+6: main_t$t4 = "%d"
+7: main_t$t5 = 1
+8: main_t$t6 = x + main_t$t5
+9: param main_t$t6
+10: param main_t$t4
+11: main_t$t7 = call printf, 2
+12: nop

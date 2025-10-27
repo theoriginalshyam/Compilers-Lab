@@ -1,0 +1,22 @@
+
+0: main:
+1: main_t$t0 = "INFO"
+2: param main_t$t0
+3: main_t$t1 = call mylog, 1
+4: main_t$t2 = "ERROR"
+5: main_t$t3 = 42
+6: param main_t$t3
+7: param main_t$t2
+8: main_t$t4 = call mylog, 2
+9: main_t$t5 = "DEBUG"
+10: main_t$t6 = "msg"
+11: main_t$t7 = 123
+12: main_t$t8 = 3.14
+13: param main_t$t8
+14: param main_t$t7
+15: param main_t$t6
+16: param main_t$t5
+17: main_t$t9 = call mylog, 4
+18: main_t$t10 = 0
+19: return main_t$t10
+20: nop

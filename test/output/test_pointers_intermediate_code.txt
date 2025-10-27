@@ -1,0 +1,15 @@
+
+0: arr_ptr:
+1: ptr = arr
+2: arr_ptr_t$t2 = 2
+3: arr_ptr_t$t3 = arr_ptr_t$t2 * 4
+4: arr_ptr_t$t4 = ptr + arr_ptr_t$t3
+5: arr_ptr_t$t6 = 10
+6: *arr_ptr_t$t4 = arr_ptr_t$t6
+7: arr_ptr_t$t8 = & ptr
+8: ptr2 = arr_ptr_t$t8
+9: arr_ptr_t$t11 = 2
+10: arr_ptr_t$t12 = arr_ptr_t$t11 * 4
+11: arr_ptr_t$t13 = *ptr2 + arr_ptr_t$t12
+12: val = *arr_ptr_t$t13
+13: nop

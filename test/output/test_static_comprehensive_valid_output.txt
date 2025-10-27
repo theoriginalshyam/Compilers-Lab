@@ -1,0 +1,192 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (40):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: global_static1  type: int  size: 4  [static]  init: "initialized"
+  - id: Global$t13  type: int  size: 4  init: "100"
+  - id: global_static2  type: int  size: 4  [static]
+  - id: counter_function  type: void()  size: 1
+  - id: counter_function_t_call_count_static_0  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: block_static_test  type: void()  size: 1
+  - id: block_static_test_t_Block_2_block_var_static_1  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: nested_blocks  type: void()  size: 1
+  - id: nested_blocks_t_level1_static_2  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: nested_blocks_t_Block_4_level2_static_3  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: nested_blocks_t_Block_4_Block_5_level3_static_4  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: func_a  type: void()  size: 1
+  - id: func_a_t_shared_static_5  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: func_b  type: void()  size: 1
+  - id: func_b_t_shared_static_6  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: same_name_blocks  type: void()  size: 1
+  - id: same_name_blocks_t_Block_9_var_static_7  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: same_name_blocks_t_Block_10_var_static_8  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: static_pointers  type: void()  size: 1
+  - id: static_pointers_t_ptr_static_9  type: int*  size: 4  [static]
+  - id: static_pointers_t_value_static_10  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: static_arrays  type: void()  size: 1
+  - id: static_arrays_t_arr_static_11  type: int[10]  size: 40  [static]
+  - id: static_arrays_t_initialized_arr_static_12  type: int[5]  size: 20  [static]  [initialized]  init: "initialized"
+  - id: mixed_variables  type: void()  size: 1
+  - id: mixed_variables_t_static_var_static_13  type: int  size: 4  [static]  [initialized]  init: "initialized"
+  - id: factorial  type: int(int)  size: 1
+  - id: factorial_t_call_depth_static_14  type: int  size: 4  [static]  [initialized]  init: "initialized"
+
+SymbolTable: counter_function_t
+  Parent: Global
+  Symbols (3):
+  - id: call_count  type: int  size: 4  [static]  mangled: counter_function_t_call_count_static_0
+  - id: counter_function_t$t1  type: int  size: 4  init: "0"
+  - id: counter_function_t$t2  type: int  size: 4
+
+SymbolTable: block_static_test_t
+  Parent: Global
+  Symbols (3):
+  - id: regular  type: int  size: 4
+  - id: block_static_test_t$t1  type: int  size: 4  init: "5"
+  - id: block_static_test_t$t2  type: int  size: 4
+
+SymbolTable: Block_2
+  Parent: block_static_test_t
+  Symbols (4):
+  - id: block_var  type: int  size: 4  [static]  mangled: block_static_test_t_Block_2_block_var_static_1
+  - id: Block_2$t1  type: int  size: 4  init: "10"
+  - id: Block_2$t2  type: int  size: 4
+  - id: Block_2$t3  type: int  size: 4
+
+SymbolTable: nested_blocks_t
+  Parent: Global
+  Symbols (3):
+  - id: level1  type: int  size: 4  [static]  mangled: nested_blocks_t_level1_static_2
+  - id: nested_blocks_t$t1  type: int  size: 4  init: "1"
+  - id: nested_blocks_t$t2  type: int  size: 4
+
+SymbolTable: Block_4
+  Parent: nested_blocks_t
+  Symbols (4):
+  - id: level2  type: int  size: 4  [static]  mangled: nested_blocks_t_Block_4_level2_static_3
+  - id: Block_4$t1  type: int  size: 4  init: "2"
+  - id: Block_4$t2  type: int  size: 4
+  - id: Block_4$t3  type: int  size: 4
+
+SymbolTable: Block_5
+  Parent: Block_4
+  Symbols (5):
+  - id: level3  type: int  size: 4  [static]  mangled: nested_blocks_t_Block_4_Block_5_level3_static_4
+  - id: Block_5$t1  type: int  size: 4  init: "3"
+  - id: Block_5$t2  type: int  size: 4
+  - id: Block_5$t3  type: int  size: 4
+  - id: Block_5$t4  type: int  size: 4
+
+SymbolTable: func_a_t
+  Parent: Global
+  Symbols (3):
+  - id: shared  type: int  size: 4  [static]  mangled: func_a_t_shared_static_5
+  - id: func_a_t$t1  type: int  size: 4  init: "1"
+  - id: func_a_t$t2  type: int  size: 4
+
+SymbolTable: func_b_t
+  Parent: Global
+  Symbols (3):
+  - id: shared  type: int  size: 4  [static]  mangled: func_b_t_shared_static_6
+  - id: func_b_t$t1  type: int  size: 4  init: "2"
+  - id: func_b_t$t2  type: int  size: 4  init: "2"
+
+SymbolTable: same_name_blocks_t
+  Parent: Global
+  Symbols (0):
+
+SymbolTable: Block_9
+  Parent: same_name_blocks_t
+  Symbols (3):
+  - id: var  type: int  size: 4  [static]  mangled: same_name_blocks_t_Block_9_var_static_7
+  - id: Block_9$t1  type: int  size: 4  init: "1"
+  - id: Block_9$t2  type: int  size: 4
+
+SymbolTable: Block_10
+  Parent: same_name_blocks_t
+  Symbols (3):
+  - id: var  type: int  size: 4  [static]  mangled: same_name_blocks_t_Block_10_var_static_8
+  - id: Block_10$t1  type: int  size: 4  init: "2"
+  - id: Block_10$t2  type: int  size: 4  init: "2"
+
+SymbolTable: static_pointers_t
+  Parent: Global
+  Symbols (4):
+  - id: ptr  type: int*  size: 4  [static]  mangled: static_pointers_t_ptr_static_9
+  - id: value  type: int  size: 4  [static]  mangled: static_pointers_t_value_static_10
+  - id: static_pointers_t$t2  type: int  size: 4  init: "42"
+  - id: static_pointers_t$t3  type: int*  size: 4
+
+SymbolTable: static_arrays_t
+  Parent: Global
+  Symbols (27):
+  - id: arr  type: int[10]  size: 40  [static]  mangled: static_arrays_t_arr_static_11
+  - id: initialized_arr  type: int[5]  size: 20  [static]  mangled: static_arrays_t_initialized_arr_static_12
+  - id: static_arrays_t$t2  type: int  size: 4  init: "1"
+  - id: static_arrays_t$t3  type: int  size: 4  init: "2"
+  - id: static_arrays_t$t4  type: int  size: 4  init: "3"
+  - id: static_arrays_t$t5  type: int  size: 4  init: "4"
+  - id: static_arrays_t$t6  type: int  size: 4  init: "5"
+  - id: static_arrays_t$t7  type: int  size: 4
+  - id: static_arrays_t$t8  type: int  size: 4
+  - id: static_arrays_t$t9  type: int  size: 4
+  - id: static_arrays_t$t10  type: int  size: 4
+  - id: static_arrays_t$t11  type: int  size: 4
+  - id: static_arrays_t$t12  type: int  size: 4
+  - id: static_arrays_t$t13  type: int  size: 4
+  - id: static_arrays_t$t14  type: int  size: 4
+  - id: static_arrays_t$t15  type: int  size: 4
+  - id: static_arrays_t$t16  type: int  size: 4
+  - id: static_arrays_t$t17  type: int  size: 4
+  - id: static_arrays_t$t18  type: int  size: 4
+  - id: static_arrays_t$t19  type: int  size: 4
+  - id: static_arrays_t$t20  type: int  size: 4
+  - id: static_arrays_t$t21  type: int  size: 4
+  - id: static_arrays_t$t22  type: int  size: 4  init: "0"
+  - id: static_arrays_t$t23  type: int  size: 4
+  - id: static_arrays_t$t24  type: int  size: 4
+  - id: *static_arrays_t$t24  type: int  size: 4
+  - id: static_arrays_t$t26  type: int  size: 4  init: "1"
+
+SymbolTable: mixed_variables_t
+  Parent: Global
+  Symbols (6):
+  - id: static_var  type: int  size: 4  [static]  mangled: mixed_variables_t_static_var_static_13
+  - id: mixed_variables_t$t1  type: int  size: 4  init: "100"
+  - id: auto_var  type: int  size: 4
+  - id: mixed_variables_t$t3  type: int  size: 4  init: "200"
+  - id: mixed_variables_t$t4  type: int  size: 4
+  - id: mixed_variables_t$t5  type: int  size: 4
+
+SymbolTable: factorial_t
+  Parent: Global
+  Symbols (11):
+  - id: n  type: int  size: 4
+  - id: call_depth  type: int  size: 4  [static]  mangled: factorial_t_call_depth_static_14
+  - id: factorial_t$t2  type: int  size: 4  init: "0"
+  - id: factorial_t$t3  type: int  size: 4
+  - id: factorial_t$t4  type: int  size: 4  init: "1"
+  - id: result  type: int  size: 4
+  - id: factorial_t$t6  type: int  size: 4  init: "1"
+  - id: factorial_t$t7  type: int  size: 4
+  - id: factorial_t$t8  type: int  size: 4
+  - id: factorial_t$t9  type: int  size: 4
+  - id: factorial_t$t10  type: int  size: 4
+
+SymbolTable: Block_15
+  Parent: factorial_t
+  Symbols (2):
+  - id: Block_15$t0  type: int  size: 4
+  - id: Block_15$t1  type: int  size: 4  init: "1"
+

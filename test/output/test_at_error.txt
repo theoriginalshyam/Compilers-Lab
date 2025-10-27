@@ -1,0 +1,1 @@
+Error at line 2: Cannot return value of different type in function. Expected: int, Got: char[6]

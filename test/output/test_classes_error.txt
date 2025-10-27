@@ -1,0 +1,13 @@
+Error at line 5: syntax error, unexpected COMMA, expecting LEFT_BRACE
+Error at line 6: syntax error, unexpected KEYWORD_PUBLIC
+Error at line 13: syntax error, unexpected RIGHT_BRACE
+Error at line 17: Constructor name must match class name
+Error at line 17: syntax error, unexpected IDENTIFIER, expecting LEFT_PAREN
+Error at line 19: syntax error, unexpected KEYWORD_PUBLIC
+Error at line 25: syntax error, unexpected RIGHT_BRACE
+Error at line 30: Use of undeclared variable: string
+Error at line 30: syntax error, unexpected IDENTIFIER, expecting SEMICOLON
+Error at line 31: Use of undefined class type for variable: tanay
+Error at line 31: syntax error, unexpected IDENTIFIER
+Error at line 32: Use of undefined class type for variable: der
+Error at line 32: syntax error, unexpected IDENTIFIER

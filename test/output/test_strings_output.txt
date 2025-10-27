@@ -1,0 +1,34 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (13):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (13):
+  - id: s1  type: char*  size: 4
+  - id: main_t$t1  type: char[16]  size: 16  init: ""Hello, World!""
+  - id: s2  type: char*  size: 4
+  - id: main_t$t3  type: char[53]  size: 53  init: ""String with escape \\n tab \\t and quote \" inside""
+  - id: s3  type: char*  size: 4
+  - id: main_t$t5  type: char[3]  size: 3  init: """"
+  - id: s4  type: char*  size: 4
+  - id: main_t$t7  type: char[19]  size: 19  init: ""Unclosed string;""
+  - id: c2  type: char  size: 1
+  - id: main_t$t9  type: char  size: 1  init: "'\n'"
+  - id: c4  type: char  size: 1
+  - id: main_t$t11  type: int  size: 4  init: "0"
+  - id: main_t$t12  type: int  size: 4  init: "0"
+
