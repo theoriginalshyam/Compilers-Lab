@@ -2206,6 +2206,14 @@ class_specifier
                         currentClassType->classMembers[member.first] = member.second;
                     }
                 }
+                
+for (auto& method : baseClass->methods) {
+            Symbol* methodSym = method.second;
+            if (methodSym->access != PRIVATE) {
+                currentClassType->methods[method.first] = methodSym;
+            }
+        }
+
             }
         }
     } class_member_list RIGHT_BRACE {

@@ -48,7 +48,7 @@ SymbolTable: show_t
 SymbolTable: main_t
   Parent: Global
   Symbols (5):
-  - id: d  type: unknown_type  size: 0
+  - id: d  type: class  size: 0
   - id: main_t$t1  type: void  size: 0
   - id: d.a  type: int  size: 4
   - id: main_t$t3  type: int  size: 4  init: "10"

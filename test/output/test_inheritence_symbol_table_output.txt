@@ -41,7 +41,7 @@ SymbolTable: printX_t
 SymbolTable: main_t
   Parent: Global
   Symbols (4):
-  - id: b  type: unknown_type  size: 0
+  - id: b  type: class  size: 0
   - id: b.x  type: int  size: 4
   - id: main_t$t2  type: int  size: 4  init: "10"
   - id: main_t$t3  type: int  size: 4  init: "0"

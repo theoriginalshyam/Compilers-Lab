@@ -38,7 +38,7 @@ SymbolTable: print_t
 SymbolTable: main_t
   Parent: Global
   Symbols (6):
-  - id: p  type: unknown_type  size: 8
+  - id: p  type: class  size: 8
   - id: main_t$t1  type: int  size: 4  init: "2"
   - id: main_t$t2  type: int  size: 4  init: "3"
   - id: main_t$t3  type: void  size: 0

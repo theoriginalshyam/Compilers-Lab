@@ -40,7 +40,7 @@ SymbolTable: print_t
 SymbolTable: main_t
   Parent: Global
   Symbols (7):
-  - id: a  type: unknown_type  size: 12
+  - id: a  type: class  size: 12
   - id: main_t$t1  type: void  size: 0
   - id: main_t$t2  type: void  size: 0
   - id: a.x  type: int  size: 4

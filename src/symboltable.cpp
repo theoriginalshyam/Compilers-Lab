@@ -66,11 +66,18 @@ string typeToString(Type* type) {
         result += ")";
         return result;
     }
-    
+    if(type->isClass){
+        return "class";
+    }
     if (type->isStruct) {
+        if(type->isUnion){
+            return "union";
+        }
         return "struct";
     }
-    
+    if (type->isEnum){
+        return "enum";
+    }
     return "unknown_type";
 }
 
@@ -298,42 +305,6 @@ void printSymbolTable(SymbolTable* table, FILE* output_file) {
     for (SymbolTable* child : table->childScopes) {
         printSymbolTable(child, output_file);
     }
-}
-
-enum OpcodeType {
-    OP_ASSIGN,          // "="
-    OP_PTR_ASSIGN,      // "*="
-    OP_ARRAY_ASSIGN,    // "[]="
-    OP_ARRAY_ACCESS,    // "=[]"
-    OP_GOTO,            // "goto"
-    OP_PARAM,           // "param"
-    OP_RETURN,          // "return"
-    OP_CALL,            // "call"
-    OP_LABEL,           // "label"
-    OP_ARITHMETIC,      // "+", "-", "*", "/", "%", "^", "|", "&", "<<", ">>"
-    OP_COMPARISON,      // "==", "!=", "<", ">", "<=", ">="
-    OP_UNARY,           // "= &", "= *", "= -", "= ~", "= !"
-    OP_UNKNOWN
-};
-
-OpcodeType getOpcodeType(const string& opcode) {
-    if (opcode == "=") return OP_ASSIGN;
-    if (opcode == "*=") return OP_PTR_ASSIGN;
-    if (opcode == "[]=") return OP_ARRAY_ASSIGN;
-    if (opcode == "=[]") return OP_ARRAY_ACCESS;
-    if (opcode == "goto") return OP_GOTO;
-    if (opcode == "param") return OP_PARAM;
-    if (opcode == "return") return OP_RETURN;
-    if (opcode == "call") return OP_CALL;
-    if (opcode == "label") return OP_LABEL;
-    if (opcode == "+" || opcode == "-" || opcode == "*" || opcode == "/" || 
-        opcode == "%" || opcode == "^" || opcode == "|" || opcode == "&" || 
-        opcode == "<<" || opcode == ">>") return OP_ARITHMETIC;
-    if (opcode == "==" || opcode == "!=" || opcode == "<" || opcode == ">" || 
-        opcode == "<=" || opcode == ">=") return OP_COMPARISON;
-    if (opcode == "= &" || opcode == "= *" || opcode == "= -" || 
-        opcode == "= ~" || opcode == "= !") return OP_UNARY;
-    return OP_UNKNOWN;
 }
 
 Code::Code(string res_, string arg1_, string op_, string arg2_) : res(res_), arg1(arg1_), opcode(op_), arg2(arg2_) {}
