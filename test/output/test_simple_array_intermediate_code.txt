@@ -1,8 +1,0 @@
-
-0: test_simple:
-1: test_simple_t$t1 = 0
-2: test_simple_t$t2 = test_simple_t$t1 * 4
-3: test_simple_t$t3 = a + test_simple_t$t2
-4: test_simple_t$t5 = 1
-5: *test_simple_t$t3 = test_simple_t$t5
-6: nop
