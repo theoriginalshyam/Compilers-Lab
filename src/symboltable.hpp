@@ -70,6 +70,7 @@ public:
     int size;  // Size in bytes
     unordered_map<string, int> structOffsetTable;
     unordered_map<string, int> classOffsetTable;
+    unordered_map<string, int> unionSizeTable;
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isUnion(false), isClass(false),

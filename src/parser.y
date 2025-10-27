@@ -2569,6 +2569,7 @@ struct_declarator_list
             if ($1->symbolType->size > currentStructType->size) {
                 currentStructType->size = $1->symbolType->size;
             }
+            currentStructType->unionSizeTable[$1->id] = $1->symbolType->size;
         } else {
             currentStructType->structOffsetTable[$1->id] = currentStructType->size;
             currentStructType->size += $1->symbolType->size;
@@ -2586,6 +2587,7 @@ struct_declarator_list
             if ($4->symbolType->size > currentStructType->size) {
                 currentStructType->size = $4->symbolType->size;
             }
+            currentStructType->unionSizeTable[$4->id] = $4->symbolType->size;
         } else {
             currentStructType->structOffsetTable[$4->id] = currentStructType->size;
             currentStructType->size += $4->symbolType->size;
