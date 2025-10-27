@@ -1,0 +1,18 @@
+
+0: main:
+1: main_t$t1 = 10
+2: x = main_t$t1
+3: lambda_0 =  lambda_begin 
+4: lambda_0_scope$t2 = x + y
+5: return lambda_0_scope$t2
+6: nop
+7:  =  lambda_end 
+8: lambda_0 = closure_create lambda_0 1
+9: lambda_0 = closure_capture_val x 0
+10: main_t$t5 = 5
+11: param main_t$t5
+12: main_t$t6 = lambda_0 call_lambda 1
+13: result = main_t$t6
+14: main_t$t7 = 0
+15: return main_t$t7
+16: nop

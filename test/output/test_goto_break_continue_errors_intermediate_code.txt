@@ -1,0 +1,29 @@
+0: Global$t13 = 0
+1: global_var = Global$t13
+
+2: testFunction:
+3: testFunction_t$t1 = 0
+4: x = testFunction_t$t1
+5: goto 
+6: goto 7
+7: testFunction_t$t2 = 10
+8: x = testFunction_t$t2
+9: testFunction_t$t3 = 20
+10: x = testFunction_t$t3
+11: goto 
+12: return x
+13: nop
+
+14: testFunction2:
+15: testFunction2_t$t1 = 0
+16: z = testFunction2_t$t1
+17: testFunction2_t$t2 = 42
+18: z = testFunction2_t$t2
+19: return z
+20: nop
+
+21: main:
+22: goto 
+23: main_t$t0 = 0
+24: return main_t$t0
+25: nop

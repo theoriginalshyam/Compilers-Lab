@@ -1,0 +1,85 @@
+
+0: getValue:
+1: getValue_t$t0 = 42
+2: return getValue_t$t0
+3: nop
+
+4: main:
+5: main_t$t0 = "to check multiple args: %d %f %c %s\n"
+6: main_t$t1 = 100
+7: main_t$t2 = 2.5
+8: main_t$t3 = 'X'
+9: main_t$t4 = "hello"
+10: param main_t$t4
+11: param main_t$t3
+12: param main_t$t2
+13: param main_t$t1
+14: param main_t$t0
+15: main_t$t5 = call printf, 5
+16: main_t$t7 = 123
+17: num = main_t$t7
+18: main_t$t9 = 45.67
+19: fnum = main_t$t9
+20: main_t$t11 = 'Z'
+21: ch = main_t$t11
+22: main_t$t12 = "Variables: %d %f %c\n"
+23: param ch
+24: param fnum
+25: param num
+26: param main_t$t12
+27: main_t$t13 = call printf, 4
+28: main_t$t17 = "%d %d %d"
+29: main_t$t18 = & a
+30: main_t$t19 = & b
+31: main_t$t20 = & c
+32: param main_t$t20
+33: param main_t$t19
+34: param main_t$t18
+35: param main_t$t17
+36: main_t$t21 = call scanf, 4
+37: main_t$t22 = "You have entered: %d, %d, %d\n"
+38: param c
+39: param b
+40: param a
+41: param main_t$t22
+42: main_t$t23 = call printf, 4
+43: main_t$t25 = "test.txt"
+44: main_t$t26 = "w"
+45: param main_t$t26
+46: param main_t$t25
+47: main_t$t27 = call fopen, 2
+48: file = main_t$t27
+49: main_t$t28 = "Number: %d\n"
+50: main_t$t29 = 42
+51: param main_t$t29
+52: param main_t$t28
+53: param file
+54: main_t$t30 = call fprintf, 3
+55: param file
+56: main_t$t31 = call fclose, 1
+57: main_t$t32 = "test.txt"
+58: main_t$t33 = "r"
+59: param main_t$t33
+60: param main_t$t32
+61: main_t$t34 = call fopen, 2
+62: file = main_t$t34
+63: main_t$t35 = "%d"
+64: main_t$t36 = & num
+65: param main_t$t36
+66: param main_t$t35
+67: param file
+68: main_t$t37 = call fscanf, 3
+69: param file
+70: main_t$t38 = call fclose, 1
+71: main_t$t39 = "File read: %d\n"
+72: param num
+73: param main_t$t39
+74: main_t$t40 = call printf, 2
+75: main_t$t41 = "Function result: %d\n"
+76: main_t$t42 = call getValue, 0
+77: param main_t$t42
+78: param main_t$t41
+79: main_t$t43 = call printf, 2
+80: main_t$t44 = 0
+81: return main_t$t44
+82: nop

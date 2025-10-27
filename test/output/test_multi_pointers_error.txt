@@ -1,0 +1,1 @@
+Error at line 8: Type mismatch in initialization. Variable type: int***, Initializer type: int*

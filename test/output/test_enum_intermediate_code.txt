@@ -1,0 +1,22 @@
+0: CIRCLE = 0
+1: SQUARE = 1
+2: TRIANGLE = 2
+3: RED = 1
+4: GREEN = 2
+5: BLUE = 3
+
+6: main:
+7: s = CIRCLE
+8: c = GREEN
+9: if s == c goto 11
+10: goto 15
+11: Block_1$t0 = 1
+12: x = Block_1$t0
+13: nop
+14: goto 18
+15: Block_2$t0 = 0
+16: x = Block_2$t0
+17: nop
+18: main_t$t3 = 0
+19: return main_t$t3
+20: nop
