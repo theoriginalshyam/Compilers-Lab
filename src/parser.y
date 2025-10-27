@@ -3415,14 +3415,25 @@ jump_statement
     ;
 
 translation_unit
-	: external_declaration
-	| translation_unit external_declaration
+	: declaration_list function_definition_list
+    | declaration_list
+    | function_definition_list
 	;
 
-external_declaration
-	: function_definition
-	| declaration
-	;
+declaration_list_optional
+    : %empty
+    | declaration_list
+    ;
+
+function_definition_list_optional
+    : %empty
+    | function_definition_list
+    ;
+
+function_definition_list
+    : function_definition
+    | function_definition_list function_definition
+    ;
 
 add_function_label
     : %empty {
