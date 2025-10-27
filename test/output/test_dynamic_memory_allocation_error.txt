@@ -1,4 +1,0 @@
-Error at line 3: syntax error, unexpected KEYWORD_MALLOC
-Error at line 6: Redefinition of variable: ptr
-Error at line 6: Type mismatch in initialization. Variable type: int*, Initializer type: int
-Error at line 12: syntax error, unexpected KEYWORD_FREE

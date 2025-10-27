@@ -3,13 +3,13 @@ int main() {
     int *ptr = (int*)malloc(8);
     
     // Assign value
-    int *ptr = 42;
+    *ptr = 42;
     
     // Print value
     printf("Value: %d\n", *ptr);
     
     // Free memory
-    free(ptr);
+    free((void*)ptr);
     
     return 0;
 }

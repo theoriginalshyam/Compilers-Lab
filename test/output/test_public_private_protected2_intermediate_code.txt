@@ -13,22 +13,18 @@
 10: param a
 11: param show_t$t0
 12: show_t$t2 = call printf, 2
-13: show_t$t3 = "%d "
-14: param b
+13: show_t$t3 = "%d\n"
+14: param c
 15: param show_t$t3
 16: show_t$t5 = call printf, 2
-17: show_t$t6 = "%d\n"
-18: param c
-19: param show_t$t6
-20: show_t$t8 = call printf, 2
-21: nop
+17: nop
 
-22: main:
-23: d = 0 allocate
-24: param d
-25: main_t$t1 = call Derived::show, 1
-26: main_t$t3 = 10
-27: d.a = main_t$t3
-28: main_t$t4 = 0
-29: return main_t$t4
-30: nop
+18: main:
+19: d = 0 allocate
+20: param d
+21: main_t$t1 = call Derived::show, 1
+22: main_t$t3 = 10
+23: d.a = main_t$t3
+24: main_t$t4 = 0
+25: return main_t$t4
+26: nop

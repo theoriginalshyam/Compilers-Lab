@@ -1284,6 +1284,8 @@ cast_expression
                 yyerror("Invalid type cast.");
                 parse_errors++;
             }
+        } else if ($4->type->isPointer && currentType->isPointer) {
+            /* eat 5 star */
         } else {
             yyerror("Invalid type cast.");
             parse_errors++;

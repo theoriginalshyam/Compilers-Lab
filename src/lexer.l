@@ -72,10 +72,6 @@ UNMATCHED_STRING    \"({ESCAPE}|[^\\"\n])*
 "protected"         { print_token("KEYWORD_PROTECTED", yytext); yylval.string_value = strdup(yytext); return KEYWORD_PROTECTED; }
 "new"         { print_token("KEYWORD_NEW", yytext); yylval.string_value = strdup(yytext); return KEYWORD_NEW; }
 "delete"         { print_token("KEYWORD_DELETE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_DELETE; }
-"malloc"         { print_token("KEYWORD_MALLOC", yytext); yylval.string_value = strdup(yytext); return KEYWORD_MALLOC; }
-"calloc"         { print_token("KEYWORD_CALLOC", yytext); yylval.string_value = strdup(yytext); return KEYWORD_CALLOC; }
-"realloc"         { print_token("KEYWORD_REALLOC", yytext); yylval.string_value = strdup(yytext); return KEYWORD_REALLOC; }
-"free"         { print_token("KEYWORD_FREE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_FREE; }
 "enum"         { print_token("KEYWORD_ENUM", yytext); yylval.string_value = strdup(yytext); return KEYWORD_ENUM; }
 "using"         { print_token("KEYWORD_USING", yytext); yylval.string_value = strdup(yytext); return KEYWORD_USING; }
 "namespace"         { print_token("KEYWORD_NAMESPACE", yytext); yylval.string_value = strdup(yytext); return KEYWORD_NAMESPACE; }
