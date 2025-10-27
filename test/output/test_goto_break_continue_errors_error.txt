@@ -1,0 +1,4 @@
+Error at line 12: Redefinition of label: duplicate_label
+Error at line 18: Undefined label: function2_label
+Error at line 18: Undefined label: undefined_label
+Error at line 33: Undefined label: missing_label

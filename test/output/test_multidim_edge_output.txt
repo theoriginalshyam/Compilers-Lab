@@ -1,0 +1,242 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (14):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: test_edge_cases  type: void()  size: 1
+  - id: test_pointers_and_arrays  type: void()  size: 1
+
+SymbolTable: test_edge_cases_t
+  Parent: Global
+  Symbols (196):
+  - id: a  type: int[5]  size: 20
+  - id: b  type: int[2][3]  size: 24
+  - id: c  type: int[2][3][4]  size: 96
+  - id: d  type: int[2][2][2][2]  size: 64
+  - id: e  type: int[1][1][1][1][1]  size: 4
+  - id: str  type: char[10][80]  size: 800
+  - id: matrix  type: float[100][100]  size: 40000
+  - id: test_edge_cases_t$t7  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t8  type: int  size: 4
+  - id: test_edge_cases_t$t9  type: int  size: 4
+  - id: *test_edge_cases_t$t9  type: int  size: 4
+  - id: test_edge_cases_t$t11  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t12  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t13  type: int  size: 4
+  - id: test_edge_cases_t$t14  type: int  size: 4
+  - id: *test_edge_cases_t$t14  type: int[2]  size: 8
+  - id: test_edge_cases_t$t16  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t17  type: int  size: 4
+  - id: test_edge_cases_t$t18  type: int  size: 4
+  - id: *test_edge_cases_t$t18  type: int  size: 4
+  - id: test_edge_cases_t$t20  type: int  size: 4  init: "2"
+  - id: test_edge_cases_t$t21  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t22  type: int  size: 4
+  - id: test_edge_cases_t$t23  type: int  size: 4
+  - id: *test_edge_cases_t$t23  type: int[2][3]  size: 24
+  - id: test_edge_cases_t$t25  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t26  type: int  size: 4
+  - id: test_edge_cases_t$t27  type: int  size: 4
+  - id: *test_edge_cases_t$t27  type: int[2]  size: 8
+  - id: test_edge_cases_t$t29  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t30  type: int  size: 4
+  - id: test_edge_cases_t$t31  type: int  size: 4
+  - id: *test_edge_cases_t$t31  type: int  size: 4
+  - id: test_edge_cases_t$t33  type: int  size: 4  init: "3"
+  - id: test_edge_cases_t$t34  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t35  type: int  size: 4
+  - id: test_edge_cases_t$t36  type: int  size: 4
+  - id: *test_edge_cases_t$t36  type: int[2][2][2]  size: 32
+  - id: test_edge_cases_t$t38  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t39  type: int  size: 4
+  - id: test_edge_cases_t$t40  type: int  size: 4
+  - id: *test_edge_cases_t$t40  type: int[2][2]  size: 16
+  - id: test_edge_cases_t$t42  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t43  type: int  size: 4
+  - id: test_edge_cases_t$t44  type: int  size: 4
+  - id: *test_edge_cases_t$t44  type: int[2]  size: 8
+  - id: test_edge_cases_t$t46  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t47  type: int  size: 4
+  - id: test_edge_cases_t$t48  type: int  size: 4
+  - id: *test_edge_cases_t$t48  type: int  size: 4
+  - id: test_edge_cases_t$t50  type: int  size: 4  init: "4"
+  - id: test_edge_cases_t$t51  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t52  type: int  size: 4
+  - id: test_edge_cases_t$t53  type: int  size: 4
+  - id: *test_edge_cases_t$t53  type: int[1][1][1][1]  size: 4
+  - id: test_edge_cases_t$t55  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t56  type: int  size: 4
+  - id: test_edge_cases_t$t57  type: int  size: 4
+  - id: *test_edge_cases_t$t57  type: int[1][1][1]  size: 4
+  - id: test_edge_cases_t$t59  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t60  type: int  size: 4
+  - id: test_edge_cases_t$t61  type: int  size: 4
+  - id: *test_edge_cases_t$t61  type: int[1][1]  size: 4
+  - id: test_edge_cases_t$t63  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t64  type: int  size: 4
+  - id: test_edge_cases_t$t65  type: int  size: 4
+  - id: *test_edge_cases_t$t65  type: int[1]  size: 4
+  - id: test_edge_cases_t$t67  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t68  type: int  size: 4
+  - id: test_edge_cases_t$t69  type: int  size: 4
+  - id: *test_edge_cases_t$t69  type: int  size: 4
+  - id: test_edge_cases_t$t71  type: int  size: 4  init: "5"
+  - id: x  type: int  size: 4
+  - id: test_edge_cases_t$t73  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t74  type: int  size: 4
+  - id: test_edge_cases_t$t75  type: int  size: 4
+  - id: *test_edge_cases_t$t75  type: int[2]  size: 8
+  - id: test_edge_cases_t$t77  type: int  size: 4  init: "2"
+  - id: test_edge_cases_t$t78  type: int  size: 4
+  - id: test_edge_cases_t$t79  type: int  size: 4
+  - id: *test_edge_cases_t$t79  type: int  size: 4
+  - id: y  type: int  size: 4
+  - id: test_edge_cases_t$t82  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t83  type: int  size: 4
+  - id: test_edge_cases_t$t84  type: int  size: 4
+  - id: *test_edge_cases_t$t84  type: int[2][3]  size: 24
+  - id: test_edge_cases_t$t86  type: int  size: 4  init: "2"
+  - id: test_edge_cases_t$t87  type: int  size: 4
+  - id: test_edge_cases_t$t88  type: int  size: 4
+  - id: *test_edge_cases_t$t88  type: int[2]  size: 8
+  - id: test_edge_cases_t$t90  type: int  size: 4  init: "3"
+  - id: test_edge_cases_t$t91  type: int  size: 4
+  - id: test_edge_cases_t$t92  type: int  size: 4
+  - id: *test_edge_cases_t$t92  type: int  size: 4
+  - id: z  type: int  size: 4
+  - id: test_edge_cases_t$t95  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t96  type: int  size: 4
+  - id: test_edge_cases_t$t97  type: int  size: 4
+  - id: *test_edge_cases_t$t97  type: int[2][2][2]  size: 32
+  - id: test_edge_cases_t$t99  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t100  type: int  size: 4
+  - id: test_edge_cases_t$t101  type: int  size: 4
+  - id: *test_edge_cases_t$t101  type: int[2][2]  size: 16
+  - id: test_edge_cases_t$t103  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t104  type: int  size: 4
+  - id: test_edge_cases_t$t105  type: int  size: 4
+  - id: *test_edge_cases_t$t105  type: int[2]  size: 8
+  - id: test_edge_cases_t$t107  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t108  type: int  size: 4
+  - id: test_edge_cases_t$t109  type: int  size: 4
+  - id: *test_edge_cases_t$t109  type: int  size: 4
+  - id: i  type: int  size: 4
+  - id: test_edge_cases_t$t112  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t113  type: int  size: 4
+  - id: test_edge_cases_t$t114  type: int  size: 4
+  - id: *test_edge_cases_t$t114  type: int  size: 4
+  - id: test_edge_cases_t$t116  type: int  size: 4  init: "10"
+  - id: test_edge_cases_t$t117  type: int  size: 4
+  - id: test_edge_cases_t$t118  type: int  size: 4
+  - id: *test_edge_cases_t$t118  type: int[2]  size: 8
+  - id: test_edge_cases_t$t120  type: int  size: 4
+  - id: test_edge_cases_t$t121  type: int  size: 4
+  - id: *test_edge_cases_t$t121  type: int  size: 4
+  - id: test_edge_cases_t$t123  type: int  size: 4  init: "20"
+  - id: test_edge_cases_t$t124  type: int  size: 4
+  - id: test_edge_cases_t$t125  type: int  size: 4
+  - id: *test_edge_cases_t$t125  type: int[2][3]  size: 24
+  - id: test_edge_cases_t$t127  type: int  size: 4
+  - id: test_edge_cases_t$t128  type: int  size: 4
+  - id: *test_edge_cases_t$t128  type: int[2]  size: 8
+  - id: test_edge_cases_t$t130  type: int  size: 4
+  - id: test_edge_cases_t$t131  type: int  size: 4
+  - id: *test_edge_cases_t$t131  type: int  size: 4
+  - id: test_edge_cases_t$t133  type: int  size: 4  init: "30"
+  - id: test_edge_cases_t$t134  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t135  type: int  size: 4
+  - id: test_edge_cases_t$t136  type: int  size: 4
+  - id: *test_edge_cases_t$t136  type: int  size: 4
+  - id: test_edge_cases_t$t138  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t139  type: int  size: 4
+  - id: test_edge_cases_t$t140  type: int  size: 4
+  - id: *test_edge_cases_t$t140  type: int[2]  size: 8
+  - id: test_edge_cases_t$t142  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t143  type: int  size: 4
+  - id: test_edge_cases_t$t144  type: int  size: 4
+  - id: *test_edge_cases_t$t144  type: int  size: 4
+  - id: test_edge_cases_t$t146  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t147  type: int  size: 4
+  - id: test_edge_cases_t$t148  type: int  size: 4
+  - id: *test_edge_cases_t$t148  type: int[2][3]  size: 24
+  - id: test_edge_cases_t$t150  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t151  type: int  size: 4
+  - id: test_edge_cases_t$t152  type: int  size: 4
+  - id: *test_edge_cases_t$t152  type: int[2]  size: 8
+  - id: test_edge_cases_t$t154  type: int  size: 4  init: "2"
+  - id: test_edge_cases_t$t155  type: int  size: 4
+  - id: test_edge_cases_t$t156  type: int  size: 4
+  - id: *test_edge_cases_t$t156  type: int  size: 4
+  - id: test_edge_cases_t$t158  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t159  type: int  size: 4
+  - id: test_edge_cases_t$t160  type: int  size: 4
+  - id: *test_edge_cases_t$t160  type: int  size: 4
+  - id: test_edge_cases_t$t162  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t163  type: int  size: 4
+  - id: test_edge_cases_t$t164  type: int  size: 4
+  - id: *test_edge_cases_t$t164  type: int  size: 4
+  - id: test_edge_cases_t$t166  type: int  size: 4  init: "2"
+  - id: test_edge_cases_t$t167  type: int  size: 4
+  - id: test_edge_cases_t$t168  type: int  size: 4
+  - id: *test_edge_cases_t$t168  type: int  size: 4
+  - id: test_edge_cases_t$t170  type: int  size: 4
+  - id: test_edge_cases_t$t171  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t172  type: int  size: 4
+  - id: test_edge_cases_t$t173  type: int  size: 4
+  - id: *test_edge_cases_t$t173  type: int[2]  size: 8
+  - id: test_edge_cases_t$t175  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t176  type: int  size: 4
+  - id: test_edge_cases_t$t177  type: int  size: 4
+  - id: *test_edge_cases_t$t177  type: int  size: 4
+  - id: test_edge_cases_t$t179  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t180  type: int  size: 4
+  - id: test_edge_cases_t$t181  type: int  size: 4
+  - id: *test_edge_cases_t$t181  type: int[2]  size: 8
+  - id: test_edge_cases_t$t183  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t184  type: int  size: 4
+  - id: test_edge_cases_t$t185  type: int  size: 4
+  - id: *test_edge_cases_t$t185  type: int  size: 4
+  - id: test_edge_cases_t$t187  type: int  size: 4  init: "1"
+  - id: test_edge_cases_t$t188  type: int  size: 4
+  - id: test_edge_cases_t$t189  type: int  size: 4
+  - id: *test_edge_cases_t$t189  type: int[2]  size: 8
+  - id: test_edge_cases_t$t191  type: int  size: 4  init: "0"
+  - id: test_edge_cases_t$t192  type: int  size: 4
+  - id: test_edge_cases_t$t193  type: int  size: 4
+  - id: *test_edge_cases_t$t193  type: int  size: 4
+  - id: test_edge_cases_t$t195  type: int  size: 4
+
+SymbolTable: test_pointers_and_arrays_t
+  Parent: Global
+  Symbols (20):
+  - id: arr  type: int[3][4]  size: 48
+  - id: p  type: int*  size: 4
+  - id: test_pointers_and_arrays_t$t2  type: int  size: 4  init: "0"
+  - id: test_pointers_and_arrays_t$t3  type: int  size: 4
+  - id: test_pointers_and_arrays_t$t4  type: int  size: 4
+  - id: *test_pointers_and_arrays_t$t4  type: int[3]  size: 12
+  - id: test_pointers_and_arrays_t$t6  type: int  size: 4  init: "0"
+  - id: test_pointers_and_arrays_t$t7  type: int  size: 4
+  - id: test_pointers_and_arrays_t$t8  type: int  size: 4
+  - id: *test_pointers_and_arrays_t$t8  type: int  size: 4
+  - id: test_pointers_and_arrays_t$t10  type: int  size: 4  init: "1"
+  - id: test_pointers_and_arrays_t$t11  type: int  size: 4  init: "2"
+  - id: test_pointers_and_arrays_t$t12  type: int  size: 4
+  - id: test_pointers_and_arrays_t$t13  type: int  size: 4
+  - id: *test_pointers_and_arrays_t$t13  type: int[3]  size: 12
+  - id: test_pointers_and_arrays_t$t15  type: int  size: 4  init: "3"
+  - id: test_pointers_and_arrays_t$t16  type: int  size: 4
+  - id: test_pointers_and_arrays_t$t17  type: int  size: 4
+  - id: *test_pointers_and_arrays_t$t17  type: int  size: 4
+  - id: test_pointers_and_arrays_t$t19  type: int  size: 4  init: "12"
+

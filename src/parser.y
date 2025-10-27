@@ -3066,6 +3066,7 @@ labeled_statement
         }
         
         $$ = new Statement();
+        $$->nextList = $4->nextList;
     }
     | case_statement { $$ = $1; }
     ;
