@@ -1088,33 +1088,6 @@ postfix_expression
         $$->isLvalue = false;
         $$->type = $1->type;
     }
-    | KEYWORD_NEW type_name {
-        $$ = new Expression();
-        Type* ptrType = new Type();
-        ptrType->isPrimitive = false;
-        ptrType->isPointer = true;
-        ptrType->baseType = currentType;
-        ptrType->size = 4;
-        
-        $$->type = ptrType;
-        $$->place = currentTable->generateTemp(ptrType, "");
-        $$->isLvalue = false;
-        
-        intermediateCode.push_back(Code($$->place->id, "new", to_string(currentType->size)));
-    }
-    | KEYWORD_DELETE unary_expression {
-        if (!$2->type->isPointer) {
-            yyerror("delete requires pointer type");
-            parse_errors++;
-        }
-        
-        $$ = new Expression();
-        $$->type = $2->type;
-        $$->place = $2->place;
-        $$->isLvalue = false;
-        
-        intermediateCode.push_back(Code("delete", $2->place->id));
-    }
     ;
 
 argument_expression_list

@@ -1,0 +1,11 @@
+
+0: main:
+1: main_t$t1 = 42
+2: ptr = main_t$t1
+3: main_t$t2 = "Value: %d\n"
+4: param *ptr
+5: param main_t$t2
+6: main_t$t4 = call printf, 2
+7: main_t$t5 = 0
+8: return main_t$t5
+9: nop
