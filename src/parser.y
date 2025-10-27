@@ -2685,30 +2685,8 @@ enumerator
         intermediateCode.push_back(Code(enumConst->id, to_string(currentEnumValue)));
         currentEnumValue++; 
     }
-    
-    | IDENTIFIER ASSIGNMENT_OP constant_expression {
-        if (!$3->type->isInt()) {
-            yyerror("Enumerator value must be an integer constant.");
-            parse_errors++;
-        }
-        int explicitValue = lastConstantValue;
-        if ($3->place && $3->place->id.find("$t") == string::npos) {
-            // It's a direct constant, try to parse it
-            try {
-                explicitValue = stoi($3->place->id);
-            } catch (...) {
-                if ($3->place->initialValue != "") {
-                    try {
-                        explicitValue = stoi($3->place->initialValue);
-                    } catch (...) {
-                        yyerror("Cannot evaluate enumerator constant expression.");
-                        parse_errors++;
-                        explicitValue = 0;
-                    }
-                }
-            }
-        }
-        // Check for redeclaration
+    | IDENTIFIER ASSIGNMENT_OP NUMBER_INT {
+        int explicitValue = $3;
         if (currentTable->findForRedeclaration($1->id)) {
             yyerror(("Redefinition of enumerator: " + string($1->id)).c_str());
             parse_errors++;
