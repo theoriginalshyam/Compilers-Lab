@@ -285,6 +285,7 @@ bool checkPointerArray(Type* t1, Type* t2);
 string typeToString(Type* type);
 string generateMangledName(const string& varName, SymbolTable* scope);
 list<int> merge(const list<int>& list1, const list<int>& list2);
+string getEffectiveName(Symbol* sym);  // Get the name to use in IR (mangled if static)
 
 // Global variables
 extern SymbolTable* currentTable;
@@ -297,4 +298,4 @@ extern AccessSpecifier currentAccess;
 extern int noOfSymbolTables;
 extern unordered_set<Type*> typeSet;
 
-#endif // SYMBOLTABLE_HPP
+#endif 
