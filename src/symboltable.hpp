@@ -63,11 +63,13 @@ public:
     Type* baseType;  // For pointers, arrays, functions
     vector<Type*> argTypes;  // For functions
     unordered_map<string, Type*> structMembers;  // For structs
-    unordered_map<string, MemberInfo> classMembers;  
+    unordered_map<string, MemberInfo> classMembers;
     unordered_map<string, Symbol*> methods;  // Class methods
     vector<string> baseClasses;  // Inheritance (simple single/multiple inheritance)
     AccessSpecifier defaultAccess;  // Default access (private for class, public for struct)
     int size;  // Size in bytes
+    unordered_map<string, int> structOffsetTable;
+    unordered_map<string, int> classOffsetTable;
     
     Type() : isPrimitive(false), isPointer(false), isArray(false), 
              isFunction(false), isStruct(false), isUnion(false), isClass(false),

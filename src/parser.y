@@ -2285,6 +2285,7 @@ member_declaration
             MemberInfo memInfo($2->symbolType, currentAccess);
             memInfo.isStatic = $2->isStatic;
             currentClassType->classMembers[$2->id] = memInfo;
+            currentClassType->classOffsetTable[$2->id] = currentClassType->size;
             currentClassType->size += $2->symbolType->size;
         }
     }
@@ -2293,6 +2294,7 @@ member_declaration
             MemberInfo memInfo($2->symbolType, currentAccess);
             memInfo.isStatic = $2->isStatic;
             currentClassType->classMembers[$2->id] = memInfo;
+            currentClassType->classOffsetTable[$2->id] = currentClassType->size;
             currentClassType->size += $2->symbolType->size;
             if (!$4->isList && $4->singleExpr != nullptr) {
                 intermediateCode.push_back(Code($2->id, $4->singleExpr->place->id, "member_init"));
@@ -2568,6 +2570,7 @@ struct_declarator_list
                 currentStructType->size = $1->symbolType->size;
             }
         } else {
+            currentStructType->structOffsetTable[$1->id] = currentStructType->size;
             currentStructType->size += $1->symbolType->size;
         }
     }
@@ -2584,6 +2587,7 @@ struct_declarator_list
                 currentStructType->size = $4->symbolType->size;
             }
         } else {
+            currentStructType->structOffsetTable[$4->id] = currentStructType->size;
             currentStructType->size += $4->symbolType->size;
         }
     }
