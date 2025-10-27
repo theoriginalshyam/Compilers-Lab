@@ -1,11 +1,17 @@
 
 0: main:
-1: main_t$t1 = 42
-2: ptr = main_t$t1
-3: main_t$t2 = "Value: %d\n"
-4: param *ptr
-5: param main_t$t2
-6: main_t$t4 = call printf, 2
-7: main_t$t5 = 0
-8: return main_t$t5
-9: nop
+1: main_t$t1 = 8
+2: param main_t$t1
+3: main_t$t2 = call malloc, 1
+4: ptr = main_t$t3
+5: main_t$t5 = 42
+6: *ptr = main_t$t5
+7: main_t$t6 = "Value: %d\n"
+8: param *ptr
+9: param main_t$t6
+10: main_t$t7 = call printf, 2
+11: param main_t$t8
+12: main_t$t9 = call free, 1
+13: main_t$t10 = 0
+14: return main_t$t10
+15: nop

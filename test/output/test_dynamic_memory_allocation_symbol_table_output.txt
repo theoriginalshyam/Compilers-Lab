@@ -17,11 +17,16 @@ SymbolTable: Global
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (6):
+  Symbols (11):
   - id: ptr  type: int*  size: 4
-  - id: main_t$t1  type: int  size: 4  init: "42"
-  - id: main_t$t2  type: char[14]  size: 14  init: ""Value: %d\n""
+  - id: main_t$t1  type: int  size: 4  init: "8"
+  - id: main_t$t2  type: void*  size: 4
+  - id: main_t$t3  type: int*  size: 4
   - id: *ptr  type: int  size: 4
-  - id: main_t$t4  type: int  size: 4
-  - id: main_t$t5  type: int  size: 4  init: "0"
+  - id: main_t$t5  type: int  size: 4  init: "42"
+  - id: main_t$t6  type: char[14]  size: 14  init: ""Value: %d\n""
+  - id: main_t$t7  type: int  size: 4
+  - id: main_t$t8  type: void*  size: 4
+  - id: main_t$t9  type: void  size: 0
+  - id: main_t$t10  type: int  size: 4  init: "0"
 

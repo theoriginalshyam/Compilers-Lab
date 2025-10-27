@@ -365,3 +365,16 @@ list<int> merge(const list<int>& l1, const list<int>& l2) {
     for (int x : l2) result.push_back(x);
     return result;
 }
+
+// Get the effective name for a symbol (mangled name if static, otherwise id)
+string getEffectiveName(Symbol* sym) {
+    if (sym == nullptr) return "";
+    
+    // If it's a static variable with a mangled name, use that
+    if (sym->isStatic && !sym->mangledName.empty()) {
+        return sym->mangledName;
+    }
+    
+    // Otherwise use the regular id
+    return sym->id;
+}

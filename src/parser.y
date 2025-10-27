@@ -175,14 +175,23 @@ primary_expression
         
         $$ = new Expression();
         if ($1->symbolType->isReference) {
-            Symbol* derefSym = currentTable->findAndAdd("*" + $1->id);
+            Symbol* derefSym = currentTable->findAndAdd("*" + getEffectiveName($1));
             derefSym->symbolType = $1->symbolType->baseType;
             $$->type = $1->symbolType->baseType;  
             $$->place = derefSym;                  
             $$->isLvalue = true;                  
         } else {
             $$->type = $1->symbolType;
-            $$->place = $1;
+            // Create a proxy symbol with the effective name for IR generation
+            if ($1->isStatic && !$1->mangledName.empty()) {
+                Symbol* proxySym = new Symbol($1->mangledName);
+                proxySym->symbolType = $1->symbolType;
+                proxySym->isStatic = true;
+                proxySym->mangledName = $1->mangledName;
+                $$->place = proxySym;
+            } else {
+                $$->place = $1;
+            }
             $$->isLvalue = true;
         }
     }
@@ -1284,6 +1293,8 @@ cast_expression
                 yyerror("Invalid type cast.");
                 parse_errors++;
             }
+        } else if ($4->type->isPointer && currentType->isPointer) {
+            /* eat 5 star */
         } else {
             yyerror("Invalid type cast.");
             parse_errors++;
@@ -2019,6 +2030,13 @@ init_declarator
             $$ = $1;
         }
         else {
+            // Handle static variables first - generate mangled name early
+            if ($1->isStatic && currentTable != globalTable) {
+                if ($1->mangledName.empty()) {
+                    $1->mangledName = generateMangledName($1->id, currentTable);
+                }
+            }
+            
             if ($1->symbolType->isArray && $1->symbolType->width == -1) {
                 if ($3->isList) {
                     $1->symbolType->width = $3->initList->size();
@@ -2040,7 +2058,8 @@ init_declarator
                 if ($3->singleExpr->type->isArray && 
                     $3->singleExpr->type->baseType->primitiveType == CHAR_T &&
                     $1->symbolType->baseType->primitiveType == CHAR_T) {
-                    intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
+                    string varName = ($1->isStatic && !$1->mangledName.empty()) ? $1->mangledName : $1->id;
+                    intermediateCode.push_back(Code(varName, $3->singleExpr->place->id));
                 } else {
                     yyerror(("Cannot initialize array with single value. Use initializer list: " + $1->id).c_str());
                     parse_errors++;
@@ -2060,7 +2079,8 @@ init_declarator
                         yyerror(("Type mismatch in reference initialization for '" + $1->id + "'").c_str());
                         parse_errors++;
                     }
-                    intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id, "&"));
+                    string varName = ($1->isStatic && !$1->mangledName.empty()) ? $1->mangledName : $1->id;
+                    intermediateCode.push_back(Code(varName, $3->singleExpr->place->id, "&"));
                 }
             }
             // Regular scalar initialization
@@ -2078,14 +2098,45 @@ init_declarator
                                 + typeToString($3->singleExpr->type)).c_str());
                         parse_errors++;
                     }
-                    intermediateCode.push_back(Code($1->id, $3->singleExpr->place->id));
+                    // For static variables, use mangled name and add once-only initialization
+                    if ($1->isStatic && currentTable != globalTable) {
+                        string varName = $1->mangledName;
+                        
+                        // Create an initialization flag
+                        string initFlagName = varName + "_init";
+                        Symbol* initFlag = globalTable->findAndAdd(initFlagName);
+                        if (initFlag->symbolType == nullptr) {
+                            Type* boolType = new Type();
+                            boolType->isPrimitive = true;
+                            boolType->primitiveType = INT_T;
+                            boolType->size = 4;
+                            initFlag->symbolType = boolType;
+                            initFlag->isStatic = true;
+                            initFlag->initialValue = "0";
+                        }
+                        
+                        // Generate: if (init_flag != 0) goto skip_init (already initialized)
+                        int condIdx = intermediateCode.size();
+                        intermediateCode.push_back(Code("", initFlagName, "!=", "0"));  // res will be backpatched
+                        
+                        // Initialize the variable (only runs if init_flag == 0)
+                        intermediateCode.push_back(Code(varName, $3->singleExpr->place->id));
+                        
+                        // Set the init flag to 1
+                        intermediateCode.push_back(Code(initFlagName, "1"));
+                        
+                        // Backpatch: skip_init label points here
+                        int skipLabel = intermediateCode.size();
+                        intermediateCode[condIdx].res = to_string(skipLabel);
+                    } else {
+                        string varName = ($1->isStatic && !$1->mangledName.empty()) ? $1->mangledName : $1->id;
+                        intermediateCode.push_back(Code(varName, $3->singleExpr->place->id));
+                    }
                 }
             }
-            // Handle static variables
+            // Register static variables in global table
             if ($1->isStatic) {
                 if (currentTable != globalTable) {
-                    $1->mangledName = generateMangledName($1->id, currentTable);
-                    
                     Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
                     globalStatic->symbolType = $1->symbolType;
                     globalStatic->isStatic = true;
