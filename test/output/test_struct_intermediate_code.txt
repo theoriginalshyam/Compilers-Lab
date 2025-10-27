@@ -1,7 +1,0 @@
-
-0: main:
-1: main_t$t2 = 10
-2: p2.x = main_t$t2
-3: main_t$t4 = 20
-4: p2.y = main_t$t4
-5: nop

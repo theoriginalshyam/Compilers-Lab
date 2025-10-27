@@ -1,2 +1,0 @@
-0: Global$t13 = "A string with \"escaped quotes\" and \\ backslash"
-1: s = Global$t13

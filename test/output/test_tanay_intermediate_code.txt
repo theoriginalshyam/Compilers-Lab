@@ -1,5 +1,0 @@
-
-0: main:
-1: main_t$t1 = 0
-2: return main_t$t1
-3: nop

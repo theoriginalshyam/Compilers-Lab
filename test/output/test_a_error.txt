@@ -1,2 +1,0 @@
-Error at line 5: Array 'e' declared without size must have an initializer
-Error at line 12: Array 'p' declared without size must have an initializer

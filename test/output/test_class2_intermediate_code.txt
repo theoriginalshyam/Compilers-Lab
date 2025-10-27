@@ -1,6 +1,0 @@
-
-0: main:
-1: delete = obj1
-2: obj1_t$t0 = 0
-3: return obj1_t$t0
-4: nop
