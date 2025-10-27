@@ -1,0 +1,19 @@
+
+0: structTypedef:
+1: structTypedef_t$t3 = 10
+2: p1.x = structTypedef_t$t3
+3: structTypedef_t$t5 = 20
+4: p1.y = structTypedef_t$t5
+5: nop
+
+6: normalTypedef:
+7: normalTypedef_t$t2 = 5
+8: a = normalTypedef_t$t2
+9: normalTypedef_t$t4 = 10.0
+10: b = normalTypedef_t$t4
+11: normalTypedef_t$t7 = "Hello, world!"
+12: str = normalTypedef_t$t7
+13: nop
+
+14: inaccessibleTypedef:
+15: nop
