@@ -1,7 +1,9 @@
+
 0: getValue:
 1: getValue_t$t0 = 42
 2: return getValue_t$t0
 3: nop
+
 4: main:
 5: main_t$t0 = "to check multiple args: %d %f %c %s\n"
 6: main_t$t1 = 100

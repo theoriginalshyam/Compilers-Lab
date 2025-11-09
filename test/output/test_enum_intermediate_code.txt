@@ -4,21 +4,19 @@
 3: RED = 1
 4: GREEN = 2
 5: BLUE = 3
+
 6: main:
 7: s = CIRCLE
 8: c = GREEN
-9: if s == c goto LABEL_L11
-10: goto LABEL_L15
-11: LABEL_L11:
-12: Block_1$t0 = 1
-13: x = Block_1$t0
-14: nop
-15: goto LABEL_L18
-16: LABEL_L15:
-17: Block_2$t0 = 0
-18: x = Block_2$t0
-19: nop
-20: LABEL_L18:
-21: main_t$t3 = 0
-22: return main_t$t3
-23: nop
+9: if s == c goto 11
+10: goto 15
+11: Block_1$t0 = 1
+12: x = Block_1$t0
+13: nop
+14: goto 18
+15: Block_2$t0 = 0
+16: x = Block_2$t0
+17: nop
+18: main_t$t3 = 0
+19: return main_t$t3
+20: nop

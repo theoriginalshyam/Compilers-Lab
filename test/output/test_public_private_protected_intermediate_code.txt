@@ -1,3 +1,4 @@
+
 0: setValues:
 1: setValues_t$t0 = 1
 2: x = setValues_t$t0
@@ -6,6 +7,7 @@
 5: setValues_t$t2 = 3
 6: z = setValues_t$t2
 7: nop
+
 8: print:
 9: print_t$t0 = "%d %d %d\n"
 10: param z
@@ -14,15 +16,17 @@
 13: param print_t$t0
 14: print_t$t1 = call printf, 4
 15: nop
+
 16: main:
-17: param a
-18: main_t$t1 = call A::setValues, 1
-19: param a
-20: main_t$t2 = call A::print, 1
-21: main_t$t4 = 10
-22: a.x = main_t$t4
-23: param a
-24: main_t$t5 = call A::print, 1
-25: main_t$t6 = 0
-26: return main_t$t6
-27: nop
+17: a = 12 allocate
+18: param a
+19: main_t$t1 = call A::setValues, 1
+20: param a
+21: main_t$t2 = call A::print, 1
+22: main_t$t4 = 10
+23: a.x = main_t$t4
+24: param a
+25: main_t$t5 = call A::print, 1
+26: main_t$t6 = 0
+27: return main_t$t6
+28: nop

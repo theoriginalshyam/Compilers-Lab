@@ -1,24 +1,21 @@
+
 0: main:
 1: main_t$t2 = 1
 2: a = main_t$t2
 3: main_t$t4 = 0
 4: b = main_t$t4
 5: main_t$t5 = 0
-6: if a > main_t$t5 goto LABEL_L8
-7: goto LABEL_L17
-8: LABEL_L8:
-9: main_t$t6 = 0
-10: if b == main_t$t6 goto LABEL_L11
-11: goto LABEL_L14
-12: LABEL_L11:
-13: main_t$t7 = 1
-14: x = main_t$t7
-15: goto LABEL_L17
-16: LABEL_L14:
-17: main_t$t8 = 2
-18: x = main_t$t8
-19: goto LABEL_L17
-20: LABEL_L17:
-21: main_t$t9 = 0
-22: return main_t$t9
-23: nop
+6: if a > main_t$t5 goto 8
+7: goto 17
+8: main_t$t6 = 0
+9: if b == main_t$t6 goto 11
+10: goto 14
+11: main_t$t7 = 1
+12: x = main_t$t7
+13: goto 17
+14: main_t$t8 = 2
+15: x = main_t$t8
+16: goto 17
+17: main_t$t9 = 0
+18: return main_t$t9
+19: nop

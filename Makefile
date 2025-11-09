@@ -21,8 +21,6 @@ SYMBOLTABLE_HPP = $(SRC_DIR)/symboltable.hpp
 
 # Output binary
 PARSER_BIN = $(SRC_DIR)/parser
-CODEGEN_BIN = $(SRC_DIR)/codegen
-CODEGEN_SRC = $(SRC_DIR)/codegen.cpp
 
 # Detect OS for library flags
 ifeq ($(OS),Windows_NT)
@@ -51,11 +49,8 @@ compile-lexer: $(LEXER)
 compile-parser: $(PARSER)
 	$(BISON) -d $< -o $(PARSER_C)
 
-compile: compile-parser compile-lexer compile-codegen
+compile: compile-parser compile-lexer
 	$(CC) $(CXXFLAGS) -I$(INCLUDE_DIR) $(SYMBOLTABLE_HPP) $(SYMBOLTABLE_CPP) $(PARSER_C) $(LEXER_C) -o $(PARSER_BIN) $(LEXLIB)
-
-compile-codegen: $(CODEGEN_SRC)
-	$(CC) -std=c++11 -o $(CODEGEN_BIN) $(CODEGEN_SRC)
 
 # Run tests
 run-tests: compile
@@ -76,10 +71,6 @@ run-single-test: compile
 		INTER=$(OUTPUT_DIR)/$${BASE}_intermediate_code.txt; \
 		ASM=$(OUTPUT_DIR)/$${BASE}_code_generation.s; \
 		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2>> "$$ERR" || echo "Parser returned non-zero for $(FILE) (see $$ERR)"; \
-		if [ -f "$$INTER" ] && [ -s "$$INTER" ]; then \
-			TEMP_INTER="$$INTER.tmp"; \
-			$(CODEGEN_BIN) "$$INTER" "$$TEMP_INTER" > /dev/null 2>&1 && mv "$$TEMP_INTER" "$$INTER" || (echo "Warning: IR transformation failed"; rm -f "$$TEMP_INTER"); \
-		fi; \
 		echo "Generated:"; \
 		echo "  $$OUT"; \
 		echo "  $$ERR"; \
@@ -90,7 +81,7 @@ run-single-test: compile
 
 # Clean up
 clean:
-	rm -f $(LEXER_C) $(PARSER_C) $(PARSER_H) $(PARSER_BIN) $(CODEGEN_BIN)
+	rm -f $(LEXER_C) $(PARSER_C) $(PARSER_H) $(PARSER_BIN)
 	rm -f $(OUTPUT_DIR)/*_output.txt $(OUTPUT_DIR)/*_error.txt $(OUTPUT_DIR)/*_lexer_output.txt $(OUTPUT_DIR)/*_intermediate_code.txt $(OUTPUT_DIR)/*_code_generation.s
 
 .PHONY: help all compile compile-lexer compile-parser run-tests clean

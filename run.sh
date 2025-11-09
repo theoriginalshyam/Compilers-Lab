@@ -2,7 +2,6 @@
 set -euo pipefail
 
 BIN="./src/parser"
-CODEGEN_BIN="./src/codegen"
 TEST_IN_DIR="test/input"
 TEST_OUT_DIR="test/output"
 
@@ -10,11 +9,6 @@ mkdir -p "${TEST_OUT_DIR}"
 
 if [ ! -x "${BIN}" ]; then
   echo "Error: parser binary '${BIN}' not found. Run 'make compile' first."
-  exit 1
-fi
-
-if [ ! -x "${CODEGEN_BIN}" ]; then
-  echo "Error: codegen binary '${CODEGEN_BIN}' not found. Run 'make compile' first."
   exit 1
 fi
 
@@ -36,15 +30,6 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
       echo "Parser returned non-zero for $input_file (see ${err})"
       # continue to next file
   }
-
-  # Apply IR transformation if intermediate code was generated
-  if [ -f "$inter" ] && [ -s "$inter" ]; then
-    temp_inter="${inter}.tmp"
-    "${CODEGEN_BIN}" "$inter" "$temp_inter" > /dev/null 2>&1 && mv "$temp_inter" "$inter" || {
-      echo "Warning: IR transformation failed for $inter"
-      rm -f "$temp_inter"
-    }
-  fi
 
   echo "Generated:"
   echo "  ${out}"
