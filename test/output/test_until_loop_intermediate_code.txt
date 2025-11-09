@@ -1,19 +1,21 @@
-
 0: main:
 1: main_t$t1 = 0
 2: x = main_t$t1
-3: main_t$t2 = 3
-4: if x == main_t$t2 goto 15
-5: goto 6
-6: Block_1$t0 = "%d "
-7: param x
-8: param Block_1$t0
-9: Block_1$t1 = call printf, 2
-10: Block_1$t2 = 1
-11: Block_1$t3 = x + Block_1$t2
-12: x = Block_1$t3
-13: nop
-14: goto 3
-15: main_t$t3 = 0
-16: return main_t$t3
-17: nop
+3: LABEL_L3:
+4: main_t$t2 = 3
+5: if x == main_t$t2 goto LABEL_L15
+6: goto LABEL_L6
+7: LABEL_L6:
+8: Block_1$t0 = "%d "
+9: param x
+10: param Block_1$t0
+11: Block_1$t1 = call printf, 2
+12: Block_1$t2 = 1
+13: Block_1$t3 = x + Block_1$t2
+14: x = Block_1$t3
+15: nop
+16: goto LABEL_L3
+17: LABEL_L15:
+18: main_t$t3 = 0
+19: return main_t$t3
+20: nop

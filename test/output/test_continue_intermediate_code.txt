@@ -1,24 +1,28 @@
-
 0: main:
 1: main_t$t1 = 0
 2: i = main_t$t1
-3: main_t$t2 = 5
-4: if i < main_t$t2 goto 6
-5: goto 20
-6: Block_1$t0 = 1
-7: Block_1$t1 = i + Block_1$t0
-8: i = Block_1$t1
-9: Block_1$t2 = 3
-10: if i == Block_1$t2 goto 12
-11: goto 14
-12: goto 3
-13: goto 14
-14: Block_1$t3 = "%d "
-15: param i
-16: param Block_1$t3
-17: Block_1$t4 = call printf, 2
-18: nop
-19: goto 3
-20: main_t$t3 = 0
-21: return main_t$t3
+3: LABEL_L3:
+4: main_t$t2 = 5
+5: if i < main_t$t2 goto LABEL_L6
+6: goto LABEL_L20
+7: LABEL_L6:
+8: Block_1$t0 = 1
+9: Block_1$t1 = i + Block_1$t0
+10: i = Block_1$t1
+11: Block_1$t2 = 3
+12: if i == Block_1$t2 goto LABEL_L12
+13: goto LABEL_L14
+14: LABEL_L12:
+15: goto LABEL_L3
+16: goto LABEL_L14
+17: LABEL_L14:
+18: Block_1$t3 = "%d "
+19: param i
+20: param Block_1$t3
+21: Block_1$t4 = call printf, 2
 22: nop
+23: goto LABEL_L3
+24: LABEL_L20:
+25: main_t$t3 = 0
+26: return main_t$t3
+27: nop

@@ -1,4 +1,3 @@
-
 0: test_multidim:
 1: test_multidim_t$t1 = 2
 2: test_multidim_t$t2 = test_multidim_t$t1 * 480

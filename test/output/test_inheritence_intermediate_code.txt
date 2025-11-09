@@ -1,19 +1,15 @@
-
 0: setX:
 1: x = a
 2: nop
-
 3: printX:
 4: printX_t$t0 = "%d\n"
 5: param x
 6: param printX_t$t0
 7: printX_t$t2 = call printf, 2
 8: nop
-
 9: main:
-10: b = 0 allocate
-11: main_t$t2 = 10
-12: b.x = main_t$t2
-13: main_t$t3 = 0
-14: return main_t$t3
-15: nop
+10: main_t$t2 = 10
+11: b.x = main_t$t2
+12: main_t$t3 = 0
+13: return main_t$t3
+14: nop

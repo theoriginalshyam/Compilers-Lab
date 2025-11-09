@@ -2856,7 +2856,7 @@ direct_declarator
         }
         // Generate code for class object instantiation
         if (currentType->isClass && currentType->isDefined) {
-            intermediateCode.push_back(Code($1->id, "allocate", to_string(currentType->size)));
+            // intermediateCode.push_back(Code($1->id, "allocate", to_string(currentType->size)));
         }
         $$ = $1;
         currentSymbol = $1;

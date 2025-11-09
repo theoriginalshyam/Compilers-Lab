@@ -1,24 +1,25 @@
-
 0: fact:
 1: fact_t$t1 = 1
-2: if n <= fact_t$t1 goto 4
-3: goto 7
-4: fact_t$t2 = 1
-5: return fact_t$t2
-6: goto 13
-7: fact_t$t3 = 1
-8: fact_t$t4 = n - fact_t$t3
-9: param fact_t$t4
-10: fact_t$t5 = call fact, 1
-11: fact_t$t6 = n * fact_t$t5
-12: return fact_t$t6
-13: nop
-
-14: main:
-15: main_t$t1 = 5
-16: param main_t$t1
-17: main_t$t2 = call fact, 1
-18: x = main_t$t2
-19: main_t$t3 = 0
-20: return main_t$t3
-21: nop
+2: if n <= fact_t$t1 goto LABEL_L4
+3: goto LABEL_L7
+4: LABEL_L4:
+5: fact_t$t2 = 1
+6: return fact_t$t2
+7: goto LABEL_L13
+8: LABEL_L7:
+9: fact_t$t3 = 1
+10: fact_t$t4 = n - fact_t$t3
+11: param fact_t$t4
+12: fact_t$t5 = call fact, 1
+13: fact_t$t6 = n * fact_t$t5
+14: return fact_t$t6
+15: LABEL_L13:
+16: nop
+17: main:
+18: main_t$t1 = 5
+19: param main_t$t1
+20: main_t$t2 = call fact, 1
+21: x = main_t$t2
+22: main_t$t3 = 0
+23: return main_t$t3
+24: nop

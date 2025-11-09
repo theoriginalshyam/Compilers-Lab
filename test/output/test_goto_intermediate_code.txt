@@ -1,20 +1,23 @@
-
 0: main:
 1: main_t$t1 = 0
 2: i = main_t$t1
-3: main_t$t2 = 3
-4: if i >= main_t$t2 goto 6
-5: goto 8
-6: goto 16
-7: goto 8
-8: main_t$t3 = "%d "
-9: param i
-10: param main_t$t3
-11: main_t$t4 = call printf, 2
-12: main_t$t5 = 1
-13: main_t$t6 = i + main_t$t5
-14: i = main_t$t6
-15: goto 3
-16: main_t$t7 = 0
-17: return main_t$t7
-18: nop
+3: LABEL_L3:
+4: main_t$t2 = 3
+5: if i >= main_t$t2 goto LABEL_L6
+6: goto LABEL_L8
+7: LABEL_L6:
+8: goto LABEL_L16
+9: goto LABEL_L8
+10: LABEL_L8:
+11: main_t$t3 = "%d "
+12: param i
+13: param main_t$t3
+14: main_t$t4 = call printf, 2
+15: main_t$t5 = 1
+16: main_t$t6 = i + main_t$t5
+17: i = main_t$t6
+18: goto LABEL_L3
+19: LABEL_L16:
+20: main_t$t7 = 0
+21: return main_t$t7
+22: nop

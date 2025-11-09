@@ -1,21 +1,22 @@
-
 0: main:
 1: main_t$t2 = "Arg count: %d\n"
 2: param argc
 3: param main_t$t2
 4: main_t$t3 = call printf, 2
 5: main_t$t4 = 1
-6: if argc > main_t$t4 goto 8
-7: goto 17
-8: Block_1$t0 = "First arg: %s\n"
-9: Block_1$t1 = 1
-10: Block_1$t2 = Block_1$t1 * 4
-11: Block_1$t3 = argv + Block_1$t2
-12: param *Block_1$t3
-13: param Block_1$t0
-14: Block_1$t5 = call printf, 2
-15: nop
-16: goto 17
-17: main_t$t5 = 0
-18: return main_t$t5
-19: nop
+6: if argc > main_t$t4 goto LABEL_L8
+7: goto LABEL_L17
+8: LABEL_L8:
+9: Block_1$t0 = "First arg: %s\n"
+10: Block_1$t1 = 1
+11: Block_1$t2 = Block_1$t1 * 4
+12: Block_1$t3 = argv + Block_1$t2
+13: param *Block_1$t3
+14: param Block_1$t0
+15: Block_1$t5 = call printf, 2
+16: nop
+17: goto LABEL_L17
+18: LABEL_L17:
+19: main_t$t5 = 0
+20: return main_t$t5
+21: nop

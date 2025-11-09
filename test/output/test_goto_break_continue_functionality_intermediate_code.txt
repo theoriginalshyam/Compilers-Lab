@@ -1,119 +1,151 @@
-
 0: main:
 1: main_t$t2 = 0
 2: x = main_t$t2
-3: goto 6
+3: goto LABEL_L6
 4: main_t$t3 = 100
 5: x = main_t$t3
-6: main_t$t4 = 42
-7: x = main_t$t4
-8: main_t$t6 = 0
-9: i = main_t$t6
-10: main_t$t7 = 3
-11: if i < main_t$t7 goto 13
-12: goto 19
-13: Block_1$t0 = 1
-14: Block_1$t1 = i + Block_1$t0
-15: i = Block_1$t1
-16: goto 10
-17: nop
-18: goto 19
-19: main_t$t8 = 0
-20: i = main_t$t8
-21: main_t$t9 = 15
-22: if i < main_t$t9 goto 28
-23: goto 46
-24: main_t$t10 = 1
-25: main_t$t11 = i + main_t$t10
-26: i = main_t$t11
-27: goto 21
-28: Block_2$t0 = 3
-29: Block_2$t1 = i % Block_2$t0
-30: Block_2$t2 = 0
-31: if Block_2$t1 == Block_2$t2 goto 33
-32: goto 36
-33: goto 24
-34: nop
-35: goto 36
-36: Block_2$t3 = 10
-37: if i >= Block_2$t3 goto 39
-38: goto 42
-39: goto 46
-40: nop
-41: goto 42
-42: Block_2$t4 = x + i
-43: x = Block_2$t4
-44: nop
-45: goto 24
-46: main_t$t12 = 0
-47: i = main_t$t12
-48: Block_5$t0 = 1
-49: Block_5$t1 = i + Block_5$t0
-50: i = Block_5$t1
-51: Block_5$t2 = 2
-52: Block_5$t3 = i % Block_5$t2
-53: Block_5$t4 = 1
-54: if Block_5$t3 == Block_5$t4 goto 56
-55: goto 59
-56: goto 68
-57: nop
-58: goto 59
-59: Block_5$t5 = 8
-60: if i >= Block_5$t5 goto 62
-61: goto 65
-62: goto 71
-63: nop
-64: goto 65
-65: Block_5$t6 = x + i
-66: x = Block_5$t6
-67: nop
-68: main_t$t13 = 20
-69: if i < main_t$t13 goto 48
-70: goto 71
-71: main_t$t14 = 0
-72: i = main_t$t14
-73: main_t$t15 = 5
-74: if i < main_t$t15 goto 80
-75: goto 117
-76: main_t$t16 = 1
-77: main_t$t17 = i + main_t$t16
-78: i = main_t$t17
-79: goto 73
-80: Block_8$t0 = 0
-81: j = Block_8$t0
-82: Block_8$t1 = 5
-83: if j < Block_8$t1 goto 89
-84: goto 106
-85: Block_8$t2 = 1
-86: Block_8$t3 = j + Block_8$t2
-87: j = Block_8$t3
-88: goto 82
-89: Block_9$t0 = 2
-90: if j == Block_9$t0 goto 92
-91: goto 95
-92: goto 85
-93: nop
-94: goto 95
-95: Block_9$t1 = 3
-96: if j == Block_9$t1 goto 98
-97: goto 101
-98: goto 106
-99: nop
-100: goto 101
-101: Block_9$t2 = 1
-102: Block_9$t3 = x + Block_9$t2
-103: x = Block_9$t3
-104: nop
-105: goto 85
-106: Block_8$t4 = 2
-107: if i == Block_8$t4 goto 109
-108: goto 112
-109: goto 76
-110: nop
-111: goto 112
-112: Block_8$t5 = 10
-113: Block_8$t6 = x + Block_8$t5
-114: x = Block_8$t6
-115: nop
-116: goto 76
-117: nop
+6: LABEL_L6:
+7: main_t$t4 = 42
+8: x = main_t$t4
+9: main_t$t6 = 0
+10: i = main_t$t6
+11: LABEL_L10:
+12: main_t$t7 = 3
+13: if i < main_t$t7 goto LABEL_L13
+14: goto LABEL_L19
+15: LABEL_L13:
+16: Block_1$t0 = 1
+17: Block_1$t1 = i + Block_1$t0
+18: i = Block_1$t1
+19: goto LABEL_L10
+20: nop
+21: goto LABEL_L19
+22: LABEL_L19:
+23: main_t$t8 = 0
+24: i = main_t$t8
+25: LABEL_L21:
+26: main_t$t9 = 15
+27: if i < main_t$t9 goto LABEL_L28
+28: goto LABEL_L46
+29: LABEL_L24:
+30: main_t$t10 = 1
+31: main_t$t11 = i + main_t$t10
+32: i = main_t$t11
+33: goto LABEL_L21
+34: LABEL_L28:
+35: Block_2$t0 = 3
+36: Block_2$t1 = i % Block_2$t0
+37: Block_2$t2 = 0
+38: if Block_2$t1 == Block_2$t2 goto LABEL_L33
+39: goto LABEL_L36
+40: LABEL_L33:
+41: goto LABEL_L24
+42: nop
+43: goto LABEL_L36
+44: LABEL_L36:
+45: Block_2$t3 = 10
+46: if i >= Block_2$t3 goto LABEL_L39
+47: goto LABEL_L42
+48: LABEL_L39:
+49: goto LABEL_L46
+50: nop
+51: goto LABEL_L42
+52: LABEL_L42:
+53: Block_2$t4 = x + i
+54: x = Block_2$t4
+55: nop
+56: goto LABEL_L24
+57: LABEL_L46:
+58: main_t$t12 = 0
+59: i = main_t$t12
+60: LABEL_L48:
+61: Block_5$t0 = 1
+62: Block_5$t1 = i + Block_5$t0
+63: i = Block_5$t1
+64: Block_5$t2 = 2
+65: Block_5$t3 = i % Block_5$t2
+66: Block_5$t4 = 1
+67: if Block_5$t3 == Block_5$t4 goto LABEL_L56
+68: goto LABEL_L59
+69: LABEL_L56:
+70: goto LABEL_L68
+71: nop
+72: goto LABEL_L59
+73: LABEL_L59:
+74: Block_5$t5 = 8
+75: if i >= Block_5$t5 goto LABEL_L62
+76: goto LABEL_L65
+77: LABEL_L62:
+78: goto LABEL_L71
+79: nop
+80: goto LABEL_L65
+81: LABEL_L65:
+82: Block_5$t6 = x + i
+83: x = Block_5$t6
+84: nop
+85: LABEL_L68:
+86: main_t$t13 = 20
+87: if i < main_t$t13 goto LABEL_L48
+88: goto LABEL_L71
+89: LABEL_L71:
+90: main_t$t14 = 0
+91: i = main_t$t14
+92: LABEL_L73:
+93: main_t$t15 = 5
+94: if i < main_t$t15 goto LABEL_L80
+95: goto LABEL_L117
+96: LABEL_L76:
+97: main_t$t16 = 1
+98: main_t$t17 = i + main_t$t16
+99: i = main_t$t17
+100: goto LABEL_L73
+101: LABEL_L80:
+102: Block_8$t0 = 0
+103: j = Block_8$t0
+104: LABEL_L82:
+105: Block_8$t1 = 5
+106: if j < Block_8$t1 goto LABEL_L89
+107: goto LABEL_L106
+108: LABEL_L85:
+109: Block_8$t2 = 1
+110: Block_8$t3 = j + Block_8$t2
+111: j = Block_8$t3
+112: goto LABEL_L82
+113: LABEL_L89:
+114: Block_9$t0 = 2
+115: if j == Block_9$t0 goto LABEL_L92
+116: goto LABEL_L95
+117: LABEL_L92:
+118: goto LABEL_L85
+119: nop
+120: goto LABEL_L95
+121: LABEL_L95:
+122: Block_9$t1 = 3
+123: if j == Block_9$t1 goto LABEL_L98
+124: goto LABEL_L101
+125: LABEL_L98:
+126: goto LABEL_L106
+127: nop
+128: goto LABEL_L101
+129: LABEL_L101:
+130: Block_9$t2 = 1
+131: Block_9$t3 = x + Block_9$t2
+132: x = Block_9$t3
+133: nop
+134: goto LABEL_L85
+135: LABEL_L106:
+136: Block_8$t4 = 2
+137: if i == Block_8$t4 goto LABEL_L109
+138: goto LABEL_L112
+139: LABEL_L109:
+140: goto LABEL_L76
+141: nop
+142: goto LABEL_L112
+143: LABEL_L112:
+144: Block_8$t5 = 10
+145: Block_8$t6 = x + Block_8$t5
+146: x = Block_8$t6
+147: nop
+148: goto LABEL_L76
+149: LABEL_L117:
+150: nop
