@@ -220,3 +220,4 @@
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_goto_break_continue_functionality_code_generation.s

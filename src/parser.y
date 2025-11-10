@@ -6,6 +6,7 @@
 #include <iostream>
 #include <functional>
 #include "symboltable.hpp"
+#include "codegen.hpp"
 
 extern FILE *yyin, *output_file, *error_file, *debug_file, *IR_file;
 void handleArrayInitialization(Symbol* array, Initializer* init);
@@ -276,7 +277,7 @@ lambda_expression
                 refType->isPrimitive = false;
                 refType->isReference = true;
                 refType->baseType = capturedVar->symbolType;
-                refType->size = 4;
+                refType->size = 8;
                 capturedInScope->symbolType = refType;
                 typeSet.insert(refType);
             } else {
@@ -365,7 +366,7 @@ lambda_expression
         lambdaType->argTypes = *($5);
         lambdaType->fixedParamCount = $5->size();
         lambdaType->isVariadic = false;
-        lambdaType->size = 4;
+        lambdaType->size = 8;
         
         lambdaSym->symbolType = lambdaType;
         
@@ -409,7 +410,7 @@ lambda_expression
                 refType->isPrimitive = false;
                 refType->isReference = true;
                 refType->baseType = capturedVar->symbolType;
-                refType->size = 4;
+                refType->size = 8;
                 capturedInScope->symbolType = refType;
                 typeSet.insert(refType);
             } else {
@@ -773,8 +774,8 @@ postfix_expression
                     }
                 }
                 
-                // Emit parameters in reverse order
-                for (int i = providedArgs - 1; i >= 0; i--) {
+                // Emit parameters in forward order
+                for (int i = 0; i < providedArgs; i++) {
                     Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
                     if (paramType && paramType->isReference) {
                         Symbol* addrTemp = currentTable->generateTemp(paramType, "");
@@ -821,8 +822,8 @@ postfix_expression
                 }
             }
             
-            // Emit parameters
-            for (int i = providedArgs - 1; i >= 0; i--) {
+            // Emit parameters in forward order
+            for (int i = 0; i < providedArgs; i++) {
                 intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
             }
             
@@ -953,8 +954,8 @@ postfix_expression
             parse_errors++;
             }
         }
-        // Parameters in REVERSE order 
-        for (int i = providedArgs - 1; i >= 0; i--) {
+        // Parameters in FORWARD order (for RISC-V register calling convention)
+        for (int i = 0; i < providedArgs; i++) {
             Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
             if (paramType && paramType->isReference) {
                 continue;
@@ -1185,7 +1186,7 @@ unary_expression
             tempType->isPrimitive = false;
             tempType->isPointer = true;
             tempType->baseType = $2->type;
-            tempType->size = 4;
+            tempType->size = 8;
             typeSet.insert(tempType);
 
             Symbol* temp4 = currentTable->generateTemp(tempType, "");
@@ -2788,7 +2789,7 @@ reference
             temp->isPrimitive = false;
             temp->baseType = currentType;
             temp->isReference = true;
-            temp->size = 4;  // References are implemented as pointers
+            temp->size = 8;  // References are implemented as pointers
             currentType = temp;
             typeSet.insert(currentType);
         }
@@ -2997,7 +2998,7 @@ pointer
         temp->isPrimitive = false;
         temp->baseType = currentType;
         temp->isPointer = true;
-        temp->size = 4;
+        temp->size = 8;
         currentType = temp;
         typeSet.insert(currentType);
     }
@@ -3006,7 +3007,7 @@ pointer
         temp->isPrimitive = false;
         temp->baseType = currentType;
         temp->isPointer = true;
-        temp->size = 4;
+        temp->size = 8;
         currentType = temp;
         typeSet.insert(currentType);
     }
@@ -3797,13 +3798,13 @@ void initializeLibraryFunctions(SymbolTable* globalTable) {
     charPtrType->isPrimitive = false;
     charPtrType->isPointer = true;
     charPtrType->baseType = charType;
-    charPtrType->size = 4;
+    charPtrType->size = 8;
     
     Type* voidPtrType = new Type();
     voidPtrType->isPrimitive = false;
     voidPtrType->isPointer = true;
     voidPtrType->baseType = voidType;
-    voidPtrType->size = 4;
+    voidPtrType->size = 8;
     
     typeSet.insert(intType);
     typeSet.insert(charType);
@@ -4072,8 +4073,8 @@ void printLambdaInfo(Symbol* lambdaSym, FILE* out) {
 }
 
 int main(int argc, char* argv[]) {
-    if (argc < 3) {
-        printf("Usage: %s <input file> <output file> <error file>\n", argv[0]);
+    if (argc < 7) {
+        printf("Usage: %s <input file> <output file> <error file> <IR file> <lexer output> <asm output>\n", argv[0]);
         return 1;
     }
     
@@ -4095,7 +4096,7 @@ int main(int argc, char* argv[]) {
 
     printSymbolTable(globalTable, output_file);
     printIntermediateCode(intermediateCode, IR_file);
-
+    generateRISCV(intermediateCode, argv[6]); 
     fclose(yyin);
     fclose(output_file);
     fclose(error_file);

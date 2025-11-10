@@ -3,8 +3,8 @@
 1: main_t$t1 = 0
 2: i = main_t$t1
 3: Block_1$t0 = "%d"
-4: param i
-5: param Block_1$t0
+4: param Block_1$t0
+5: param i
 6: Block_1$t1 = call printf, 2
 7: Block_1$t2 = i
 8: i = i + 1

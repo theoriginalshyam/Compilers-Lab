@@ -48,3 +48,4 @@
 [TOKEN] NUMBER_INT           | 10
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_pointers_code_generation.s

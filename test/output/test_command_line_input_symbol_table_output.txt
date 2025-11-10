@@ -19,7 +19,7 @@ SymbolTable: main_t
   Parent: Global
   Symbols (6):
   - id: argc  type: int  size: 4
-  - id: argv  type: char**  size: 4
+  - id: argv  type: char**  size: 8
   - id: main_t$t2  type: char[18]  size: 18  init: ""Arg count: %d\n""
   - id: main_t$t3  type: int  size: 4
   - id: main_t$t4  type: int  size: 4  init: "1"
@@ -32,6 +32,6 @@ SymbolTable: Block_1
   - id: Block_1$t1  type: int  size: 4  init: "1"
   - id: Block_1$t2  type: int  size: 4
   - id: Block_1$t3  type: int  size: 4
-  - id: *Block_1$t3  type: char*  size: 4
+  - id: *Block_1$t3  type: char*  size: 8
   - id: Block_1$t5  type: int  size: 4
 

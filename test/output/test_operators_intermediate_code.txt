@@ -15,8 +15,8 @@
 13: main_t$t13 = main_t$t11 + main_t$t12
 14: d = main_t$t13
 15: main_t$t14 = "%d %d"
-16: param d
+16: param main_t$t14
 17: param c
-18: param main_t$t14
+18: param d
 19: main_t$t15 = call printf, 3
 20: nop

@@ -71,3 +71,4 @@
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_class_object_code_generation.s

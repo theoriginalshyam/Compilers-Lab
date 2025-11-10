@@ -6,8 +6,8 @@
 4: if x == main_t$t2 goto 15
 5: goto 6
 6: Block_1$t0 = "%d "
-7: param x
-8: param Block_1$t0
+7: param Block_1$t0
+8: param x
 9: Block_1$t1 = call printf, 2
 10: Block_1$t2 = 1
 11: Block_1$t3 = x + Block_1$t2

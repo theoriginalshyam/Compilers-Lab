@@ -1,18 +1,18 @@
 
 0: main:
 1: main_t$t2 = "Arg count: %d\n"
-2: param argc
-3: param main_t$t2
+2: param main_t$t2
+3: param argc
 4: main_t$t3 = call printf, 2
 5: main_t$t4 = 1
 6: if argc > main_t$t4 goto 8
 7: goto 17
 8: Block_1$t0 = "First arg: %s\n"
 9: Block_1$t1 = 1
-10: Block_1$t2 = Block_1$t1 * 4
+10: Block_1$t2 = Block_1$t1 * 8
 11: Block_1$t3 = argv + Block_1$t2
-12: param *Block_1$t3
-13: param Block_1$t0
+12: param Block_1$t0
+13: param *Block_1$t3
 14: Block_1$t5 = call printf, 2
 15: nop
 16: goto 17

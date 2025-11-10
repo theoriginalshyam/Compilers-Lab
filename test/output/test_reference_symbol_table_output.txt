@@ -22,7 +22,7 @@ SymbolTable: normal_t
   Symbols (8):
   - id: x  type: int  size: 4
   - id: normal_t$t1  type: int  size: 4  init: "4"
-  - id: y  type: int&  size: 4
+  - id: y  type: int&  size: 8
   - id: *y  type: int  size: 4
   - id: normal_t$t4  type: int  size: 4  init: "3"
   - id: z  type: int  size: 4
@@ -32,7 +32,7 @@ SymbolTable: normal_t
 SymbolTable: passByReference_t
   Parent: Global
   Symbols (4):
-  - id: a  type: int&  size: 4
+  - id: a  type: int&  size: 8
   - id: *a  type: int  size: 4
   - id: passByReference_t$t2  type: int  size: 4  init: "5"
   - id: passByReference_t$t3  type: int  size: 4
@@ -43,6 +43,6 @@ SymbolTable: main_t
   - id: val  type: int  size: 4
   - id: main_t$t1  type: int  size: 4  init: "10"
   - id: main_t$t2  type: void  size: 0
-  - id: main_t$t3  type: int&  size: 4
+  - id: main_t$t3  type: int&  size: 8
   - id: main_t$t4  type: int  size: 4  init: "0"
 

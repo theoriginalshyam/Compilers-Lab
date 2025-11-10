@@ -1,6 +1,6 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (13):
+  Symbols (15):
   - id: printf  type: int(char*, ...)  size: 1
   - id: scanf  type: int(char*, ...)  size: 1
   - id: fprintf  type: int(void*, char*, ...)  size: 1
@@ -13,12 +13,12 @@ SymbolTable: Global
   - id: calloc  type: void*(int, int)  size: 1
   - id: realloc  type: void*(void*, int)  size: 1
   - id: free  type: void(void*)  size: 1
+  - id: x  type: int  size: 4
+  - id: Global$t13  type: int  size: 4  init: "0"
   - id: main  type: int()  size: 1
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (3):
-  - id: i  type: int  size: 4
-  - id: main_t$t1  type: int  size: 4  init: "0"
-  - id: main_t$t2  type: int  size: 4  init: "0"
+  Symbols (1):
+  - id: main_t$t0  type: int  size: 4  init: "3"
 

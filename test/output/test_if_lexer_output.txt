@@ -38,3 +38,4 @@
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_if_code_generation.s

@@ -47,3 +47,4 @@
 [TOKEN] IDENTIFIER           | x
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_multi_pointers_code_generation.s

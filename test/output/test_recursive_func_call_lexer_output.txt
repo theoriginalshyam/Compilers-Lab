@@ -45,3 +45,4 @@
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_recursive_func_call_code_generation.s

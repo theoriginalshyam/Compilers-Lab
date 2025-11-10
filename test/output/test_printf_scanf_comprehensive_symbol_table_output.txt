@@ -42,25 +42,25 @@ SymbolTable: main_t
   - id: b  type: int  size: 4
   - id: c  type: int  size: 4
   - id: main_t$t17  type: char[11]  size: 11  init: ""%d %d %d""
-  - id: main_t$t18  type: int*  size: 4
-  - id: main_t$t19  type: int*  size: 4
-  - id: main_t$t20  type: int*  size: 4
+  - id: main_t$t18  type: int*  size: 8
+  - id: main_t$t19  type: int*  size: 8
+  - id: main_t$t20  type: int*  size: 8
   - id: main_t$t21  type: int  size: 4
   - id: main_t$t22  type: char[33]  size: 33  init: ""You have entered: %d, %d, %d\n""
   - id: main_t$t23  type: int  size: 4
-  - id: file  type: void*  size: 4
+  - id: file  type: void*  size: 8
   - id: main_t$t25  type: char[11]  size: 11  init: ""test.txt""
   - id: main_t$t26  type: char[4]  size: 4  init: ""w""
-  - id: main_t$t27  type: void*  size: 4
+  - id: main_t$t27  type: void*  size: 8
   - id: main_t$t28  type: char[15]  size: 15  init: ""Number: %d\n""
   - id: main_t$t29  type: int  size: 4  init: "42"
   - id: main_t$t30  type: int  size: 4
   - id: main_t$t31  type: int  size: 4
   - id: main_t$t32  type: char[11]  size: 11  init: ""test.txt""
   - id: main_t$t33  type: char[4]  size: 4  init: ""r""
-  - id: main_t$t34  type: void*  size: 4
+  - id: main_t$t34  type: void*  size: 8
   - id: main_t$t35  type: char[5]  size: 5  init: ""%d""
-  - id: main_t$t36  type: int*  size: 4
+  - id: main_t$t36  type: int*  size: 8
   - id: main_t$t37  type: int  size: 4
   - id: main_t$t38  type: int  size: 4
   - id: main_t$t39  type: char[18]  size: 18  init: ""File read: %d\n""

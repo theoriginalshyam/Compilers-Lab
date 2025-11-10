@@ -72,3 +72,4 @@
 [TOKEN] NUMBER_INT           | 5
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_typedef_code_generation.s

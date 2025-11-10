@@ -152,3 +152,4 @@
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_printf_scanf_comprehensive_code_generation.s

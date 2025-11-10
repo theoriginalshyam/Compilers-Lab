@@ -13,7 +13,7 @@ SymbolTable: Global
   - id: calloc  type: void*(int, int)  size: 1
   - id: realloc  type: void*(void*, int)  size: 1
   - id: free  type: void(void*)  size: 1
-  - id: dummyPointer  type: struct*  size: 4
+  - id: dummyPointer  type: struct*  size: 8
   - id: p1  type: struct  size: 0
   - id: main  type: int()  size: 1
 

@@ -14,8 +14,8 @@
 12: goto 3
 13: goto 14
 14: Block_1$t3 = "%d "
-15: param i
-16: param Block_1$t3
+15: param Block_1$t3
+16: param i
 17: Block_1$t4 = call printf, 2
 18: nop
 19: goto 3

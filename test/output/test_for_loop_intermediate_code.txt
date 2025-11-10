@@ -9,8 +9,8 @@
 7: i = i + 1
 8: goto 3
 9: Block_1$t0 = "%d"
-10: param i
-11: param Block_1$t0
+10: param Block_1$t0
+11: param i
 12: Block_1$t1 = call printf, 2
 13: nop
 14: goto 6

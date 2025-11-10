@@ -10,10 +10,10 @@
 
 8: print:
 9: print_t$t0 = "%d %d %d\n"
-10: param z
-11: param y
-12: param x
-13: param print_t$t0
+10: param print_t$t0
+11: param x
+12: param y
+13: param z
 14: print_t$t1 = call printf, 4
 15: nop
 

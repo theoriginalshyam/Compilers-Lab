@@ -17,18 +17,10 @@ SymbolTable: Global
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (4):
-  - id: i  type: int  size: 4
-  - id: main_t$t1  type: int  size: 4  init: "0"
-  - id: main_t$t2  type: int  size: 4  init: "10"
-  - id: main_t$t3  type: int  size: 4  init: "0"
-
-SymbolTable: Block_1
-  Parent: main_t
   Symbols (5):
-  - id: Block_1$t0  type: int  size: 4  init: "3"
-  - id: Block_1$t1  type: char[6]  size: 6  init: ""%d ""
-  - id: Block_1$t2  type: int  size: 4
-  - id: Block_1$t3  type: int  size: 4  init: "1"
-  - id: Block_1$t4  type: int  size: 4
+  - id: a  type: int  size: 4
+  - id: main_t$t1  type: int  size: 4  init: "10"
+  - id: main_t$t2  type: char[5]  size: 5  init: ""%d""
+  - id: main_t$t3  type: int  size: 4
+  - id: main_t$t4  type: int  size: 4  init: "0"
 

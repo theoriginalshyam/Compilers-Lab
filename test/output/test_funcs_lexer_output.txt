@@ -56,3 +56,4 @@
 [TOKEN] RIGHT_PAREN          | )
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+Assembly code generated successfully in test/output/test_funcs_code_generation.s

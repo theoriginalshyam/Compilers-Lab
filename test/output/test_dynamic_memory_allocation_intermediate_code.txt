@@ -7,8 +7,8 @@
 5: main_t$t5 = 42
 6: *ptr = main_t$t5
 7: main_t$t6 = "Value: %d\n"
-8: param *ptr
-9: param main_t$t6
+8: param main_t$t6
+9: param *ptr
 10: main_t$t7 = call printf, 2
 11: param main_t$t8
 12: main_t$t9 = call free, 1

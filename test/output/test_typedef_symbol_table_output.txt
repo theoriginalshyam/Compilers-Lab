@@ -35,8 +35,8 @@ SymbolTable: normalTypedef_t
   - id: normalTypedef_t$t2  type: int  size: 4  init: "5"
   - id: b  type: int  size: 4
   - id: normalTypedef_t$t4  type: float  size: 4  init: "10.0"
-  - id: string  type: char*  size: 4
-  - id: str  type: char*  size: 4
+  - id: string  type: char*  size: 8
+  - id: str  type: char*  size: 8
   - id: normalTypedef_t$t7  type: char[16]  size: 16  init: ""Hello, world!""
 
 SymbolTable: inaccessibleTypedef_t

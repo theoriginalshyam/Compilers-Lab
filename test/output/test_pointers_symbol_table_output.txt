@@ -20,10 +20,10 @@ SymbolTable: arr_ptr_t
   Parent: Global
   Symbols (7):
   - id: arr  type: int[5]  size: 20
-  - id: ptr  type: int*  size: 4
+  - id: ptr  type: int*  size: 8
   - id: arr_ptr_t$t2  type: int  size: 4  init: "2"
   - id: arr_ptr_t$t3  type: int  size: 4
-  - id: arr_ptr_t$t4  type: int*  size: 4
+  - id: arr_ptr_t$t4  type: int*  size: 8
   - id: *arr_ptr_t$t4  type: int  size: 4
   - id: arr_ptr_t$t6  type: int  size: 4  init: "10"
 
@@ -32,8 +32,8 @@ SymbolTable: pointers_t
   Symbols (6):
   - id: a  type: int  size: 4
   - id: pointers_t$t1  type: int  size: 4  init: "5"
-  - id: p  type: int*  size: 4
-  - id: pointers_t$t3  type: int*  size: 4
+  - id: p  type: int*  size: 8
+  - id: pointers_t$t3  type: int*  size: 8
   - id: *p  type: int  size: 4
   - id: pointers_t$t5  type: int  size: 4  init: "10"
 

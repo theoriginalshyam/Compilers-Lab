@@ -19,16 +19,16 @@ SymbolTable: multidimensional_pointer_t
   Parent: Global
   Symbols (13):
   - id: arr  type: int[5]  size: 20
-  - id: ptr  type: int*  size: 4
-  - id: ptr2  type: int**  size: 4
-  - id: multidimensional_pointer_t$t3  type: int**  size: 4
+  - id: ptr  type: int*  size: 8
+  - id: ptr2  type: int**  size: 8
+  - id: multidimensional_pointer_t$t3  type: int**  size: 8
   - id: val  type: int  size: 4
-  - id: *ptr2  type: int*  size: 4
+  - id: *ptr2  type: int*  size: 8
   - id: multidimensional_pointer_t$t6  type: int  size: 4  init: "2"
   - id: multidimensional_pointer_t$t7  type: int  size: 4
-  - id: multidimensional_pointer_t$t8  type: int*  size: 4
+  - id: multidimensional_pointer_t$t8  type: int*  size: 8
   - id: *multidimensional_pointer_t$t8  type: int  size: 4
   - id: x  type: int  size: 4
-  - id: ptr3  type: int***  size: 4
-  - id: multidimensional_pointer_t$t12  type: int*  size: 4
+  - id: ptr3  type: int***  size: 8
+  - id: multidimensional_pointer_t$t12  type: int*  size: 8
 

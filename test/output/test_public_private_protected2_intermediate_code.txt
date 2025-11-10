@@ -10,12 +10,12 @@
 
 8: show:
 9: show_t$t0 = "%d "
-10: param a
-11: param show_t$t0
+10: param show_t$t0
+11: param a
 12: show_t$t2 = call printf, 2
 13: show_t$t3 = "%d\n"
-14: param c
-15: param show_t$t3
+14: param show_t$t3
+15: param c
 16: show_t$t5 = call printf, 2
 17: nop
 
