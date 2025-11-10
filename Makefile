@@ -82,7 +82,7 @@ run-single-test: compile
 		echo "  $$ASM"; \
 		if [ -s "$$ASM" ]; then \
             echo "Compiling assembly to RISC-V binary..."; \
-            if riscv64-linux-gnu-gcc -nostdlib -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
+            if riscv64-linux-gnu-gcc -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
                 echo "  $$RISCV_BIN"; \
                 echo "Running with QEMU..."; \
                 qemu-riscv64 "$$RISCV_BIN" || echo "  QEMU execution failed with exit code: $$?"; \
