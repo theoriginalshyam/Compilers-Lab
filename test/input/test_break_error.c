@@ -1,4 +1,6 @@
-int x = 0;
+
 int main() {
-    x = 3;
+    int x = 3;
+    printf("Value of x: %d\n", x);
+    return 0;
 }

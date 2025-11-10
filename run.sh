@@ -42,7 +42,7 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
   # Compile and run the .s file if it exists and is non-empty
   if [ -s "$asmout" ]; then
     echo "Compiling assembly to RISC-V binary..."
-    if riscv64-linux-gnu-gcc -nostdlib -static -o "$riscv_bin" "$asmout" 2>&1; then
+    if riscv64-linux-gnu-gcc -static -o "$riscv_bin" "$asmout" 2>&1; then
       echo "  ${riscv_bin}"
       echo "Running with QEMU..."
       if qemu-riscv64 "$riscv_bin"; then
