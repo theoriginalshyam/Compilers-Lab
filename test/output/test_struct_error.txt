@@ -1,1 +1,0 @@
-Error at line 3: Use of undefined struct type for variable: p1

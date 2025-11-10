@@ -1,7 +1,0 @@
-0: Global$t13 = 0
-1: x = Global$t13
-
-2: main:
-3: main_t$t0 = 3
-4: x = main_t$t0
-5: nop

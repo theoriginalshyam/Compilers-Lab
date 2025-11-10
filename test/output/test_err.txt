@@ -1,5 +1,0 @@
-Error at line 8: Use of undeclared variable: arr3d
-Error at line 8: Subscript operator requires array or pointer type.
-Error at line 8: Subscript operator requires array or pointer type.
-Error at line 8: Subscript operator requires array or pointer type.
-Error at line 8: Type mismatch in initialization. Variable type: int*, Initializer type: int

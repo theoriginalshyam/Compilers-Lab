@@ -72,6 +72,7 @@ run-single-test: compile
 		LEXOUT=$(OUTPUT_DIR)/$${BASE}_lexer_output.txt; \
 		INTER=$(OUTPUT_DIR)/$${BASE}_intermediate_code.txt; \
 		ASM=$(OUTPUT_DIR)/$${BASE}_code_generation.s; \
+		RISCV_BIN=$(OUTPUT_DIR)/$${BASE}_riscv; \
 		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2>> "$$ERR" || echo "Parser returned non-zero for $(FILE) (see $$ERR)"; \
 		echo "Generated:"; \
 		echo "  $$OUT"; \
@@ -79,11 +80,21 @@ run-single-test: compile
 		echo "  $$LEXOUT"; \
 		echo "  $$INTER"; \
 		echo "  $$ASM"; \
+		if [ -s "$$ASM" ]; then \
+            echo "Compiling assembly to RISC-V binary..."; \
+            if riscv64-linux-gnu-gcc -nostdlib -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
+                echo "  $$RISCV_BIN"; \
+                echo "Running with QEMU..."; \
+                qemu-riscv64 "$$RISCV_BIN" || echo "  QEMU execution failed with exit code: $$?"; \
+            else \
+                echo "  Failed to compile $$ASM"; \
+            fi; \
+        fi; \
 	fi
 
 # Clean up
 clean:
 	rm -f $(LEXER_C) $(PARSER_C) $(PARSER_H) $(PARSER_BIN)
-	rm -f $(OUTPUT_DIR)/*_output.txt $(OUTPUT_DIR)/*_error.txt $(OUTPUT_DIR)/*_lexer_output.txt $(OUTPUT_DIR)/*_intermediate_code.txt $(OUTPUT_DIR)/*_code_generation.s
+	rm -f $(OUTPUT_DIR)/*_output.txt $(OUTPUT_DIR)/*_error.txt $(OUTPUT_DIR)/*_lexer_output.txt $(OUTPUT_DIR)/*_intermediate_code.txt $(OUTPUT_DIR)/*_code_generation.s $(OUTPUT_DIR)/*_riscv 
 
 .PHONY: help all compile compile-lexer compile-parser run-tests clean
