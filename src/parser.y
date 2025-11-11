@@ -676,7 +676,7 @@ postfix_expression
                 intermediateCode.push_back(Code($1->objectExpr->place->id, "", "param", ""));
                 
                 // Call the method
-                string methodLabel = $1->objectExpr->type->className + "::" + $1->methodName;
+                string methodLabel = $1->objectExpr->type->className + "__" + $1->methodName;
                 intermediateCode.push_back(Code($$->place->id, methodLabel, "call", "1"));
             }
         } 
@@ -790,7 +790,7 @@ postfix_expression
                 intermediateCode.push_back(Code($1->objectExpr->place->id, "", "param", ""));
                 
                 // Call the method
-                string methodLabel = $1->objectExpr->type->className + "::" + $1->methodName;
+                string methodLabel = $1->objectExpr->type->className + "__" + $1->methodName;
                 intermediateCode.push_back(Code($$->place->id, methodLabel, "call", to_string(providedArgs + 1)));
             }
         }
@@ -3519,7 +3519,7 @@ add_function_label
         string functionLabel = currentSymbol->id;
         // If this is a method (has className), use scope resolution operator
         if (currentSymbol->isMethod && !currentSymbol->className.empty()) {
-            functionLabel = currentSymbol->className + "::" + currentSymbol->id;
+            functionLabel = currentSymbol->className + "__" + currentSymbol->id;
         }
         intermediateCode.push_back(Code(functionLabel, "", "label", ""));
     }

@@ -17,7 +17,7 @@ public:
 
     void print()
     {
-        printf("%d %d %d\n", x, y, z);
+        // printf("%d %d %d\n", x, y, z);
     }
 }
 

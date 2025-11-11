@@ -21,9 +21,9 @@ class Derived : Base
 public:
     void show()
     {
-        printf("%d ", a);
+        // printf("%d ", a);
         // printf("%d ", b); //ERROR: 'b' is private member of Base, not accessible in Derived
-        printf("%d\n", c); //ALLOWED: 'c' is protected member of Base, accessible in Derived
+        // printf("%d\n", c); //ALLOWED: 'c' is protected member of Base, accessible in Derived
     }
 }
 
