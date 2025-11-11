@@ -5,5 +5,6 @@ int main() {
         if (i == 3) continue;
         printf("%d ", i);
     }
+    printf("\n");
     return 0;
 }

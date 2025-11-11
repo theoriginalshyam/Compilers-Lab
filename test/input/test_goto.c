@@ -7,6 +7,7 @@ start:
     i = i + 1;
     goto start;
 end:
+    printf("\n");
     return 0;
 }
 

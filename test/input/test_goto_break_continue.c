@@ -57,4 +57,6 @@ int main() {
         
         x = x + 10;
     }
+
+    return 0;
 }

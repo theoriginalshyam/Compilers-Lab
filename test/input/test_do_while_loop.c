@@ -5,6 +5,8 @@ int main() {
         i++;
     } while (i < 2);
 
+    printf("\n");
+    return 0;
 
     // //ERROR: This WILL NOT work
     // //We DO NOT ALLOW empty conditions in do-while loops

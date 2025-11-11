@@ -7,7 +7,7 @@ void call_example() {
 
     int s = sum(10) + sum2(20, 30); //temporary handling, ie return value used in expression directly
 
-
+    // printf("%d %d\n", r, s);
     //ERROR: type mismatch
     // int t = sum(2.5);
 }

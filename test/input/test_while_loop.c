@@ -4,6 +4,8 @@ int main() {
         printf("%d", i);
         i++;
     }
+    printf("\n");
+    return 0;
 
     // //This WILL NOT work
     // //We DO NOT ALLOW empty conditions in while loops

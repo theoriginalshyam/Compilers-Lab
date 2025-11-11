@@ -8,5 +8,6 @@ int fact(int n) {
 int main() {
     int x;
     x = fact(5);
+    printf("%d\n", x);
     return 0;
 }

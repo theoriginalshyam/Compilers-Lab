@@ -8,7 +8,7 @@ int main() {
     // Print value
     printf("Value: %d\n", *ptr);
     
-    // Free memory
+    // Free memory --> necessary to typecast as void*
     free((void*)ptr);
     
     return 0;

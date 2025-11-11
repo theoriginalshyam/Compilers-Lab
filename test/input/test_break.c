@@ -5,7 +5,6 @@ int main() {
         printf("%d ", i);
         i = i + 1;
     }
+    printf("\n");
     return 0;
 }
-
-//Also see test_break_error.c for error case

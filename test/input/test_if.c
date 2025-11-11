@@ -2,12 +2,13 @@ int main() {
     int x = 5;
     if (x > 3) {
         int y = 12;
-        printf("A");
+        printf("A\n");
         y++;
     }
     else {
-        printf("B");
+        printf("B\n");
     }
+    return 0;
 }
 
 

@@ -5,7 +5,7 @@ void multidimensional_pointer() {
     int val = *(*ptr2 + 2);
 
     int x;
-    int*** ptr3 = &x; // Error
+    // int*** ptr3 = &x; // Error
 }
 
 int main() {
