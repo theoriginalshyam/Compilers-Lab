@@ -11,3 +11,8 @@ void call_example() {
     //ERROR: type mismatch
     // int t = sum(2.5);
 }
+
+int main() {
+    call_example();
+    return 0;
+}

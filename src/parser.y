@@ -236,7 +236,7 @@ lambda_expression
         lambdaType->argTypes = *($5);
         lambdaType->fixedParamCount = $5->size();
         lambdaType->isVariadic = false;
-        lambdaType->size = 4;  
+        lambdaType->size = 8;  
         lambdaSym->symbolType = lambdaType;
         if ($2 != nullptr && $2->symbols != nullptr) {
             for (size_t i = 0; i < $2->symbols->size(); i++) {
@@ -2857,7 +2857,7 @@ direct_declarator
         }
         // Generate code for class object instantiation
         if (currentType->isClass && currentType->isDefined) {
-            intermediateCode.push_back(Code($1->id, "allocate", to_string(currentType->size)));
+            // intermediateCode.push_back(Code($1->id, "allocate", to_string(currentType->size)));
         }
         $$ = $1;
         currentSymbol = $1;
@@ -3516,7 +3516,12 @@ function_definition_list
 
 add_function_label
     : %empty {
-        intermediateCode.push_back(Code(currentSymbol->id, "", "label", ""));
+        string functionLabel = currentSymbol->id;
+        // If this is a method (has className), use scope resolution operator
+        if (currentSymbol->isMethod && !currentSymbol->className.empty()) {
+            functionLabel = currentSymbol->className + "::" + currentSymbol->id;
+        }
+        intermediateCode.push_back(Code(functionLabel, "", "label", ""));
     }
     ;
 

@@ -104,27 +104,43 @@ Symbol* lookupSymbol(const string& name) {
     return nullptr;
 }
 
-void loadVariable(const string& varName, const string& destReg, RegisterAllocator& allocator) {
+void loadVariable(const string& varName, const string& destReg, RegisterAllocator& allocator, bool isAddress = false) {
     if (isGlobalVar(varName)) {
         // Load global variable
         instructions.push_back(Instruction("t6", "la", varName));
-        instructions.push_back(Instruction(destReg, "lw", "0(t6)"));
+        if (isAddress) {
+            instructions.push_back(Instruction(destReg, "ld", "0(t6)"));
+        } else {
+            instructions.push_back(Instruction(destReg, "lw", "0(t6)"));
+        }
     } else {
         // Load local variable from stack
         int offset = getStackOffset(varName);
-        instructions.push_back(Instruction(destReg, "lw", to_string(offset) + "(sp)"));
+        if (isAddress) {
+            instructions.push_back(Instruction(destReg, "ld", to_string(offset) + "(sp)"));
+        } else {
+            instructions.push_back(Instruction(destReg, "lw", to_string(offset) + "(sp)"));
+        }
     }
 }
 
-void storeVariable(const string& varName, const string& srcReg, RegisterAllocator& allocator) {
+void storeVariable(const string& varName, const string& srcReg, RegisterAllocator& allocator, bool isAddress = false) {
     if (isGlobalVar(varName)) {
         // Store to global variable
         instructions.push_back(Instruction("t6", "la", varName));
-        instructions.push_back(Instruction(srcReg, "sw", "0(t6)"));
+        if (isAddress) {
+            instructions.push_back(Instruction(srcReg, "sd", "0(t6)"));
+        } else {
+            instructions.push_back(Instruction(srcReg, "sw", "0(t6)"));
+        }
     } else {
         // Store to local variable on stack
         int offset = getStackOffset(varName);
-        instructions.push_back(Instruction(srcReg, "sw", to_string(offset) + "(sp)"));
+        if (isAddress) {
+            instructions.push_back(Instruction(srcReg, "sd", to_string(offset) + "(sp)"));
+        } else {
+            instructions.push_back(Instruction(srcReg, "sw", to_string(offset) + "(sp)"));
+        }
     }
 }
 
@@ -269,9 +285,10 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             string strLabel = "_str_" + code.res;
             instructions.push_back(Instruction(argReg, "la", strLabel));
         } else {
-            // Variable - check if it's a string temp variable by trying to load from stack
-            // If it contains a string address, it will be on the stack
-            loadVariable(code.res, argReg, allocator);
+            // Variable - check if it's a string temp variable (contains "$t" in name)
+            // String temporaries contain addresses and need ld instead of lw
+            bool isAddr = (code.res.find("$t") != string::npos);
+            loadVariable(code.res, argReg, allocator, isAddr);
         }
         return;
     }
@@ -285,9 +302,9 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         // Reset param count after call
         currentParamCount = 0;
         
-        // Store return value if needed
+        // Store return value if needed (use regular store, return values are typically ints)
         if (!code.res.empty()) {
-            storeVariable(code.res, "a0", allocator);
+            storeVariable(code.res, "a0", allocator, false);
         }
         return;
     }
@@ -295,6 +312,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     // Handle assignment (res = arg1)
     if (code.arg2 == "computer" && op == "computer") {
         string resReg = "t0";
+        bool isAddr = false;
         
         if (isImmediate(code.arg1)) {
             instructions.push_back(Instruction(resReg, "li", code.arg1));
@@ -303,11 +321,12 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             // Find the string label for this temporary
             string strLabel = "_str_" + code.res;
             instructions.push_back(Instruction(resReg, "la", strLabel));
+            isAddr = true; // This is an address
         } else {
             loadVariable(code.arg1, resReg, allocator);
         }
         
-        storeVariable(code.res, resReg, allocator);
+        storeVariable(code.res, resReg, allocator, isAddr);
         return;
     }
     
@@ -461,6 +480,11 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
         
         // Generate the actual instruction
         generateInstruction(code, allocator);
+    }
+    
+    // If function ended without explicit return, add epilogue
+    if (inFunction) {
+        generateEpilogue(stackSize);
     }
     
     // Write to file

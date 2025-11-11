@@ -17,9 +17,9 @@ L2:
     sw t0, 32(sp)
 L3:
     la t0, _str_main_t$t2
-    sw t0, 40(sp)
+    sd t0, 40(sp)
 L4:
-    lw a0, 40(sp)
+    ld a0, 40(sp)
 L5:
     lw a1, 32(sp)
 L6:

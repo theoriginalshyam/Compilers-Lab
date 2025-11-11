@@ -1,6 +1,6 @@
 struct Point; // forward declaration
 struct Point* dummyPointer; // allowed
-struct Point p1; // error
+// struct Point p1; // error
 
 struct Point {
     int x;

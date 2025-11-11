@@ -13,9 +13,9 @@ main:
     addi s0, sp, 256
 L1:
     la t0, _str_main_t$t2
-    sw t0, 24(sp)
+    sd t0, 24(sp)
 L2:
-    lw a0, 24(sp)
+    ld a0, 24(sp)
 L3:
     lw a1, 32(sp)
 L4:
@@ -32,7 +32,7 @@ L7:
     j L17
 L8:
     la t0, _str_Block_1$t0
-    sw t0, 56(sp)
+    sd t0, 56(sp)
 L9:
     li t0, 1
     sw t0, 64(sp)
@@ -47,9 +47,9 @@ L11:
     add t2, t0, t1
     sw t2, 88(sp)
 L12:
-    lw a0, 56(sp)
+    ld a0, 56(sp)
 L13:
-    lw a1, 96(sp)
+    ld a1, 96(sp)
 L14:
     call printf
     sw a0, 104(sp)

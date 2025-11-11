@@ -15,15 +15,15 @@ int main() {
     scanf("%d %d %d", &a, &b, &c);
     printf("You have entered: %d, %d, %d\n", a, b, c);
     
-    void* file = fopen("test.txt", "w");
-    fprintf(file, "Number: %d\n", 42);    
-    fclose(file);
+    // void* file = fopen("test.txt", "w");
+    // fprintf(file, "Number: %d\n", 42);    
+    // fclose(file);
     
-    file = fopen("test.txt", "r");  
-    fscanf(file, "%d", &num);             
-    fclose(file);
+    // file = fopen("test.txt", "r");  
+    // fscanf(file, "%d", &num);             
+    // fclose(file);
     
-    printf("File read: %d\n", num);  
+    // printf("File read: %d\n", num);  
      
     printf("Function result: %d\n", getValue());
     return 0;

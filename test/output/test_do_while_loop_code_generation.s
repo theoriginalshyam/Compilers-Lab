@@ -17,9 +17,9 @@ L2:
     sw t0, 32(sp)
 L3:
     la t0, _str_Block_1$t0
-    sw t0, 40(sp)
+    sd t0, 40(sp)
 L4:
-    lw a0, 40(sp)
+    ld a0, 40(sp)
 L5:
     lw a1, 32(sp)
 L6:
@@ -43,3 +43,7 @@ L11:
 L12:
     j L13
 L13:
+    ld s0, 240(sp)
+    ld ra, 248(sp)
+    addi sp, sp, 256
+    ret

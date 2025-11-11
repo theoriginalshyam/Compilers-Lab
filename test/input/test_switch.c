@@ -14,3 +14,10 @@ void sw_demo(int x) {
             x = -1;
     }
 }
+
+int main() {
+    sw_demo(0);
+    sw_demo(2);
+    sw_demo(5);
+    return 0;
+}

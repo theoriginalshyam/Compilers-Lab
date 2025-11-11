@@ -39,9 +39,9 @@ L10:
     j L11
 L11:
     la t0, _str_Block_1$t1
-    sw t0, 56(sp)
+    sd t0, 56(sp)
 L12:
-    lw a0, 56(sp)
+    ld a0, 56(sp)
 L13:
     lw a1, 32(sp)
 L14:

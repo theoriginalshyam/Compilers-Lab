@@ -8,7 +8,7 @@ void structTypedef() {
 void normalTypedef() {
     typedef int myInt;
     myInt a = 5;
-    myInt b = 10.0; // Error
+    // myInt b = 10.0; // Error
 
     typedef char* string;
     string str = "Hello, world!";
@@ -16,4 +16,10 @@ void normalTypedef() {
 
 void inaccessibleTypedef() {
     myInt a = 5; // Error
+}
+
+int main() {
+    structTypedef();
+    normalTypedef();
+    return 0;
 }

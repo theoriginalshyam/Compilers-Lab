@@ -7,3 +7,8 @@ void multidimensional_pointer() {
     int x;
     int*** ptr3 = &x; // Error
 }
+
+int main() {
+    multidimensional_pointer();
+    return 0;
+}

@@ -50,9 +50,9 @@ L13:
     j L14
 L14:
     la t0, _str_Block_1$t3
-    sw t0, 72(sp)
+    sd t0, 72(sp)
 L15:
-    lw a0, 72(sp)
+    ld a0, 72(sp)
 L16:
     lw a1, 32(sp)
 L17:

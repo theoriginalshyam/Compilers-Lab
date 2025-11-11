@@ -4,7 +4,7 @@ _str_print_t$t0:
 .text
     .globl main
 L0:
-set:
+Point::set:
 L1:
     lw t0, 24(sp)
     sw t0, 32(sp)
@@ -13,12 +13,12 @@ L2:
     sw t0, 48(sp)
 L3:
 L4:
-print:
+Point::print:
 L5:
     la t0, _str_print_t$t0
-    sw t0, 56(sp)
+    sd t0, 56(sp)
 L6:
-    lw a0, 56(sp)
+    ld a0, 56(sp)
 L7:
     lw a1, 32(sp)
 L8:
@@ -34,35 +34,32 @@ main:
     sd s0, 240(sp)
     addi s0, sp, 256
 L12:
-    lw t0, 72(sp)
-    sw t1, 80(sp)
-L13:
     li t0, 2
-    sw t0, 88(sp)
-L14:
+    sw t0, 72(sp)
+L13:
     li t0, 3
-    sw t0, 96(sp)
+    sw t0, 80(sp)
+L14:
+    ld a0, 72(sp)
 L15:
-    lw a0, 88(sp)
+    ld a1, 80(sp)
 L16:
-    lw a1, 96(sp)
+    lw a2, 88(sp)
 L17:
-    lw a2, 80(sp)
-L18:
     call Point::set
-    sw a0, 104(sp)
+    sw a0, 96(sp)
+L18:
+    lw a0, 88(sp)
 L19:
-    lw a0, 80(sp)
-L20:
     call Point::print
-    sw a0, 112(sp)
-L21:
+    sw a0, 104(sp)
+L20:
     li t0, 0
-    sw t0, 120(sp)
-L22:
-    lw a0, 120(sp)
+    sw t0, 112(sp)
+L21:
+    lw a0, 112(sp)
     ld s0, 240(sp)
     ld ra, 248(sp)
     addi sp, sp, 256
     ret
-L23:
+L22:

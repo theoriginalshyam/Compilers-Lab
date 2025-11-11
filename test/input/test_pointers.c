@@ -9,3 +9,9 @@ void pointers() {
     int* p = &a;
     *p = 10;
 }
+
+int main() {
+    arr_ptr();
+    pointers();
+    return 0;
+}
