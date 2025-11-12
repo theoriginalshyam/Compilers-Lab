@@ -1,0 +1,34 @@
+
+0: sum:
+1: sum_t$t1 = 1
+2: sum_t$t2 = a + sum_t$t1
+3: return sum_t$t2
+4: nop
+
+5: sum2:
+6: sum2_t$t2 = a + b
+7: return sum2_t$t2
+8: nop
+
+9: call_example:
+10: call_example_t$t1 = 3
+11: param call_example_t$t1
+12: call_example_t$t2 = call sum, 1
+13: r = call_example_t$t2
+14: call_example_t$t4 = 10
+15: param call_example_t$t4
+16: call_example_t$t5 = call sum, 1
+17: call_example_t$t6 = 20
+18: call_example_t$t7 = 30
+19: param call_example_t$t6
+20: param call_example_t$t7
+21: call_example_t$t8 = call sum2, 2
+22: call_example_t$t9 = call_example_t$t5 + call_example_t$t8
+23: s = call_example_t$t9
+24: nop
+
+25: main:
+26: main_t$t0 = call call_example, 0
+27: main_t$t1 = 0
+28: return main_t$t1
+29: nop

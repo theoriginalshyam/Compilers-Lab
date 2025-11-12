@@ -1,0 +1,25 @@
+
+0: A__setValues:
+1: setValues_t$t0 = 1
+2: x = setValues_t$t0
+3: setValues_t$t1 = 2
+4: y = setValues_t$t1
+5: setValues_t$t2 = 3
+6: z = setValues_t$t2
+7: nop
+
+8: A__print:
+9: nop
+
+10: main:
+11: param a
+12: main_t$t1 = call A__setValues, 1
+13: param a
+14: main_t$t2 = call A__print, 1
+15: main_t$t4 = 10
+16: a.x = main_t$t4
+17: param a
+18: main_t$t5 = call A__print, 1
+19: main_t$t6 = 0
+20: return main_t$t6
+21: nop

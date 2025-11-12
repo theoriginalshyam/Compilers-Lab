@@ -97,9 +97,33 @@ bool isStringLiteral(const string& str) {
     return false;
 }
 
+Symbol* lookupSymbolInScope(SymbolTable* scope, const string& name) {
+    if (!scope) return nullptr;
+    
+    // Check current scope
+    for (Symbol* sym : scope->table) {
+        if (sym->id == name) {
+            return sym;
+        }
+    }
+    
+    // Check child scopes
+    for (SymbolTable* child : scope->childScopes) {
+        Symbol* found = lookupSymbolInScope(child, name);
+        if (found) return found;
+    }
+    
+    return nullptr;
+}
+
 Symbol* lookupSymbol(const string& name) {
     if (globalTable) {
-        return globalTable->lookup(name);
+        // First try normal lookup from global
+        Symbol* sym = globalTable->lookup(name);
+        if (sym) return sym;
+        
+        // If not found, search all child scopes recursively
+        return lookupSymbolInScope(globalTable, name);
     }
     return nullptr;
 }
@@ -309,10 +333,35 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         return;
     }
     
+    // Handle dereference assignment (*ptr = value)
+    if (code.res[0] == '*') {
+        string ptrVar = code.res.substr(1); // Remove the '*' prefix
+        string ptrReg = "t0";
+        string valueReg = "t1";
+        
+        // Load the pointer (address)
+        loadVariable(ptrVar, ptrReg, allocator, true); // Load address (8 bytes)
+        
+        // Load the value to store
+        if (isImmediate(code.arg1)) {
+            instructions.push_back(Instruction(valueReg, "li", code.arg1));
+        } else {
+            loadVariable(code.arg1, valueReg, allocator, false); // Load value (4 bytes)
+        }
+        
+        // Store the value to the address pointed by the pointer
+        instructions.push_back(Instruction(valueReg, "sw", "0(" + ptrReg + ")"));
+        return;
+    }
+    
     // Handle assignment (res = arg1)
     if (code.arg2 == "computer" && op == "computer") {
         string resReg = "t0";
         bool isAddr = false;
+        
+        // Check if result variable is a pointer type by looking it up
+        Symbol* resSym = lookupSymbol(code.res);
+        bool resIsPointer = (resSym && resSym->symbolType && resSym->symbolType->isPointer);
         
         if (isImmediate(code.arg1)) {
             instructions.push_back(Instruction(resReg, "li", code.arg1));
@@ -323,7 +372,38 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             instructions.push_back(Instruction(resReg, "la", strLabel));
             isAddr = true; // This is an address
         } else {
-            loadVariable(code.arg1, resReg, allocator);
+            // Check if source is also a pointer or array (array-to-pointer decay)
+            Symbol* argSym = lookupSymbol(code.arg1);
+            bool argIsPointer = (argSym && argSym->symbolType && argSym->symbolType->isPointer);
+            bool argIsArray = (argSym && argSym->symbolType && argSym->symbolType->isArray);
+            
+            // If assigning array to pointer, load the array's address (array-to-pointer decay)
+            if (resIsPointer && argIsArray) {
+                if (isGlobalVar(code.arg1)) {
+                    instructions.push_back(Instruction(resReg, "la", code.arg1));
+                } else {
+                    int offset = getStackOffset(code.arg1);
+                    instructions.push_back(Instruction(resReg, "addi", "sp", to_string(offset)));
+                }
+                isAddr = true;
+            } else if (resIsPointer && argIsPointer) {
+                // Pointer to pointer assignment - load the address value
+                loadVariable(code.arg1, resReg, allocator, true);
+                isAddr = true;
+            } else {
+                // Regular value assignment
+                // Check if arg1 is a temporary that holds an address (from & operation)
+                // Temporaries from & operations need to be loaded as addresses
+                Symbol* arg1Sym = lookupSymbol(code.arg1);
+                bool loadAsAddr = false;
+                if (arg1Sym && arg1Sym->symbolType) {
+                    loadAsAddr = arg1Sym->symbolType->isPointer;
+                }
+                loadVariable(code.arg1, resReg, allocator, loadAsAddr);
+                if (resIsPointer && loadAsAddr) {
+                    isAddr = true;
+                }
+            }
         }
         
         storeVariable(code.res, resReg, allocator, isAddr);
@@ -333,14 +413,34 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     // Handle unary operations (res = op arg1)
     if (code.arg2 == "computer") {
         string arg1Reg = "t0";
-        loadVariable(code.arg1, arg1Reg, allocator);
-        
         string resReg = "t1";
-        if (op == "-") {
+        
+        if (op == "&") {
+            // Address-of operation: get the address of a variable
+            if (isGlobalVar(code.arg1)) {
+                // For global variables, use la (load address)
+                instructions.push_back(Instruction(resReg, "la", code.arg1));
+            } else {
+                // For local variables, calculate stack address
+                int offset = getStackOffset(code.arg1);
+                instructions.push_back(Instruction(resReg, "addi", "sp", to_string(offset)));
+            }
+            storeVariable(code.res, resReg, allocator, true); // Store as address (8 bytes)
+            return;
+        } else if (op == "*") {
+            // Dereference operation: load value from the address stored in arg1
+            loadVariable(code.arg1, arg1Reg, allocator, true); // Load the address (8 bytes)
+            instructions.push_back(Instruction(resReg, "lw", "0(" + arg1Reg + ")")); // Load value from that address
+            storeVariable(code.res, resReg, allocator, false); // Store the value (4 bytes for int)
+            return;
+        } else if (op == "-") {
+            loadVariable(code.arg1, arg1Reg, allocator);
             instructions.push_back(Instruction(resReg, "neg", arg1Reg));
         } else if (op == "!") {
+            loadVariable(code.arg1, arg1Reg, allocator);
             instructions.push_back(Instruction(resReg, "seqz", arg1Reg));
         } else if (op == "~") {
+            loadVariable(code.arg1, arg1Reg, allocator);
             instructions.push_back(Instruction(resReg, "not", arg1Reg));
         }
         
@@ -353,23 +453,33 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     string arg2Reg = "t1";
     string resReg = "t2";
     
-    // Load arg1
+    // Check if operands and result involve pointers
+    Symbol* arg1Sym = lookupSymbol(code.arg1);
+    Symbol* arg2Sym = lookupSymbol(code.arg2);
+    Symbol* resSym = lookupSymbol(code.res);
+    
+    bool arg1IsPointer = (arg1Sym && arg1Sym->symbolType && arg1Sym->symbolType->isPointer);
+    bool arg2IsPointer = (arg2Sym && arg2Sym->symbolType && arg2Sym->symbolType->isPointer);
+    bool resIsPointer = (resSym && resSym->symbolType && resSym->symbolType->isPointer);
+    
+    // Load arg1 (use ld for pointers, lw for regular values)
     if (isImmediate(code.arg1)) {
         instructions.push_back(Instruction(arg1Reg, "li", code.arg1));
     } else {
-        loadVariable(code.arg1, arg1Reg, allocator);
+        loadVariable(code.arg1, arg1Reg, allocator, arg1IsPointer);
     }
     
     // Handle arg2 and generate operation
     bool useImmediate = isImmediate(code.arg2) && 
                        (op == "+" || op == "-") &&
+                       !arg1IsPointer && // Don't use immediate for pointer arithmetic
                        stoi(code.arg2) >= -2048 && stoi(code.arg2) <= 2047;
     
     if (!useImmediate) {
         if (isImmediate(code.arg2)) {
             instructions.push_back(Instruction(arg2Reg, "li", code.arg2));
         } else {
-            loadVariable(code.arg2, arg2Reg, allocator);
+            loadVariable(code.arg2, arg2Reg, allocator, arg2IsPointer);
         }
     }
     
@@ -405,8 +515,8 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         instructions.push_back(Instruction(resReg, "sra", arg1Reg, arg2Reg));
     }
     
-    // Store result
-    storeVariable(code.res, resReg, allocator);
+    // Store result (use sd for pointers, sw for regular values)
+    storeVariable(code.res, resReg, allocator, resIsPointer);
 }
 
 void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
@@ -452,6 +562,10 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
             // Check if this is a function (not just a regular label)
             Symbol* sym = lookupSymbol(currentFunction);
             if (sym && sym->symbolType && sym->symbolType->isFunction) {
+                // If we're already in a function, close it with epilogue first
+                if (inFunction) {
+                    generateEpilogue(stackSize);
+                }
                 inFunction = true;
                 generatePrologue(currentFunction, stackSize);
                 continue;

@@ -1,17 +1,7 @@
-void arr_ptr() {
-    int arr[5];
-    int* ptr = arr; // Array-pointer equivalence
-    *(ptr + 2) = 10;
-}
-
-void pointers() {
-    int a = 5;
-    int* p = &a;
-    *p = 10;
-}
-
 int main() {
-    arr_ptr();
-    pointers();
+    int x =100;
+    int *p=&x;
+    *p=10;
+    printf("%p\n",p);
     return 0;
 }

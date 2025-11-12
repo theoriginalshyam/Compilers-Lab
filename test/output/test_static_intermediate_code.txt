@@ -1,0 +1,90 @@
+0: Global$t13 = 100
+1: global_static = Global$t13
+
+2: function1:
+3: function1_t$t1 = 10
+4: if function1_t_func1_static_static_0_init != 0 goto 7
+5: function1_t_func1_static_static_0 = function1_t$t1
+6: function1_t_func1_static_static_0_init = 1
+7: function1_t$t3 = function1_t_func1_static_static_0
+8: function1_t_func1_static_static_0 = function1_t_func1_static_static_0 + 1
+9: nop
+
+10: function2:
+11: function2_t$t1 = 20
+12: if function2_t_func2_static_static_1_init != 0 goto 15
+13: function2_t_func2_static_static_1 = function2_t$t1
+14: function2_t_func2_static_static_1_init = 1
+15: function2_t_func2_static_static_1 = function2_t_func2_static_static_1 + function2_t_another_static_static_2
+16: nop
+
+17: nested_scopes:
+18: nested_scopes_t$t1 = 5
+19: if nested_scopes_t_outer_static_static_3_init != 0 goto 22
+20: nested_scopes_t_outer_static_static_3 = nested_scopes_t$t1
+21: nested_scopes_t_outer_static_static_3_init = 1
+22: Block_3$t1 = 15
+23: if nested_scopes_t_Block_3_inner_static_static_4_init != 0 goto 26
+24: nested_scopes_t_Block_3_inner_static_static_4 = Block_3$t1
+25: nested_scopes_t_Block_3_inner_static_static_4_init = 1
+26: nop
+27: Block_4$t1 = 25
+28: if nested_scopes_t_Block_4_another_inner_static_5_init != 0 goto 31
+29: nested_scopes_t_Block_4_another_inner_static_5 = Block_4$t1
+30: nested_scopes_t_Block_4_another_inner_static_5_init = 1
+31: nop
+32: nop
+
+33: same_name_different_scopes:
+34: same_name_different_scopes_t$t1 = 1
+35: if same_name_different_scopes_t_counter_static_6_init != 0 goto 38
+36: same_name_different_scopes_t_counter_static_6 = same_name_different_scopes_t$t1
+37: same_name_different_scopes_t_counter_static_6_init = 1
+38: Block_6$t1 = 2
+39: if same_name_different_scopes_t_Block_6_counter_static_7_init != 0 goto 42
+40: same_name_different_scopes_t_Block_6_counter_static_7 = Block_6$t1
+41: same_name_different_scopes_t_Block_6_counter_static_7_init = 1
+42: nop
+43: nop
+
+44: function_a:
+45: function_a_t$t1 = 100
+46: if function_a_t_shared_name_static_8_init != 0 goto 49
+47: function_a_t_shared_name_static_8 = function_a_t$t1
+48: function_a_t_shared_name_static_8_init = 1
+49: nop
+
+50: function_b:
+51: function_b_t$t1 = 200
+52: if function_b_t_shared_name_static_9_init != 0 goto 55
+53: function_b_t_shared_name_static_9 = function_b_t$t1
+54: function_b_t_shared_name_static_9_init = 1
+55: nop
+
+56: main:
+57: main_t$t1 = 0
+58: i = main_t$t1
+59: main_t$t2 = 5
+60: if i < main_t$t2 goto 65
+61: goto 77
+62: main_t$t3 = i
+63: i = i + 1
+64: goto 59
+65: Block_10$t1 = 2
+66: if main_t_Block_10_count_static_10_init != 0 goto 69
+67: main_t_Block_10_count_static_10 = Block_10$t1
+68: main_t_Block_10_count_static_10_init = 1
+69: Block_10$t2 = main_t_Block_10_count_static_10
+70: main_t_Block_10_count_static_10 = main_t_Block_10_count_static_10 + 1
+71: Block_10$t3 = "%d "
+72: param Block_10$t3
+73: param main_t_Block_10_count_static_10
+74: Block_10$t4 = call printf, 2
+75: nop
+76: goto 62
+77: main_t$t4 = "\n"
+78: param main_t$t4
+79: main_t$t5 = call printf, 1
+80: main_t$t6 = 0
+81: return main_t$t6
+82: nop
