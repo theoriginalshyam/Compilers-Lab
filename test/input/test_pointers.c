@@ -1,7 +1,6 @@
 int main() {
-    int x =100;
-    int *p=&x;
-    *p=10;
-    printf("%p\n",p);
+    int a = 5;
+    int* p = &a;
+    *p = 10;
     return 0;
 }

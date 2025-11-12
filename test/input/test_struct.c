@@ -11,6 +11,6 @@ int main() {
     struct Point p2;
     p2.x = 10;
     p2.y = 20;
-    printf("%d ---- %d\n",p2.x,p2.y);
+
     return 0;
 }
