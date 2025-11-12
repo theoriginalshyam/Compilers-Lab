@@ -1,2 +1,0 @@
-Error at line 18: Use of undeclared variable: myInt
-Error at line 18: syntax error, unexpected IDENTIFIER, expecting SEMICOLON

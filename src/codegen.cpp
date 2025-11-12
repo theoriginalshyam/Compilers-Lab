@@ -5,45 +5,9 @@
 vector<Instruction> instructions;
 extern SymbolTable* globalTable;
 int currentParamCount = 0;
-
-// Per-function state - reset for each function
-struct FunctionContext {
-    map<string, int> localVarOffsets;
-    int stackOffset;
-    int numParams;
-    vector<string> paramNames;
-    
-    FunctionContext() : stackOffset(0), numParams(0) {}
-    
-    void reset() {
-    localVarOffsets.clear();
-    stackOffset = 16;  // Reserve space for ra and s0
-    numParams = 0;
-    paramNames.clear();
-}
-    
-    int allocateStack(const string& varName, int size = 4) {
-        if (localVarOffsets.find(varName) != localVarOffsets.end()) {
-            return localVarOffsets[varName];
-        }
-        // Align to size boundary
-        if (size == 8) {
-            stackOffset = (stackOffset + 7) & ~7; // Align to 8 bytes
-        }
-        stackOffset += size;
-        localVarOffsets[varName] = stackOffset;
-        return stackOffset;
-    }
-    
-    int getOffset(const string& varName) {
-        if (localVarOffsets.find(varName) != localVarOffsets.end()) {
-            return localVarOffsets[varName];
-        }
-        return -1;
-    }
-};
-
-FunctionContext funcContext;
+map<string, int> localVarOffsets;
+int currentStackOffset = 0;
+set<string> pointerVariables; // Track which variables hold addresses/pointers
 
 // Library functions that don't need code generation
 bool isLibraryFunction(const string& name) {
@@ -66,6 +30,18 @@ bool isGlobalVar(const string& varName) {
         }
     }
     return false;
+}
+
+// Get stack offset for local variable
+int getStackOffset(const string& varName) {
+    if (localVarOffsets.find(varName) != localVarOffsets.end()) {
+        return localVarOffsets[varName];
+    }
+    
+    // Allocate new offset
+    currentStackOffset += 8;
+    localVarOffsets[varName] = currentStackOffset;
+    return currentStackOffset;
 }
 
 // Register Allocator Implementation
@@ -115,24 +91,23 @@ bool isImmediate(const string& str) {
 
 bool isStringLiteral(const string& str) {
     if (str.empty()) return false;
+    // Check if it starts and ends with quotes
     if (str[0] == '"' && str[str.length()-1] == '"') return true;
+    // Check if it contains format specifiers (common in printf strings)
     if (str.find("%") != string::npos) return true;
     return false;
 }
 
 Symbol* lookupSymbol(const string& name) {
-    cerr << "lookupSymbol called for: '" << name << "'" << endl;
     if (globalTable) {
-        cerr << "Calling globalTable->lookup" << endl;
-        Symbol* result = globalTable->lookup(name);
-        cerr << "lookup returned: " << result << endl;
-        return result;
+        return globalTable->lookup(name);
     }
-    cerr << "globalTable is NULL!" << endl;
     return nullptr;
 }
-void loadVariable(const string& varName, const string& destReg, bool isAddress = false) {
+
+void loadVariable(const string& varName, const string& destReg, RegisterAllocator& allocator, bool isAddress = false) {
     if (isGlobalVar(varName)) {
+        // Load global variable
         instructions.push_back(Instruction("t6", "la", varName));
         if (isAddress) {
             instructions.push_back(Instruction(destReg, "ld", "0(t6)"));
@@ -140,21 +115,19 @@ void loadVariable(const string& varName, const string& destReg, bool isAddress =
             instructions.push_back(Instruction(destReg, "lw", "0(t6)"));
         }
     } else {
-        int offset = funcContext.getOffset(varName);
-        if (offset < 0) {
-            // Variable not found, allocate it
-            offset = funcContext.allocateStack(varName, isAddress ? 8 : 4);
-        }
+        // Load local variable from stack
+        int offset = getStackOffset(varName);
         if (isAddress) {
-            instructions.push_back(Instruction(destReg, "ld", to_string(-offset) + "(s0)"));
+            instructions.push_back(Instruction(destReg, "ld", to_string(offset) + "(sp)"));
         } else {
-            instructions.push_back(Instruction(destReg, "lw", to_string(-offset) + "(s0)"));
+            instructions.push_back(Instruction(destReg, "lw", to_string(offset) + "(sp)"));
         }
     }
 }
 
-void storeVariable(const string& varName, const string& srcReg, bool isAddress = false) {
+void storeVariable(const string& varName, const string& srcReg, RegisterAllocator& allocator, bool isAddress = false) {
     if (isGlobalVar(varName)) {
+        // Store to global variable
         instructions.push_back(Instruction("t6", "la", varName));
         if (isAddress) {
             instructions.push_back(Instruction(srcReg, "sd", "0(t6)"));
@@ -162,14 +135,12 @@ void storeVariable(const string& varName, const string& srcReg, bool isAddress =
             instructions.push_back(Instruction(srcReg, "sw", "0(t6)"));
         }
     } else {
-        int offset = funcContext.getOffset(varName);
-        if (offset < 0) {
-            offset = funcContext.allocateStack(varName, isAddress ? 8 : 4);
-        }
+        // Store to local variable on stack
+        int offset = getStackOffset(varName);
         if (isAddress) {
-            instructions.push_back(Instruction(srcReg, "sd", to_string(-offset) + "(s0)"));
+            instructions.push_back(Instruction(srcReg, "sd", to_string(offset) + "(sp)"));
         } else {
-            instructions.push_back(Instruction(srcReg, "sw", to_string(-offset) + "(s0)"));
+            instructions.push_back(Instruction(srcReg, "sw", to_string(offset) + "(sp)"));
         }
     }
 }
@@ -179,6 +150,7 @@ void generateDataSegment() {
     
     if (!globalTable) return;
     
+    // Generate global and static variables
     for (const auto& symbol : globalTable->table) {
         if (symbol->symbolType->isFunction || symbol->isTypedef || symbol->isEnumConstant) {
             continue;
@@ -207,7 +179,7 @@ void generateDataSegment() {
     }
     
     // Collect string literals
-    set<pair<string, string>> stringLiterals;
+    set<pair<string, string>> stringLiterals; // (label, value)
     function<void(SymbolTable*)> collectStrings = [&](SymbolTable* table) {
         if (!table) return;
         
@@ -232,6 +204,7 @@ void generateDataSegment() {
     
     collectStrings(globalTable);
     
+    // Output string literals
     for (const auto& [label, value] : stringLiterals) {
         if (!value.empty()) {
             instructions.push_back(Instruction(label + ":", "label"));
@@ -251,17 +224,6 @@ void generatePrologue(const string& funcName, int stackSize) {
     instructions.push_back(Instruction("ra", "sd", to_string(stackSize - 8) + "(sp)"));
     instructions.push_back(Instruction("s0", "sd", to_string(stackSize - 16) + "(sp)"));
     instructions.push_back(Instruction("s0", "addi", "sp", to_string(stackSize)));
-    
-    // CRITICAL: Save parameters from registers to stack
-    for (int i = 0; i < funcContext.numParams && i < 8; i++) {
-        string paramReg = "a" + to_string(i);
-        string paramName = funcContext.paramNames[i];
-        int offset = funcContext.getOffset(paramName);
-        if (offset > 0) {
-            // Use sw for integer parameters (4 bytes)
-            instructions.push_back(Instruction(paramReg, "sw", to_string(-offset) + "(s0)"));
-        }
-    }
 }
 
 void generateEpilogue(int stackSize) {
@@ -274,27 +236,32 @@ void generateEpilogue(int stackSize) {
 void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     string op = code.opcode;
     
+    // Handle goto
     if (op == "goto") {
         instructions.push_back(Instruction("L" + code.res, "j"));
         return;
     }
     
+    // Handle conditional branches
     if (op == "<" || op == ">" || op == "<=" || op == ">=" || op == "==" || op == "!=") {
         string reg1 = "t3";
         string reg2 = "t4";
         
+        // Load first operand
         if (isImmediate(code.arg1)) {
             instructions.push_back(Instruction(reg1, "li", code.arg1));
         } else {
-            loadVariable(code.arg1, reg1);
+            loadVariable(code.arg1, reg1, allocator);
         }
         
+        // Load second operand
         if (isImmediate(code.arg2)) {
             instructions.push_back(Instruction(reg2, "li", code.arg2));
         } else {
-            loadVariable(code.arg2, reg2);
+            loadVariable(code.arg2, reg2, allocator);
         }
         
+        // Generate branch instruction
         string branchOp;
         if (op == "<") branchOp = "blt";
         else if (op == ">") branchOp = "bgt";
@@ -307,6 +274,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         return;
     }
     
+    // Handle param
     if (op == "param") {
         string argReg = "a" + to_string(currentParamCount);
         currentParamCount++;
@@ -314,33 +282,61 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         if (isImmediate(code.res)) {
             instructions.push_back(Instruction(argReg, "li", code.res));
         } else if (isStringLiteral(code.res)) {
+            // Direct string literal in param - load its address
             string strLabel = "_str_" + code.res;
             instructions.push_back(Instruction(argReg, "la", strLabel));
-        } else {
-            bool isAddr = (code.res.find("$t") != string::npos && 
-                          (code.res.find("$t10") != string::npos || 
-                           code.res.find("$t11") != string::npos ||
-                           code.res.find("$t12") != string::npos));
-            if (isAddr) {
-                loadVariable(code.res, argReg, true);
-            } else {
-                loadVariable(code.res, argReg, false);
+        } else if (code.res.length() > 0 && code.res[0] == '*') {
+            // Dereference in parameter: param *ptr or **ptr, etc.
+            string varName = code.res;
+            int derefCount = 0;
+            
+            // Count the number of dereferences
+            while (varName.length() > 0 && varName[0] == '*') {
+                derefCount++;
+                varName = varName.substr(1);
             }
+            
+            string ptrReg = "t5";
+            
+            // Load the base pointer/variable
+            bool isPtr = (pointerVariables.find(varName) != pointerVariables.end());
+            loadVariable(varName, ptrReg, allocator, isPtr);
+            
+            // Perform dereferences
+            for (int i = 0; i < derefCount; i++) {
+                if (i < derefCount - 1) {
+                    // Intermediate dereferences: load pointer to pointer
+                    instructions.push_back(Instruction(ptrReg, "ld", "0(" + ptrReg + ")"));
+                } else {
+                    // Final dereference: load the actual value
+                    instructions.push_back(Instruction(argReg, "lw", "0(" + ptrReg + ")"));
+                }
+            }
+        } else {
+            // Check if variable is a pointer/address type
+            bool isAddr = (pointerVariables.find(code.res) != pointerVariables.end());
+            loadVariable(code.res, argReg, allocator, isAddr);
         }
         return;
     }
     
+    // Handle function call
     if (op == "call") {
         string funcName = code.arg1;
+        
         instructions.push_back(Instruction(funcName, "call"));
+        
+        // Reset param count after call
         currentParamCount = 0;
         
+        // Store return value if needed (use regular store, return values are typically ints)
         if (!code.res.empty()) {
-            storeVariable(code.res, "a0", false);
+            storeVariable(code.res, "a0", allocator, false);
         }
         return;
     }
     
+    // Handle assignment (res = arg1)
     if (code.arg2 == "computer" && op == "computer") {
         string resReg = "t0";
         bool isAddr = false;
@@ -348,22 +344,78 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         if (isImmediate(code.arg1)) {
             instructions.push_back(Instruction(resReg, "li", code.arg1));
         } else if (isStringLiteral(code.arg1)) {
+            // String literal assignment - load address of string
+            // Find the string label for this temporary
             string strLabel = "_str_" + code.res;
             instructions.push_back(Instruction(resReg, "la", strLabel));
-            isAddr = true;
+            isAddr = true; // This is an address
+        } else if (code.arg1.length() > 0 && code.arg1[0] == '*') {
+            // Dereference on right side: res = *ptr
+            string ptrName = code.arg1.substr(1); // Remove the '*' prefix
+            string ptrReg = "t2";
+            
+            // Load the pointer value (the address)
+            loadVariable(ptrName, ptrReg, allocator, true); // Load as address (use ld)
+            
+            // Load the value from the address in the pointer
+            instructions.push_back(Instruction(resReg, "lw", "0(" + ptrReg + ")"));
         } else {
-            loadVariable(code.arg1, resReg);
+            // Check if the source variable is a pointer
+            bool srcIsPointer = (pointerVariables.find(code.arg1) != pointerVariables.end());
+            
+            loadVariable(code.arg1, resReg, allocator, srcIsPointer);
+            isAddr = srcIsPointer;
         }
         
-        storeVariable(code.res, resReg, isAddr);
+        // Check if result is a pointer dereference (*var)
+        if (code.res.length() > 0 && code.res[0] == '*') {
+            // This is a dereference operation: *ptr = value
+            string ptrName = code.res.substr(1); // Remove the '*' prefix
+            string ptrReg = "t2";
+            
+            // Load the pointer value (the address)
+            loadVariable(ptrName, ptrReg, allocator, true); // Load as address (use ld)
+            
+            // Store the value to the address in the pointer
+            instructions.push_back(Instruction(resReg, "sw", "0(" + ptrReg + ")"));
+        } else {
+            // Check if the result variable is a pointer type
+            Symbol* resSym = lookupSymbol(code.res);
+            bool resIsPointer = (resSym && resSym->symbolType && resSym->symbolType->isPointer) || isAddr;
+            
+            storeVariable(code.res, resReg, allocator, resIsPointer);
+            
+            // If we're storing a pointer value, mark the result as a pointer
+            if (isAddr) {
+                pointerVariables.insert(code.res);
+            }
+        }
         return;
     }
     
+    // Handle unary operations (res = op arg1)
     if (code.arg2 == "computer") {
-        string arg1Reg = "t0";
-        loadVariable(code.arg1, arg1Reg);
-        
         string resReg = "t1";
+        
+        // Handle address-of operator (&)
+        if (op == "&") {
+            // Get the address of the variable
+            if (isGlobalVar(code.arg1)) {
+                // For global variables, use la (load address)
+                instructions.push_back(Instruction(resReg, "la", code.arg1));
+            } else {
+                // For local variables, calculate address: sp + offset
+                int offset = getStackOffset(code.arg1);
+                instructions.push_back(Instruction(resReg, "addi", "sp", to_string(offset)));
+            }
+            storeVariable(code.res, resReg, allocator, true); // Store as address (use sd)
+            pointerVariables.insert(code.res); // Mark this variable as holding a pointer
+            return;
+        }
+        
+        string arg1Reg = "t0";
+        loadVariable(code.arg1, arg1Reg, allocator);
+        
         if (op == "-") {
             instructions.push_back(Instruction(resReg, "neg", arg1Reg));
         } else if (op == "!") {
@@ -372,21 +424,29 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             instructions.push_back(Instruction(resReg, "not", arg1Reg));
         }
         
-        storeVariable(code.res, resReg);
+        storeVariable(code.res, resReg, allocator);
         return;
     }
     
-    // Binary operations
+    // Handle binary operations (res = arg1 op arg2)
     string arg1Reg = "t0";
     string arg2Reg = "t1";
     string resReg = "t2";
     
+    // Load arg1 (handle dereference if needed)
     if (isImmediate(code.arg1)) {
         instructions.push_back(Instruction(arg1Reg, "li", code.arg1));
+    } else if (code.arg1.length() > 0 && code.arg1[0] == '*') {
+        // Dereference on left side of binary op
+        string ptrName = code.arg1.substr(1);
+        string ptrReg = "t3";
+        loadVariable(ptrName, ptrReg, allocator, true); // Load pointer (use ld)
+        instructions.push_back(Instruction(arg1Reg, "lw", "0(" + ptrReg + ")")); // Dereference
     } else {
-        loadVariable(code.arg1, arg1Reg);
+        loadVariable(code.arg1, arg1Reg, allocator);
     }
     
+    // Handle arg2 and generate operation
     bool useImmediate = isImmediate(code.arg2) && 
                        (op == "+" || op == "-") &&
                        stoi(code.arg2) >= -2048 && stoi(code.arg2) <= 2047;
@@ -394,11 +454,18 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     if (!useImmediate) {
         if (isImmediate(code.arg2)) {
             instructions.push_back(Instruction(arg2Reg, "li", code.arg2));
+        } else if (code.arg2.length() > 0 && code.arg2[0] == '*') {
+            // Dereference on right side of binary op
+            string ptrName = code.arg2.substr(1);
+            string ptrReg = "t4";
+            loadVariable(ptrName, ptrReg, allocator, true); // Load pointer (use ld)
+            instructions.push_back(Instruction(arg2Reg, "lw", "0(" + ptrReg + ")")); // Dereference
         } else {
-            loadVariable(code.arg2, arg2Reg);
+            loadVariable(code.arg2, arg2Reg, allocator);
         }
     }
     
+    // Generate arithmetic operation
     if (op == "+") {
         if (useImmediate) {
             instructions.push_back(Instruction(resReg, "addi", arg1Reg, code.arg2));
@@ -430,174 +497,131 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         instructions.push_back(Instruction(resReg, "sra", arg1Reg, arg2Reg));
     }
     
-    storeVariable(code.res, resReg);
-}
-
-// Extract parameter names from 3AC for a function
-vector<string> extractParameters(const vector<Code>& intermediateCode, size_t funcStart) {
-    vector<string> params;
-    
-    cerr << "=== extractParameters called for index " << funcStart << " ===" << endl;
-    
-    // Look for the function symbol in symbol table
-    if (funcStart < intermediateCode.size()) {
-        const auto& code = intermediateCode[funcStart];
-        cerr << "Code opcode: " << code.opcode << ", res: '" << code.res << "'" << endl;
-        
-        if (code.opcode == "label") {
-            // Remove the colon from the function name if present
-            string funcName = code.res;
-            cerr << "Original funcName: '" << funcName << "'" << endl;
-            
-            if (!funcName.empty() && funcName.back() == ':') {
-                funcName = funcName.substr(0, funcName.length() - 1);
-            }
-            cerr << "Cleaned funcName: '" << funcName << "'" << endl;
-            
-            cerr << "globalTable pointer: " << globalTable << endl;
-            
-            if (globalTable) {
-                cerr << "Global table has " << globalTable->table.size() << " symbols" << endl;
-                for (auto sym : globalTable->table) {
-                    cerr << "  Symbol: '" << sym->id << "', isFunction: " 
-                         << (sym->symbolType && sym->symbolType->isFunction) << endl;
-                    if (sym->symbolType && sym->symbolType->isFunction) {
-                        cerr << "    Has " << sym->arguments.size() << " arguments" << endl;
-                    }
-                }
-            }
-            
-            Symbol* funcSym = lookupSymbol(funcName);
-            cerr << "lookupSymbol returned: " << funcSym << endl;
-            
-            if (funcSym) {
-                cerr << "Found symbol, symbolType: " << funcSym->symbolType << endl;
-                if (funcSym->symbolType) {
-                    cerr << "symbolType->isFunction: " << funcSym->symbolType->isFunction << endl;
-                }
-            }
-            
-            if (funcSym && funcSym->symbolType && funcSym->symbolType->isFunction) {
-                cerr << "Function has " << funcSym->arguments.size() << " arguments" << endl;
-                for (auto* arg : funcSym->arguments) {
-                    cerr << "  Arg: " << arg->id << endl;
-                    params.push_back(arg->id);
-                }
-            }
-        }
+    // Store result
+    // Check if result is a dereference (*var) - need to store through pointer
+    if (code.res.length() > 0 && code.res[0] == '*') {
+        string ptrName = code.res.substr(1);
+        string ptrReg = "t4";
+        loadVariable(ptrName, ptrReg, allocator, true); // Load pointer (use ld)
+        instructions.push_back(Instruction(resReg, "sw", "0(" + ptrReg + ")")); // Store through pointer
+        return;
     }
     
-    cerr << "=== extractParameters returning " << params.size() << " params ===" << endl;
-    return params;
+    // Check if this is pointer arithmetic (pointer +/- integer)
+    // Only if arg1 is a pointer variable (not dereferenced) and we're doing +/-
+    bool resultIsPointer = false;
+    if ((op == "+" || op == "-") && 
+        (code.arg1.length() == 0 || code.arg1[0] != '*') && // NOT a dereference
+        (pointerVariables.find(code.arg1) != pointerVariables.end())) {
+        // This is pointer arithmetic: ptr + offset
+        resultIsPointer = true;
+        pointerVariables.insert(code.res);
+    }
+    
+    storeVariable(code.res, resReg, allocator, resultIsPointer);
 }
 
 void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     instructions.clear();
+    localVarOffsets.clear();
+    currentStackOffset = 16; // Reserve space for ra and s0
     currentParamCount = 0;
+    pointerVariables.clear(); // Clear pointer tracking
     
     generateDataSegment();
     generateTextSegment();
     
     RegisterAllocator allocator;
     
+    // Calculate stack size (conservative estimate)
+    int stackSize = 256; // Adjust based on your needs
+    
+    // Build a map of variables to string literals for quick lookup
+    map<string, string> varToStringLabel;
+    for (const auto& code : intermediateCode) {
+        if (code.opcode == "computer" && code.arg2 == "computer" && isStringLiteral(code.arg1)) {
+            // This is a string literal assignment like: Block_1$t1 = "%d "
+            varToStringLabel[code.res] = "_str_" + code.res;
+        }
+    }
+    
     string currentFunction = "";
     bool inFunction = false;
-    int currentStackSize = 256;
     
+    // Generate labels and instructions
     for (size_t i = 0; i < intermediateCode.size(); i++) {
         const auto& code = intermediateCode[i];
         
+        // Generate label for this line number (for jump targets)
         instructions.push_back(Instruction("L" + to_string(i) + ":", "label"));
         
+        // Skip nop instructions but continue to next iteration
         if (code.opcode == "nop") continue;
         
+        // Handle function labels - generate prologue
         if (code.opcode == "label" && !code.res.empty()) {
-            if (inFunction) {
-                inFunction = false;
-            }
             currentFunction = code.res;
-            if (!currentFunction.empty() && currentFunction.back() == ':') {
-                currentFunction = currentFunction.substr(0, currentFunction.length() - 1);
-            }
             
+            // Check if this is a function (not just a regular label)
             Symbol* sym = lookupSymbol(currentFunction);
             if (sym && sym->symbolType && sym->symbolType->isFunction) {
-                funcContext.reset();
-                
-                funcContext.paramNames = extractParameters(intermediateCode, i);
-                funcContext.numParams = funcContext.paramNames.size();
-                
-                cerr << "Function " << currentFunction << " has " << funcContext.numParams << " params: ";
-                for (auto& p : funcContext.paramNames) cerr << p << " ";
-                cerr << endl;
-                
-                // Pre-allocate parameters
-                for (const auto& param : funcContext.paramNames) {
-                    funcContext.allocateStack(param, 4);
-                }
-                
-                // Find function's nested table
-                SymbolTable* funcTable = nullptr;
-                if (sym->nestedTable) {
-                    funcTable = sym->nestedTable;
-                } else {
-                    for (auto child : globalTable->childScopes) {
-                        if (child->id == currentFunction + "_t") {
-                            funcTable = child;
-                            break;
-                        }
-                    }
-                }
-                
-                // Pre-allocate all local variables
-                if (funcTable) {
-                    cerr << "Pre-allocating locals for " << currentFunction << ":" << endl;
-                    for (auto* localSym : funcTable->table) {
-                        if (funcContext.getOffset(localSym->id) < 0) {
-                            int size = localSym->symbolType->size;
-                            // For arrays (including string literals), use 8 bytes for pointer storage
-                            if (localSym->symbolType->isArray) {
-                                size = 8;
-                            } else if (size == 0) {
-                                size = 4; // Default to 4 bytes for void/unknown types
-                            }
-                            int offset = funcContext.allocateStack(localSym->id, size);
-                            cerr << "  " << localSym->id << " (size=" << size << ") at offset " << offset << endl;
-                        }
-                    }
-                }
-                
-                currentStackSize = funcContext.stackOffset + 32;
-                currentStackSize = (currentStackSize + 15) & ~15;
-                
-                cerr << "Stack size for " << currentFunction << ": " << currentStackSize << endl;
-                
+                // Reset inFunction for new function
                 inFunction = true;
-                generatePrologue(currentFunction, currentStackSize);
+                generatePrologue(currentFunction, stackSize);
+                
+                // Save function parameters from registers to stack
+                if (sym->arguments.size() > 0) {
+                    for (size_t i = 0; i < sym->arguments.size() && i < 8; i++) {
+                        string paramName = sym->arguments[i]->id;
+                        string argReg = "a" + to_string(i);
+                        Type* paramType = sym->arguments[i]->symbolType;
+                        
+                        // Store parameter to stack
+                        int offset = getStackOffset(paramName);
+                        
+                        // Use sd for pointers/references, sw for regular integers
+                        if (paramType && (paramType->isPointer || paramType->isReference)) {
+                            instructions.push_back(Instruction(argReg, "sd", to_string(offset) + "(sp)"));
+                            // Mark this parameter as a pointer variable
+                            pointerVariables.insert(paramName);
+                        } else {
+                            instructions.push_back(Instruction(argReg, "sw", to_string(offset) + "(sp)"));
+                        }
+                    }
+                }
+                
                 continue;
             } else {
-                instructions.push_back(Instruction(currentFunction + ":", "label"));
+                // Regular label, just add it
+                instructions.push_back(Instruction(code.res + ":", "label"));
                 continue;
             }
         }
         
-    if (code.opcode == "return") {
-    if (!code.res.empty()) {
-        if (isImmediate(code.res)) {
-            instructions.push_back(Instruction("a0", "li", code.res));
-        } else {
-            loadVariable(code.res, "a0");
+        // Handle return - generate epilogue
+        if (code.opcode == "return") {
+            if (!code.res.empty()) {
+                if (isImmediate(code.res)) {
+                    instructions.push_back(Instruction("a0", "li", code.res));
+                } else {
+                    loadVariable(code.res, "a0", allocator);
+                }
+            }
+            // Always generate epilogue when we see a return
+            if (inFunction) {
+                generateEpilogue(stackSize);
+                // Don't set inFunction = false here, as there might be multiple return paths
+            }
+            continue;
         }
-    }
-    generateEpilogue(currentStackSize);
-    continue;
-    }
         
+        // Generate the actual instruction
         generateInstruction(code, allocator);
     }
     
+    // If function ended without explicit return, add epilogue
     if (inFunction) {
-        generateEpilogue(currentStackSize);
+        generateEpilogue(stackSize);
     }
     
     // Write to file
@@ -609,11 +633,14 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     
     for (const auto& instr : instructions) {
         if (instr.op == "label") {
+            // Labels don't need indentation
             outFile << instr.result << "\n";
         } else if (instr.op == ".text" || instr.op == ".data") {
+            // Directives without operands
             outFile << instr.op << "\n";
         } else if (instr.op == ".globl" || instr.op == ".byte" || instr.op == ".word" || 
                    instr.op == ".dword" || instr.op == ".space" || instr.op == ".asciz") {
+            // Directives with one operand
             if (!instr.arg1.empty()) {
                 outFile << "    " << instr.op << " " << instr.arg1 << "\n";
             } else if (!instr.result.empty()) {
@@ -622,17 +649,22 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 outFile << "    " << instr.op << "\n";
             }
         } else if (instr.op == "ret") {
+            // Return instruction
             outFile << "    ret\n";
         } else if (instr.op == "j" || instr.op == "call") {
+            // Jump and call instructions (one operand)
             outFile << "    " << instr.op << " " << instr.result << "\n";
         } else if (instr.op == "li" || instr.op == "la" || instr.op == "lw" || 
                    instr.op == "sw" || instr.op == "ld" || instr.op == "sd" ||
                    instr.op == "neg" || instr.op == "not" || instr.op == "seqz") {
+            // Two operand instructions
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << "\n";
         } else if (instr.op == "blt" || instr.op == "bgt" || instr.op == "ble" || 
                    instr.op == "bge" || instr.op == "beq" || instr.op == "bne") {
+            // Branch instructions (3 operands: reg1, reg2, label)
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << ", " << instr.arg2 << "\n";
         } else {
+            // Three operand instructions (add, sub, mul, etc.)
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << ", " << instr.arg2 << "\n";
         }
     }
