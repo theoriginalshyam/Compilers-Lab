@@ -2946,7 +2946,9 @@ direct_declarator
         temp->size = 1;
         $1->symbolType = temp;
         typeSet.insert($1->symbolType);
-
+        for (auto* sym : currentTable->table) {
+            $1->arguments.push_back(sym);
+        }
         switchTable(currentTable->parent);
         $$ = $1;
         currentSymbol = $$;
