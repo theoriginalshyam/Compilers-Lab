@@ -1282,7 +1282,10 @@ cast_expression
                 parse_errors++;
             }
         } else if ($4->type->isPointer && currentType->isPointer) {
-            /* eat 5 star */
+            intermediateCode.push_back(Code($$->place->id, $4->place->id));
+        } else if ($4->type->isPointer || currentType->isPointer) {
+            // Cast between pointer and integer (dangerous but allowed in C)
+            intermediateCode.push_back(Code($$->place->id, $4->place->id));
         } else {
             yyerror("Invalid type cast.");
             parse_errors++;
