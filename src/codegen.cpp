@@ -7,7 +7,7 @@ extern SymbolTable* globalTable;
 int currentParamCount = 0;
 map<string, int> localVarOffsets;
 int currentStackOffset = 0;
-set<string> pointerVariables; // Track which variables hold addresses/pointers
+set<string> pointerVariables; 
 
 // Library functions that don't need code generation
 bool isLibraryFunction(const string& name) {
@@ -37,8 +37,6 @@ int getStackOffset(const string& varName) {
     if (localVarOffsets.find(varName) != localVarOffsets.end()) {
         return localVarOffsets[varName];
     }
-    
-    // Allocate new offset
     currentStackOffset += 8;
     localVarOffsets[varName] = currentStackOffset;
     return currentStackOffset;
@@ -328,8 +326,6 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         
         // Reset param count after call
         currentParamCount = 0;
-        
-        // Store return value if needed (use regular store, return values are typically ints)
         if (!code.res.empty()) {
             storeVariable(code.res, "a0", allocator, false);
         }
@@ -344,30 +340,21 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         if (isImmediate(code.arg1)) {
             instructions.push_back(Instruction(resReg, "li", code.arg1));
         } else if (isStringLiteral(code.arg1)) {
-            // String literal assignment - load address of string
-            // Find the string label for this temporary
             string strLabel = "_str_" + code.res;
             instructions.push_back(Instruction(resReg, "la", strLabel));
             isAddr = true; // This is an address
         } else if (code.arg1.length() > 0 && code.arg1[0] == '*') {
             // Dereference on right side: res = *ptr
-            string ptrName = code.arg1.substr(1); // Remove the '*' prefix
+            string ptrName = code.arg1.substr(1); 
             string ptrReg = "t2";
-            
-            // Load the pointer value (the address)
-            loadVariable(ptrName, ptrReg, allocator, true); // Load as address (use ld)
-            
-            // Load the value from the address in the pointer
+            loadVariable(ptrName, ptrReg, allocator, true);
             instructions.push_back(Instruction(resReg, "lw", "0(" + ptrReg + ")"));
         } else {
-            // Check if the source variable is a pointer
             bool srcIsPointer = (pointerVariables.find(code.arg1) != pointerVariables.end());
-            
             loadVariable(code.arg1, resReg, allocator, srcIsPointer);
             isAddr = srcIsPointer;
         }
         
-        // Check if result is a pointer dereference (*var)
         if (code.res.length() > 0 && code.res[0] == '*') {
             // This is a dereference operation: *ptr = value
             string ptrName = code.res.substr(1); // Remove the '*' prefix
@@ -508,7 +495,6 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     }
     
     // Check if this is pointer arithmetic (pointer +/- integer)
-    // Only if arg1 is a pointer variable (not dereferenced) and we're doing +/-
     bool resultIsPointer = false;
     if ((op == "+" || op == "-") && 
         (code.arg1.length() == 0 || code.arg1[0] != '*') && // NOT a dereference
@@ -524,9 +510,9 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
 void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     instructions.clear();
     localVarOffsets.clear();
-    currentStackOffset = 16; // Reserve space for ra and s0
+    currentStackOffset = 16; 
     currentParamCount = 0;
-    pointerVariables.clear(); // Clear pointer tracking
+    pointerVariables.clear(); 
     
     generateDataSegment();
     generateTextSegment();
@@ -534,9 +520,7 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     RegisterAllocator allocator;
     
     // Calculate stack size (conservative estimate)
-    int stackSize = 256; // Adjust based on your needs
-    
-    // Build a map of variables to string literals for quick lookup
+    int stackSize = 512; 
     map<string, string> varToStringLabel;
     for (const auto& code : intermediateCode) {
         if (code.opcode == "computer" && code.arg2 == "computer" && isStringLiteral(code.arg1)) {
@@ -551,35 +535,20 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     // Generate labels and instructions
     for (size_t i = 0; i < intermediateCode.size(); i++) {
         const auto& code = intermediateCode[i];
-        
-        // Generate label for this line number (for jump targets)
         instructions.push_back(Instruction("L" + to_string(i) + ":", "label"));
-        
-        // Skip nop instructions but continue to next iteration
         if (code.opcode == "nop") continue;
-        
-        // Handle function labels - generate prologue
         if (code.opcode == "label" && !code.res.empty()) {
             currentFunction = code.res;
-            
-            // Check if this is a function (not just a regular label)
             Symbol* sym = lookupSymbol(currentFunction);
             if (sym && sym->symbolType && sym->symbolType->isFunction) {
-                // Reset inFunction for new function
                 inFunction = true;
                 generatePrologue(currentFunction, stackSize);
-                
-                // Save function parameters from registers to stack
                 if (sym->arguments.size() > 0) {
                     for (size_t i = 0; i < sym->arguments.size() && i < 8; i++) {
                         string paramName = sym->arguments[i]->id;
                         string argReg = "a" + to_string(i);
                         Type* paramType = sym->arguments[i]->symbolType;
-                        
-                        // Store parameter to stack
                         int offset = getStackOffset(paramName);
-                        
-                        // Use sd for pointers/references, sw for regular integers
                         if (paramType && (paramType->isPointer || paramType->isReference)) {
                             instructions.push_back(Instruction(argReg, "sd", to_string(offset) + "(sp)"));
                             // Mark this parameter as a pointer variable
@@ -592,13 +561,10 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 
                 continue;
             } else {
-                // Regular label, just add it
                 instructions.push_back(Instruction(code.res + ":", "label"));
                 continue;
             }
         }
-        
-        // Handle return - generate epilogue
         if (code.opcode == "return") {
             if (!code.res.empty()) {
                 if (isImmediate(code.res)) {
@@ -607,24 +573,17 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                     loadVariable(code.res, "a0", allocator);
                 }
             }
-            // Always generate epilogue when we see a return
             if (inFunction) {
                 generateEpilogue(stackSize);
-                // Don't set inFunction = false here, as there might be multiple return paths
             }
             continue;
         }
         
-        // Generate the actual instruction
         generateInstruction(code, allocator);
     }
-    
-    // If function ended without explicit return, add epilogue
     if (inFunction) {
         generateEpilogue(stackSize);
     }
-    
-    // Write to file
     ofstream outFile(outputFile);
     if (!outFile.is_open()) {
         cerr << "Error: Could not open output file " << outputFile << endl;
@@ -633,14 +592,11 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     
     for (const auto& instr : instructions) {
         if (instr.op == "label") {
-            // Labels don't need indentation
             outFile << instr.result << "\n";
         } else if (instr.op == ".text" || instr.op == ".data") {
-            // Directives without operands
             outFile << instr.op << "\n";
         } else if (instr.op == ".globl" || instr.op == ".byte" || instr.op == ".word" || 
                    instr.op == ".dword" || instr.op == ".space" || instr.op == ".asciz") {
-            // Directives with one operand
             if (!instr.arg1.empty()) {
                 outFile << "    " << instr.op << " " << instr.arg1 << "\n";
             } else if (!instr.result.empty()) {
@@ -649,22 +605,17 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 outFile << "    " << instr.op << "\n";
             }
         } else if (instr.op == "ret") {
-            // Return instruction
             outFile << "    ret\n";
         } else if (instr.op == "j" || instr.op == "call") {
-            // Jump and call instructions (one operand)
             outFile << "    " << instr.op << " " << instr.result << "\n";
         } else if (instr.op == "li" || instr.op == "la" || instr.op == "lw" || 
                    instr.op == "sw" || instr.op == "ld" || instr.op == "sd" ||
                    instr.op == "neg" || instr.op == "not" || instr.op == "seqz") {
-            // Two operand instructions
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << "\n";
         } else if (instr.op == "blt" || instr.op == "bgt" || instr.op == "ble" || 
                    instr.op == "bge" || instr.op == "beq" || instr.op == "bne") {
-            // Branch instructions (3 operands: reg1, reg2, label)
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << ", " << instr.arg2 << "\n";
         } else {
-            // Three operand instructions (add, sub, mul, etc.)
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << ", " << instr.arg2 << "\n";
         }
     }
