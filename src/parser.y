@@ -2125,18 +2125,18 @@ init_declarator
                 }
             }
             // Register static variables in global table
-            if ($1->isStatic) {
-                if (currentTable != globalTable) {
-                    Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
-                    globalStatic->symbolType = $1->symbolType;
-                    globalStatic->isStatic = true;
-                    globalStatic->isStaticInitialized = true;
-                    globalStatic->id = $1->mangledName;
-                    globalStatic->initialValue = "initialized";
-                } else {
-                    $1->initialValue = "initialized";
-                }
-            }
+if ($1->isStatic) {
+    if (currentTable != globalTable) {
+        Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+        globalStatic->symbolType = $1->symbolType;
+        globalStatic->isStatic = true;
+        globalStatic->isStaticInitialized = true;
+        globalStatic->id = $1->mangledName;
+        globalStatic->initialValue = ""; 
+    } else {
+        $1->initialValue = ""; 
+    }
+}
             
             $$ = $1;
         }

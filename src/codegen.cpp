@@ -22,7 +22,7 @@ bool isLibraryFunction(const string& name) {
 
 // Check if variable is global
 bool isGlobalVar(const string& varName) {
-    if (!globalTable) return false;
+    if (!globalTable || varName.empty()) return false;
     
     for (auto sym : globalTable->table) {
         if (sym->id == varName || sym->mangledName == varName) {
@@ -143,41 +143,54 @@ void storeVariable(const string& varName, const string& srcReg, RegisterAllocato
     }
 }
 
+bool isValidSymbolName(const string& name) {
+    if (name.empty()) return false;
+    if (name == "computer") return false;  // Skip placeholder names
+    
+    // First character must be letter or underscore
+    if (!isalpha(name[0]) && name[0] != '_') return false;
+    
+    // Rest can be alphanumeric or underscore
+    for (char c : name) {
+        if (!isalnum(c) && c != '_' && c != '$') return false;
+    }
+    
+    return true;
+}
+
 void generateDataSegment() {
     instructions.push_back(Instruction(".data", "label"));
-    
     if (!globalTable) return;
-    
-    // Generate global and static variables
     for (const auto& symbol : globalTable->table) {
         if (symbol->symbolType->isFunction || symbol->isTypedef || symbol->isEnumConstant) {
             continue;
         }
+        string varName = symbol->id;
+        if (varName.empty() || varName == "computer") {
+            continue;
+        }
         
-        string varName = symbol->isStatic ? symbol->mangledName : symbol->id;
         int size = symbol->symbolType->size;
-        
         instructions.push_back(Instruction(varName + ":", "label"));
+        string initValue = "0";
         
+        if (!symbol->initialValue.empty() && 
+            symbol->initialValue != "initialized" &&
+            isImmediate(symbol->initialValue)) {
+            initValue = symbol->initialValue;
+        }
         if (size == 1) {
-            string val = (symbol->isStaticInitialized && !symbol->initialValue.empty()) 
-                        ? symbol->initialValue : "0";
-            instructions.push_back(Instruction(val, ".byte"));
+            instructions.push_back(Instruction(initValue, ".byte"));
         } else if (size == 4) {
-            string val = (symbol->isStaticInitialized && !symbol->initialValue.empty()) 
-                        ? symbol->initialValue : "0";
-            instructions.push_back(Instruction(val, ".word"));
+            instructions.push_back(Instruction(initValue, ".word"));
         } else if (size == 8) {
-            string val = (symbol->isStaticInitialized && !symbol->initialValue.empty()) 
-                        ? symbol->initialValue : "0";
-            instructions.push_back(Instruction(val, ".dword"));
+            instructions.push_back(Instruction(initValue, ".dword"));
         } else {
             instructions.push_back(Instruction(to_string(size), ".space"));
         }
     }
     
-    // Collect string literals
-    set<pair<string, string>> stringLiterals; // (label, value)
+    set<pair<string, string>> stringLiterals;
     function<void(SymbolTable*)> collectStrings = [&](SymbolTable* table) {
         if (!table) return;
         
@@ -191,7 +204,10 @@ void generateDataSegment() {
                 
                 string strValue = symbol->initialValue;
                 string strLabel = "_str_" + symbol->id;
-                stringLiterals.insert({strLabel, strValue});
+                
+                if (!strLabel.empty() && !strValue.empty()) {
+                    stringLiterals.insert({strLabel, strValue});
+                }
             }
         }
         
@@ -201,10 +217,8 @@ void generateDataSegment() {
     };
     
     collectStrings(globalTable);
-    
-    // Output string literals
     for (const auto& [label, value] : stringLiterals) {
-        if (!value.empty()) {
+        if (!value.empty() && !label.empty()) {
             instructions.push_back(Instruction(label + ":", "label"));
             instructions.push_back(Instruction(value, ".asciz"));
         }
