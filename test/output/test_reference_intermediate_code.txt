@@ -1,0 +1,43 @@
+
+0: normal:
+1: normal_t$t1 = 4
+2: x = normal_t$t1
+3: y = & x
+4: normal_t$t4 = 3
+5: *y = normal_t$t4
+6: normal_t$t6 = 2
+7: normal_t$t7 = *y + normal_t$t6
+8: z = normal_t$t7
+9: normal_t$t8 = "%d %d %d\n"
+10: param normal_t$t8
+11: param x
+12: param *y
+13: param z
+14: normal_t$t9 = call printf, 4
+15: return 
+16: nop
+
+17: passByReference:
+18: passByReference_t$t2 = 5
+19: passByReference_t$t3 = *a + passByReference_t$t2
+20: *a = passByReference_t$t3
+21: return 
+22: nop
+
+23: main:
+24: main_t$t0 = call normal, 0
+25: main_t$t2 = 10
+26: val = main_t$t2
+27: main_t$t4 = & val
+28: param main_t$t4
+29: main_t$t3 = call passByReference, 1
+30: x = & val
+31: main_t$t7 = 5
+32: *x = *x + main_t$t7
+33: main_t$t8 = "%d\n"
+34: param main_t$t8
+35: param val
+36: main_t$t9 = call printf, 2
+37: main_t$t10 = 0
+38: return main_t$t10
+39: nop

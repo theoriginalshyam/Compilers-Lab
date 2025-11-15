@@ -32,12 +32,40 @@ bool isGlobalVar(const string& varName) {
     return false;
 }
 
+// Check if variable is an array
+bool isArray(const string& varName) {
+    Symbol* sym = lookupSymbol(varName);
+    return sym && sym->symbolType && sym->symbolType->isArray;
+}
+
 // Get stack offset for local variable
 int getStackOffset(const string& varName) {
     if (localVarOffsets.find(varName) != localVarOffsets.end()) {
         return localVarOffsets[varName];
     }
-    currentStackOffset += 8;
+    
+    // Check if this is an array and get its size
+    Symbol* sym = lookupSymbol(varName);
+    int varSize = 8; // Default size for non-arrays
+    
+    if (sym && sym->symbolType) {
+        if (sym->symbolType->isArray) {
+            // For arrays, use the actual size from the symbol table
+            varSize = sym->symbolType->size;
+            // Align to 8-byte boundary
+            if (varSize % 8 != 0) {
+                varSize = ((varSize / 8) + 1) * 8;
+            }
+        } else if (sym->symbolType->isPointer) {
+            varSize = 8; // Pointers are 8 bytes
+        } else if (sym->symbolType->isPrimitive) {
+            varSize = sym->symbolType->size;
+            // Align to 8-byte boundary for stack
+            if (varSize < 8) varSize = 8;
+        }
+    }
+    
+    currentStackOffset += varSize;
     localVarOffsets[varName] = currentStackOffset;
     return currentStackOffset;
 }
@@ -97,28 +125,84 @@ bool isStringLiteral(const string& str) {
 }
 
 Symbol* lookupSymbol(const string& name) {
-    if (globalTable) {
-        return globalTable->lookup(name);
-    }
-    return nullptr;
+    if (!globalTable) return nullptr;
+    
+    // First try the standard lookup which searches recursively
+    Symbol* sym = globalTable->lookup(name);
+    if (sym) return sym;
+    
+    // Also search in child scopes recursively
+    function<Symbol*(SymbolTable*)> searchInChildren = [&](SymbolTable* table) -> Symbol* {
+        if (!table) return nullptr;
+        
+        // Search in current table
+        for (auto s : table->table) {
+            if (s->id == name) return s;
+        }
+        
+        // Search in child scopes
+        for (auto child : table->childScopes) {
+            Symbol* result = searchInChildren(child);
+            if (result) return result;
+        }
+        
+        return nullptr;
+    };
+    
+    return searchInChildren(globalTable);
 }
 
 void loadVariable(const string& varName, const string& destReg, RegisterAllocator& allocator, bool isAddress = false) {
+    // Check if this is an array - arrays need their address computed, not loaded
+    Symbol* sym = lookupSymbol(varName);
+    bool varIsArray = (sym && sym->symbolType && sym->symbolType->isArray);
+    
+    // Check if the variable holds a pointer value (either by symbol type or runtime tracking)
+    bool varIsPointer = (sym && sym->symbolType && sym->symbolType->isPointer) || 
+                        (pointerVariables.find(varName) != pointerVariables.end());
+    
+    // String literal temporaries (like main_t$t11) should not be treated as arrays for loading
+    // They hold addresses to strings, not actual arrays
+    bool isStringLiteralTemp = (varName.find("$t") != string::npos && varIsArray && 
+                                sym->symbolType->baseType && 
+                                sym->symbolType->baseType->isPrimitive &&
+                                sym->symbolType->baseType->primitiveType == CHAR_T);
+    
     if (isGlobalVar(varName)) {
-        // Load global variable
-        instructions.push_back(Instruction("t6", "la", varName));
-        if (isAddress) {
-            instructions.push_back(Instruction(destReg, "ld", "0(t6)"));
+        if (varIsArray && !isStringLiteralTemp) {
+            // For arrays, just load the address directly
+            instructions.push_back(Instruction(destReg, "la", varName));
+            pointerVariables.insert(varName); // Mark array as pointer
         } else {
-            instructions.push_back(Instruction(destReg, "lw", "0(t6)"));
+            // Load global variable
+            instructions.push_back(Instruction("t6", "la", varName));
+            if (isAddress || varIsPointer) {
+                instructions.push_back(Instruction(destReg, "ld", "0(t6)"));
+            } else {
+                instructions.push_back(Instruction(destReg, "lw", "0(t6)"));
+            }
         }
     } else {
-        // Load local variable from stack
-        int offset = getStackOffset(varName);
-        if (isAddress) {
-            instructions.push_back(Instruction(destReg, "ld", to_string(offset) + "(sp)"));
+        if (varIsArray && !isStringLiteralTemp) {
+            // For local arrays, compute their base address
+            // The offset points to the END of the array, so we need to subtract the array size
+            int offset = getStackOffset(varName);
+            int arraySize = sym->symbolType->size;
+            // Align to 8-byte boundary
+            if (arraySize % 8 != 0) {
+                arraySize = ((arraySize / 8) + 1) * 8;
+            }
+            int baseOffset = offset - arraySize;
+            instructions.push_back(Instruction(destReg, "addi", "sp", to_string(baseOffset)));
+            pointerVariables.insert(varName); // Mark array as pointer
         } else {
-            instructions.push_back(Instruction(destReg, "lw", to_string(offset) + "(sp)"));
+            // Load local variable from stack (including string literal temporaries)
+            int offset = getStackOffset(varName);
+            if (isAddress || varIsPointer || isStringLiteralTemp) {
+                instructions.push_back(Instruction(destReg, "ld", to_string(offset) + "(sp)"));
+            } else {
+                instructions.push_back(Instruction(destReg, "lw", to_string(offset) + "(sp)"));
+            }
         }
     }
 }
@@ -364,7 +448,10 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             loadVariable(ptrName, ptrReg, allocator, true);
             instructions.push_back(Instruction(resReg, "lw", "0(" + ptrReg + ")"));
         } else {
-            bool srcIsPointer = (pointerVariables.find(code.arg1) != pointerVariables.end());
+            // Check if arg1 is a pointer variable or an array (arrays decay to pointers)
+            Symbol* arg1Sym = lookupSymbol(code.arg1);
+            bool arg1IsArray = (arg1Sym && arg1Sym->symbolType && arg1Sym->symbolType->isArray);
+            bool srcIsPointer = (pointerVariables.find(code.arg1) != pointerVariables.end()) || arg1IsArray;
             loadVariable(code.arg1, resReg, allocator, srcIsPointer);
             isAddr = srcIsPointer;
         }
@@ -435,6 +522,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     string resReg = "t2";
     
     // Load arg1 (handle dereference if needed)
+    bool arg1IsPointer = false;
     if (isImmediate(code.arg1)) {
         instructions.push_back(Instruction(arg1Reg, "li", code.arg1));
     } else if (code.arg1.length() > 0 && code.arg1[0] == '*') {
@@ -444,7 +532,11 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         loadVariable(ptrName, ptrReg, allocator, true); // Load pointer (use ld)
         instructions.push_back(Instruction(arg1Reg, "lw", "0(" + ptrReg + ")")); // Dereference
     } else {
-        loadVariable(code.arg1, arg1Reg, allocator);
+        // Check if arg1 is a pointer variable or an array
+        Symbol* arg1Sym = lookupSymbol(code.arg1);
+        bool arg1IsArray = (arg1Sym && arg1Sym->symbolType && arg1Sym->symbolType->isArray);
+        arg1IsPointer = (pointerVariables.find(code.arg1) != pointerVariables.end()) || arg1IsArray;
+        loadVariable(code.arg1, arg1Reg, allocator, arg1IsPointer);
     }
     
     // Handle arg2 and generate operation
@@ -508,14 +600,12 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         return;
     }
     
-    // Check if this is pointer arithmetic (pointer +/- integer)
+    // Check if this is pointer arithmetic (pointer +/- integer or array +/- integer)
     bool resultIsPointer = false;
-    if ((op == "+" || op == "-") && 
-        (code.arg1.length() == 0 || code.arg1[0] != '*') && // NOT a dereference
-        (pointerVariables.find(code.arg1) != pointerVariables.end())) {
-        // This is pointer arithmetic: ptr + offset
+    if ((op == "+" || op == "-") && arg1IsPointer) {
+        // This is pointer arithmetic: ptr + offset or array + offset
         resultIsPointer = true;
-        pointerVariables.insert(code.res);
+        pointerVariables.insert(code.res); // Mark BEFORE storeVariable
     }
     
     storeVariable(code.res, resReg, allocator, resultIsPointer);
@@ -583,6 +673,13 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
             if (!code.res.empty()) {
                 if (isImmediate(code.res)) {
                     instructions.push_back(Instruction("a0", "li", code.res));
+                } else if (code.res.length() > 0 && code.res[0] == '*') {
+                    // Handle return with dereference: return *ptr
+                    string ptrName = code.res.substr(1);
+                    string ptrReg = "t0";
+                    bool isPtr = (pointerVariables.find(ptrName) != pointerVariables.end());
+                    loadVariable(ptrName, ptrReg, allocator, isPtr);
+                    instructions.push_back(Instruction("a0", "lw", "0(" + ptrReg + ")"));
                 } else {
                     loadVariable(code.res, "a0", allocator);
                 }

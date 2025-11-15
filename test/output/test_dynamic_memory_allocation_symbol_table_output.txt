@@ -1,0 +1,32 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (13):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: main  type: int()  size: 1
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (11):
+  - id: ptr  type: int*  size: 8
+  - id: main_t$t1  type: int  size: 4  init: "8"
+  - id: main_t$t2  type: void*  size: 8
+  - id: main_t$t3  type: int*  size: 8
+  - id: *ptr  type: int  size: 4
+  - id: main_t$t5  type: int  size: 4  init: "42"
+  - id: main_t$t6  type: char[14]  size: 14  init: ""Value: %d\n""
+  - id: main_t$t7  type: int  size: 4
+  - id: main_t$t8  type: void*  size: 8
+  - id: main_t$t9  type: void  size: 0
+  - id: main_t$t10  type: int  size: 4  init: "0"
+

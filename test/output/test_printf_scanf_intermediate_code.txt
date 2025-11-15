@@ -1,0 +1,53 @@
+
+0: getValue:
+1: getValue_t$t0 = 42
+2: return getValue_t$t0
+3: nop
+
+4: main:
+5: main_t$t0 = "to check multiple args: %d %f %c %s\n"
+6: main_t$t1 = 100
+7: main_t$t2 = 2.5
+8: main_t$t3 = 'X'
+9: main_t$t4 = "hello"
+10: param main_t$t0
+11: param main_t$t1
+12: param main_t$t2
+13: param main_t$t3
+14: param main_t$t4
+15: main_t$t5 = call printf, 5
+16: main_t$t7 = 123
+17: num = main_t$t7
+18: main_t$t9 = 45.67
+19: fnum = main_t$t9
+20: main_t$t11 = 'Z'
+21: ch = main_t$t11
+22: main_t$t12 = "Variables: %d %f %c\n"
+23: param main_t$t12
+24: param num
+25: param fnum
+26: param ch
+27: main_t$t13 = call printf, 4
+28: main_t$t17 = "%d %d %d"
+29: main_t$t18 = & a
+30: main_t$t19 = & b
+31: main_t$t20 = & c
+32: param main_t$t17
+33: param main_t$t18
+34: param main_t$t19
+35: param main_t$t20
+36: main_t$t21 = call scanf, 4
+37: main_t$t22 = "You have entered: %d, %d, %d\n"
+38: param main_t$t22
+39: param a
+40: param b
+41: param c
+42: main_t$t23 = call printf, 4
+43: main_t$t24 = "Function result: %d\n"
+44: main_t$t25 = call getValue, 0
+45: param main_t$t24
+46: param main_t$t25
+47: main_t$t26 = call printf, 2
+48: main_t$t27 = 0
+49: return main_t$t27
+50: nop

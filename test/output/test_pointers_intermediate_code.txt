@@ -1,0 +1,15 @@
+
+0: main:
+1: main_t$t1 = 5
+2: a = main_t$t1
+3: main_t$t3 = & a
+4: p = main_t$t3
+5: main_t$t5 = 10
+6: *p = main_t$t5
+7: main_t$t6 = "%d\n"
+8: param main_t$t6
+9: param a
+10: main_t$t7 = call printf, 2
+11: main_t$t8 = 0
+12: return main_t$t8
+13: nop

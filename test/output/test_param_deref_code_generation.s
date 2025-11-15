@@ -1,0 +1,3 @@
+.data
+.text
+    .globl main

@@ -28,30 +28,38 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
   # but capture stdout (lexer printf) into lexout and stderr into err.
   # Use '>' to overwrite previous runs.
   "${BIN}" "$input_file" "$out" "$err" "$inter" "$lexout" "$asmout" > "$lexout" 2>> "$err" || {
-      echo "Parser returned non-zero for $input_file (see ${err})"
+      echo "  ⚠ Parser returned non-zero for $input_file (see ${err})"
       # continue to next file
   }
 
-  echo "Generated:"
-  echo "  ${out}"
-  echo "  ${err}"
-  echo "  ${lexout}"
-  echo "  ${inter}"
-  echo "  ${asmout}"
+  echo "  Generated:"
+  echo "    Symbol table: ${out}"
+  echo "    Errors: ${err}"
+  echo "    Lexer output: ${lexout}"
+  echo "    Intermediate code: ${inter}"
+  echo "    Assembly: ${asmout}"
   
   # Compile and run the .s file if it exists and is non-empty
   if [ -s "$asmout" ]; then
-    echo "Compiling assembly to RISC-V binary..."
+    echo "  Compiling assembly to RISC-V binary..."
     if riscv64-linux-gnu-gcc -static -o "$riscv_bin" "$asmout" 2>&1; then
-      echo "  ${riscv_bin}"
-      echo "Running with QEMU..."
-      if qemu-riscv64 "$riscv_bin"; then
-        echo "  Exit code: $?"
+      echo "    Binary: ${riscv_bin}"
+      echo "  Running with QEMU..."
+      set +e  # Temporarily disable exit-on-error to capture exit code
+      qemu-riscv64 "$riscv_bin"
+      exit_code=$?
+      set -e  # Re-enable exit-on-error
+      
+      # Check for segmentation fault or other serious errors
+      if [ $exit_code -eq 139 ]; then
+        echo "ERROR: Segmentation fault (exit code: $exit_code)"
+      elif [ $exit_code -ge 128 ]; then
+        echo "ERROR: Program terminated with signal (exit code: $exit_code)"
       else
-        echo "  QEMU execution failed with exit code: $?"
+        echo "SUCCESS: Program exited with code: $exit_code"
       fi
     else
-      echo "  Failed to compile ${asmout}"
+      echo "ERROR: Failed to compile ${asmout}"
     fi
   else
     echo "  Skipping execution: ${asmout} not found or empty"

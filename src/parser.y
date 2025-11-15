@@ -1363,8 +1363,8 @@ additive_expression
     | additive_expression PLUS_OP multiplicative_expression {
         $$ = new Expression();
 
-        if ($1->type->isIntInt() && $3->type->isPointer) {
-            int sz = $3->type->baseType->size;
+        if ($1->type->isIntInt() && ($3->type->isPointer || $3->type->isArray)) {
+            int sz = $3->type->isArray ? $3->type->baseType->size : $3->type->baseType->size;
             
             Type* intType = new Type();
             intType->isPrimitive = true;
@@ -1375,12 +1375,23 @@ additive_expression
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
 
-            $$->type = $3->type;
+            // Result should be pointer type, not array type
+            if ($3->type->isArray) {
+                Type* ptrType = new Type();
+                ptrType->isPrimitive = false;
+                ptrType->isPointer = true;
+                ptrType->baseType = $3->type->baseType;
+                ptrType->size = 8;
+                typeSet.insert(ptrType);
+                $$->type = ptrType;
+            } else {
+                $$->type = $3->type;
+            }
             $$->place = currentTable->generateTemp($$->type, "");
             $$->isLvalue = false;
             intermediateCode.push_back(Code($$->place->id, $3->place->id, "+", temp1->id));
-        } else if ($3->type->isIntInt() && $1->type->isPointer) {
-            int sz = $1->type->baseType->size;
+        } else if ($3->type->isIntInt() && ($1->type->isPointer || $1->type->isArray)) {
+            int sz = $1->type->isArray ? $1->type->baseType->size : $1->type->baseType->size;
             
             Type* intType = new Type();
             intType->isPrimitive = true;
@@ -1391,7 +1402,18 @@ additive_expression
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
 
-            $$->type = $1->type;
+            // Result should be pointer type, not array type
+            if ($1->type->isArray) {
+                Type* ptrType = new Type();
+                ptrType->isPrimitive = false;
+                ptrType->isPointer = true;
+                ptrType->baseType = $1->type->baseType;
+                ptrType->size = 8;
+                typeSet.insert(ptrType);
+                $$->type = ptrType;
+            } else {
+                $$->type = $1->type;
+            }
             $$->place = currentTable->generateTemp($$->type, "");
             $$->isLvalue = false;
             intermediateCode.push_back(Code($$->place->id, $1->place->id, "+", temp1->id));  
@@ -1418,8 +1440,8 @@ additive_expression
     | additive_expression MINUS_OP multiplicative_expression {
         $$ = new Expression();
 
-        if ($1->type->isIntInt() && $3->type->isPointer) {
-            int sz = $3->type->baseType->size;
+        if ($1->type->isIntInt() && ($3->type->isPointer || $3->type->isArray)) {
+            int sz = $3->type->isArray ? $3->type->baseType->size : $3->type->baseType->size;
             
             Type* intType = new Type();
             intType->isPrimitive = true;
@@ -1430,12 +1452,23 @@ additive_expression
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $1->place->id, "*", to_string(sz)));
 
-            $$->type = $3->type;
+            // Result should be pointer type, not array type
+            if ($3->type->isArray) {
+                Type* ptrType = new Type();
+                ptrType->isPrimitive = false;
+                ptrType->isPointer = true;
+                ptrType->baseType = $3->type->baseType;
+                ptrType->size = 8;
+                typeSet.insert(ptrType);
+                $$->type = ptrType;
+            } else {
+                $$->type = $3->type;
+            }
             $$->place = currentTable->generateTemp($$->type, "");
             $$->isLvalue = false;
             intermediateCode.push_back(Code($$->place->id, $3->place->id, "-", temp1->id));
-        } else if ($3->type->isIntInt() && $1->type->isPointer) {
-            int sz = $1->type->baseType->size;
+        } else if ($3->type->isIntInt() && ($1->type->isPointer || $1->type->isArray)) {
+            int sz = $1->type->isArray ? $1->type->baseType->size : $1->type->baseType->size;
             
             Type* intType = new Type();
             intType->isPrimitive = true;
@@ -1446,11 +1479,22 @@ additive_expression
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $3->place->id, "*", to_string(sz)));
 
-            $$->type = $1->type;
+            // Result should be pointer type, not array type
+            if ($1->type->isArray) {
+                Type* ptrType = new Type();
+                ptrType->isPrimitive = false;
+                ptrType->isPointer = true;
+                ptrType->baseType = $1->type->baseType;
+                ptrType->size = 8;
+                typeSet.insert(ptrType);
+                $$->type = ptrType;
+            } else {
+                $$->type = $1->type;
+            }
             $$->place = currentTable->generateTemp($$->type, "");
             $$->isLvalue = false;
             intermediateCode.push_back(Code($$->place->id, $1->place->id, "-", temp1->id));  
-        } else if ($3->type->isPointer && $1->type->isPointer) {
+        } else if (($3->type->isPointer || $3->type->isArray) && ($1->type->isPointer || $1->type->isArray)) {
             if ($1->type != $3->type) {
                 yyerror("Subtraction operator requires both pointer operands to be of same type.");
                 parse_errors++;
@@ -1465,8 +1509,9 @@ additive_expression
             Symbol* temp1 = currentTable->generateTemp(intType, "");
             intermediateCode.push_back(Code(temp1->id, $1->place->id, "-", $3->place->id));
 
+            int elemSize = $1->type->isArray ? $1->type->baseType->size : $1->type->baseType->size;
             Symbol* temp2 = currentTable->generateTemp(intType, "");
-            intermediateCode.push_back(Code(temp2->id, temp1->id, "/", to_string($1->type->baseType->size)));
+            intermediateCode.push_back(Code(temp2->id, temp1->id, "/", to_string(elemSize)));
 
             $$ = new Expression();
             $$->place = temp2;

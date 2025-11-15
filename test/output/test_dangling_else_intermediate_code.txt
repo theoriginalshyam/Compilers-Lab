@@ -1,0 +1,25 @@
+
+0: main:
+1: main_t$t2 = 1
+2: a = main_t$t2
+3: main_t$t4 = 0
+4: b = main_t$t4
+5: main_t$t5 = 0
+6: if a > main_t$t5 goto 8
+7: goto 17
+8: main_t$t6 = 0
+9: if b == main_t$t6 goto 11
+10: goto 14
+11: main_t$t7 = 1
+12: x = main_t$t7
+13: goto 17
+14: main_t$t8 = 2
+15: x = main_t$t8
+16: goto 17
+17: main_t$t9 = "%d\n"
+18: param main_t$t9
+19: param x
+20: main_t$t10 = call printf, 2
+21: main_t$t11 = 0
+22: return main_t$t11
+23: nop

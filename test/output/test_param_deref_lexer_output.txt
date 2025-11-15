@@ -1,0 +1,1 @@
+Assembly code generated successfully in test/output/test_param_deref_code_generation.s

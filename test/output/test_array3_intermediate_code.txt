@@ -1,0 +1,13 @@
+
+0: main:
+1: p = a
+2: main_t$t2 = 2
+3: main_t$t3 = main_t$t2 * 4
+4: main_t$t4 = p + main_t$t3
+5: main_t$t6 = 11
+6: *main_t$t4 = main_t$t6
+7: main_t$t7 = 2
+8: main_t$t8 = main_t$t7 * 4
+9: main_t$t9 = a + main_t$t8
+10: return *main_t$t9
+11: nop

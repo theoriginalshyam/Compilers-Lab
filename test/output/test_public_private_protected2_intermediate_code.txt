@@ -1,0 +1,21 @@
+
+0: Base__setBase:
+1: setBase_t$t0 = 1
+2: a = setBase_t$t0
+3: setBase_t$t1 = 2
+4: b = setBase_t$t1
+5: setBase_t$t2 = 3
+6: c = setBase_t$t2
+7: nop
+
+8: Derived__show:
+9: nop
+
+10: main:
+11: param d
+12: main_t$t1 = call Derived__show, 1
+13: main_t$t3 = 10
+14: d.a = main_t$t3
+15: main_t$t4 = 0
+16: return main_t$t4
+17: nop

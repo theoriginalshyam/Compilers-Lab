@@ -73,7 +73,7 @@ run-single-test: compile
 		INTER=$(OUTPUT_DIR)/$${BASE}_intermediate_code.txt; \
 		ASM=$(OUTPUT_DIR)/$${BASE}_code_generation.s; \
 		RISCV_BIN=$(OUTPUT_DIR)/$${BASE}_riscv; \
-		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2>> "$$ERR" || echo "Parser returned non-zero for $(FILE) (see $$ERR)"; \
+		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2>> "$$ERR" || echo "  ⚠ Parser returned non-zero for $(FILE) (see $$ERR)"; \
 		echo "Generated:"; \
 		echo "  $$OUT"; \
 		echo "  $$ERR"; \
@@ -81,15 +81,25 @@ run-single-test: compile
 		echo "  $$INTER"; \
 		echo "  $$ASM"; \
 		if [ -s "$$ASM" ]; then \
-            echo "Compiling assembly to RISC-V binary..."; \
-            if riscv64-linux-gnu-gcc -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
-                echo "  $$RISCV_BIN"; \
-                echo "Running with QEMU..."; \
-                qemu-riscv64 "$$RISCV_BIN" || echo "  QEMU execution failed with exit code: $$?"; \
-            else \
-                echo "  Failed to compile $$ASM"; \
-            fi; \
-        fi; \
+			echo "Compiling assembly to RISC-V binary..."; \
+			if riscv64-linux-gnu-gcc -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
+				echo "  $$RISCV_BIN"; \
+				echo "Running with QEMU..."; \
+				set +e; \
+				qemu-riscv64 "$$RISCV_BIN"; \
+				EXIT_CODE=$$?; \
+				set -e; \
+				if [ $$EXIT_CODE -eq 139 ]; then \
+					echo "ERROR: Segmentation fault (exit code: $$EXIT_CODE)"; \
+				elif [ $$EXIT_CODE -ge 128 ]; then \
+					echo "ERROR: Program terminated with signal (exit code: $$EXIT_CODE)"; \
+				else \
+					echo "SUCCESS: Program exited with code: $$EXIT_CODE"; \
+				fi; \
+			else \
+				echo "ERROR: Failed to compile $$ASM"; \
+			fi; \
+		fi; \
 	fi
 
 # Clean up

@@ -1,0 +1,39 @@
+0: Global$t13 = 100
+1: global_static = Global$t13
+
+2: function1:
+3: function1_t$t1 = 10
+4: if function1_t_func1_static_static_0_init != 0 goto 7
+5: function1_t_func1_static_static_0 = function1_t$t1
+6: function1_t_func1_static_static_0_init = 1
+7: function1_t$t3 = function1_t_func1_static_static_0
+8: function1_t_func1_static_static_0 = function1_t_func1_static_static_0 + 1
+9: nop
+
+10: main:
+11: main_t$t1 = 0
+12: i = main_t$t1
+13: main_t$t2 = 5
+14: if i < main_t$t2 goto 19
+15: goto 31
+16: main_t$t3 = i
+17: i = i + 1
+18: goto 13
+19: Block_2$t1 = 2
+20: if main_t_Block_2_count_static_1_init != 0 goto 23
+21: main_t_Block_2_count_static_1 = Block_2$t1
+22: main_t_Block_2_count_static_1_init = 1
+23: Block_2$t2 = main_t_Block_2_count_static_1
+24: main_t_Block_2_count_static_1 = main_t_Block_2_count_static_1 + 1
+25: Block_2$t3 = "%d "
+26: param Block_2$t3
+27: param main_t_Block_2_count_static_1
+28: Block_2$t4 = call printf, 2
+29: nop
+30: goto 16
+31: main_t$t4 = "\n"
+32: param main_t$t4
+33: main_t$t5 = call printf, 1
+34: main_t$t6 = 0
+35: return main_t$t6
+36: nop
