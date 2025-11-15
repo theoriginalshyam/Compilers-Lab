@@ -16,7 +16,7 @@ L2:
     lw a0, 24(sp)
 L3:
     call malloc
-    sw a0, 32(sp)
+    sd a0, 32(sp)
 L4:
     ld t0, 32(sp)
     sd t0, 40(sp)

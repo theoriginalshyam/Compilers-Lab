@@ -1,0 +1,39 @@
+
+0: test_params:
+1: test_params_t$t3 = "a=%d\n"
+2: param test_params_t$t3
+3: param a
+4: test_params_t$t4 = call printf, 2
+5: test_params_t$t5 = "*b=%d\n"
+6: param test_params_t$t5
+7: param *b
+8: test_params_t$t7 = call printf, 2
+9: test_params_t$t8 = "**c=%d\n"
+10: param test_params_t$t8
+11: param **c
+12: test_params_t$t11 = call printf, 2
+13: return 
+14: nop
+
+15: main:
+16: main_t$t1 = 10
+17: x = main_t$t1
+18: main_t$t3 = & x
+19: p = main_t$t3
+20: main_t$t5 = & p
+21: pp = main_t$t5
+22: param x
+23: param p
+24: param pp
+25: main_t$t6 = call test_params, 3
+26: main_t$t7 = "Direct: %d\n"
+27: param main_t$t7
+28: param *p
+29: main_t$t9 = call printf, 2
+30: main_t$t10 = "Double: %d\n"
+31: param main_t$t10
+32: param **pp
+33: main_t$t13 = call printf, 2
+34: main_t$t14 = 0
+35: return main_t$t14
+36: nop

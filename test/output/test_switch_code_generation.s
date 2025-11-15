@@ -63,54 +63,59 @@ L18:
     lw t0, 80(sp)
     sw t0, 24(sp)
 L19:
+    ld s0, 496(sp)
+    ld ra, 504(sp)
+    addi sp, sp, 512
+    ret
 L20:
+L21:
 main:
     addi sp, sp, -512
     sd ra, 504(sp)
     sd s0, 496(sp)
     addi s0, sp, 512
-L21:
+L22:
     li t0, 0
     sw t0, 88(sp)
-L22:
-    lw a0, 88(sp)
 L23:
+    lw a0, 88(sp)
+L24:
     call sw_demo
     sw a0, 96(sp)
-L24:
+L25:
     li t0, 2
     sw t0, 104(sp)
-L25:
-    lw a0, 104(sp)
 L26:
+    lw a0, 104(sp)
+L27:
     call sw_demo
     sw a0, 112(sp)
-L27:
+L28:
     li t0, 5
     sw t0, 120(sp)
-L28:
-    lw a0, 120(sp)
 L29:
+    lw a0, 120(sp)
+L30:
     call sw_demo
     sw a0, 128(sp)
-L30:
+L31:
     la t0, _str_main_t$t6
     sd t0, 136(sp)
-L31:
-    ld a0, 136(sp)
 L32:
+    ld a0, 136(sp)
+L33:
     call printf
     sw a0, 144(sp)
-L33:
+L34:
     li t0, 0
     sw t0, 152(sp)
-L34:
+L35:
     lw a0, 152(sp)
     ld s0, 496(sp)
     ld ra, 504(sp)
     addi sp, sp, 512
     ret
-L35:
+L36:
     ld s0, 496(sp)
     ld ra, 504(sp)
     addi sp, sp, 512

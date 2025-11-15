@@ -17,7 +17,7 @@ SymbolTable: Global
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (18):
+  Symbols (15):
   - id: file  type: void*  size: 8
   - id: main_t$t1  type: char[11]  size: 11  init: ""test.txt""
   - id: main_t$t2  type: char[4]  size: 4  init: ""w""
@@ -31,9 +31,6 @@ SymbolTable: main_t
   - id: main_t$t10  type: char[11]  size: 11  init: ""test.txt""
   - id: main_t$t11  type: char[4]  size: 4  init: ""r""
   - id: main_t$t12  type: void*  size: 8
-  - id: buffer  type: char[50]  size: 50
-  - id: main_t$t14  type: int  size: 4  init: "50"
-  - id: main_t$t15  type: char*  size: 8
-  - id: main_t$t16  type: int  size: 4
-  - id: main_t$t17  type: int  size: 4  init: "0"
+  - id: main_t$t13  type: int  size: 4
+  - id: main_t$t14  type: int  size: 4  init: "0"
 

@@ -1,6 +1,6 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (12):
+  Symbols (14):
   - id: printf  type: int(char*, ...)  size: 1
   - id: scanf  type: int(char*, ...)  size: 1
   - id: fprintf  type: int(void*, char*, ...)  size: 1
@@ -13,4 +13,41 @@ SymbolTable: Global
   - id: calloc  type: void*(int, int)  size: 1
   - id: realloc  type: void*(void*, int)  size: 1
   - id: free  type: void(void*)  size: 1
+  - id: test_params  type: void(int, int*, int**)  size: 1  args: (int, int*, int**)
+  - id: main  type: int()  size: 1
+
+SymbolTable: test_params_t
+  Parent: Global
+  Symbols (12):
+  - id: a  type: int  size: 4
+  - id: b  type: int*  size: 8
+  - id: c  type: int**  size: 8
+  - id: test_params_t$t3  type: char[9]  size: 9  init: ""a=%d\n""
+  - id: test_params_t$t4  type: int  size: 4
+  - id: test_params_t$t5  type: char[10]  size: 10  init: ""*b=%d\n""
+  - id: *b  type: int  size: 4
+  - id: test_params_t$t7  type: int  size: 4
+  - id: test_params_t$t8  type: char[11]  size: 11  init: ""**c=%d\n""
+  - id: *c  type: int*  size: 8
+  - id: **c  type: int  size: 4
+  - id: test_params_t$t11  type: int  size: 4
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (15):
+  - id: x  type: int  size: 4
+  - id: main_t$t1  type: int  size: 4  init: "10"
+  - id: p  type: int*  size: 8
+  - id: main_t$t3  type: int*  size: 8
+  - id: pp  type: int**  size: 8
+  - id: main_t$t5  type: int**  size: 8
+  - id: main_t$t6  type: void  size: 0
+  - id: main_t$t7  type: char[15]  size: 15  init: ""Direct: %d\n""
+  - id: *p  type: int  size: 4
+  - id: main_t$t9  type: int  size: 4
+  - id: main_t$t10  type: char[15]  size: 15  init: ""Double: %d\n""
+  - id: *pp  type: int*  size: 8
+  - id: **pp  type: int  size: 4
+  - id: main_t$t13  type: int  size: 4
+  - id: main_t$t14  type: int  size: 4  init: "0"
 

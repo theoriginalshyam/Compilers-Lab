@@ -24,13 +24,8 @@
 22: param main_t$t11
 23: main_t$t12 = call fopen, 2
 24: file = main_t$t12
-25: main_t$t14 = 50
-26: param buffer
-27: param main_t$t14
-28: param file
-29: main_t$t15 = call fgets, 3
-30: param file
-31: main_t$t16 = call fclose, 1
-32: main_t$t17 = 0
-33: return main_t$t17
-34: nop
+25: param file
+26: main_t$t13 = call fclose, 1
+27: main_t$t14 = 0
+28: return main_t$t14
+29: nop

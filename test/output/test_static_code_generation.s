@@ -61,94 +61,99 @@ L8:
     la t6, function1_t_func1_static_static_0
     sw t2, 0(t6)
 L9:
+    ld s0, 496(sp)
+    ld ra, 504(sp)
+    addi sp, sp, 512
+    ret
 L10:
+L11:
 main:
     addi sp, sp, -512
     sd ra, 504(sp)
     sd s0, 496(sp)
     addi s0, sp, 512
-L11:
+L12:
     li t0, 0
     sw t0, 40(sp)
-L12:
+L13:
     lw t0, 40(sp)
     sw t0, 48(sp)
-L13:
+L14:
     li t0, 5
     sw t0, 56(sp)
-L14:
+L15:
     lw t3, 48(sp)
     lw t4, 56(sp)
-    blt t3, t4, L19
-L15:
-    j L31
+    blt t3, t4, L20
 L16:
+    j L32
+L17:
     lw t0, 48(sp)
     sw t0, 64(sp)
-L17:
+L18:
     lw t0, 48(sp)
     addi t2, t0, 1
     sw t2, 48(sp)
-L18:
-    j L13
 L19:
+    j L14
+L20:
     li t0, 2
     sw t0, 72(sp)
-L20:
+L21:
     la t6, main_t_Block_2_count_static_1_init
     lw t3, 0(t6)
     li t4, 0
-    bne t3, t4, L23
-L21:
+    bne t3, t4, L24
+L22:
     lw t0, 72(sp)
     la t6, main_t_Block_2_count_static_1
     sw t0, 0(t6)
-L22:
+L23:
     li t0, 1
     la t6, main_t_Block_2_count_static_1_init
     sw t0, 0(t6)
-L23:
+L24:
     la t6, main_t_Block_2_count_static_1
     lw t0, 0(t6)
     sw t0, 80(sp)
-L24:
+L25:
     la t6, main_t_Block_2_count_static_1
     lw t0, 0(t6)
     addi t2, t0, 1
     la t6, main_t_Block_2_count_static_1
     sw t2, 0(t6)
-L25:
+L26:
     la t0, _str_Block_2$t3
     sd t0, 88(sp)
-L26:
-    ld a0, 88(sp)
 L27:
+    ld a0, 88(sp)
+L28:
     la t6, main_t_Block_2_count_static_1
     lw a1, 0(t6)
-L28:
+L29:
     call printf
     sw a0, 96(sp)
-L29:
 L30:
-    j L16
 L31:
+    j L17
+L32:
     la t0, _str_main_t$t4
     sd t0, 104(sp)
-L32:
-    ld a0, 104(sp)
 L33:
+    ld a0, 104(sp)
+L34:
     call printf
     sw a0, 112(sp)
-L34:
+L35:
     li t0, 0
     sw t0, 120(sp)
-L35:
+L36:
     lw a0, 120(sp)
     ld s0, 496(sp)
     ld ra, 504(sp)
     addi sp, sp, 512
     ret
-L36:
+L37:
     ld s0, 496(sp)
     ld ra, 504(sp)
     addi sp, sp, 512

@@ -1,6 +1,6 @@
 SymbolTable: Global
   Parent: NULL
-  Symbols (16):
+  Symbols (15):
   - id: printf  type: int(char*, ...)  size: 1
   - id: scanf  type: int(char*, ...)  size: 1
   - id: fprintf  type: int(void*, char*, ...)  size: 1
@@ -15,7 +15,6 @@ SymbolTable: Global
   - id: free  type: void(void*)  size: 1
   - id: structTypedef  type: void()  size: 1
   - id: normalTypedef  type: void()  size: 1
-  - id: inaccessibleTypedef  type: void()  size: 1
   - id: main  type: int()  size: 1
 
 SymbolTable: structTypedef_t
@@ -37,11 +36,6 @@ SymbolTable: normalTypedef_t
   - id: string  type: char*  size: 8
   - id: str  type: char*  size: 8
   - id: normalTypedef_t$t5  type: char[16]  size: 16  init: ""Hello, world!""
-
-SymbolTable: inaccessibleTypedef_t
-  Parent: Global
-  Symbols (1):
-  - id: myInt  type: int  size: 4
 
 SymbolTable: main_t
   Parent: Global

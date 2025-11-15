@@ -31,7 +31,7 @@ L4:
     ld a1, 40(sp)
 L5:
     call fopen
-    sw a0, 48(sp)
+    sd a0, 48(sp)
 L6:
     ld t0, 48(sp)
     sd t0, 56(sp)
@@ -77,37 +77,25 @@ L22:
     ld a1, 144(sp)
 L23:
     call fopen
-    sw a0, 152(sp)
+    sd a0, 152(sp)
 L24:
     ld t0, 152(sp)
     sd t0, 56(sp)
 L25:
-    li t0, 50
-    sw t0, 160(sp)
-L26:
-    addi a0, sp, 160
-L27:
-    lw a1, 160(sp)
-L28:
-    ld a2, 56(sp)
-L29:
-    call fgets
-    sw a0, 224(sp)
-L30:
     ld a0, 56(sp)
-L31:
+L26:
     call fclose
-    sw a0, 232(sp)
-L32:
+    sw a0, 160(sp)
+L27:
     li t0, 0
-    sw t0, 240(sp)
-L33:
-    lw a0, 240(sp)
+    sw t0, 168(sp)
+L28:
+    lw a0, 168(sp)
     ld s0, 496(sp)
     ld ra, 504(sp)
     addi sp, sp, 512
     ret
-L34:
+L29:
     ld s0, 496(sp)
     ld ra, 504(sp)
     addi sp, sp, 512

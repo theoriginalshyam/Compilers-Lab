@@ -18,21 +18,22 @@
 16: sw_demo_t$t3 = 1
 17: sw_demo_t$t4 = 0 - sw_demo_t$t3
 18: x = sw_demo_t$t4
-19: nop
+19: return 
+20: nop
 
-20: main:
-21: main_t$t0 = 0
-22: param main_t$t0
-23: main_t$t1 = call sw_demo, 1
-24: main_t$t2 = 2
-25: param main_t$t2
-26: main_t$t3 = call sw_demo, 1
-27: main_t$t4 = 5
-28: param main_t$t4
-29: main_t$t5 = call sw_demo, 1
-30: main_t$t6 = "\n"
-31: param main_t$t6
-32: main_t$t7 = call printf, 1
-33: main_t$t8 = 0
-34: return main_t$t8
-35: nop
+21: main:
+22: main_t$t0 = 0
+23: param main_t$t0
+24: main_t$t1 = call sw_demo, 1
+25: main_t$t2 = 2
+26: param main_t$t2
+27: main_t$t3 = call sw_demo, 1
+28: main_t$t4 = 5
+29: param main_t$t4
+30: main_t$t5 = call sw_demo, 1
+31: main_t$t6 = "\n"
+32: param main_t$t6
+33: main_t$t7 = call printf, 1
+34: main_t$t8 = 0
+35: return main_t$t8
+36: nop

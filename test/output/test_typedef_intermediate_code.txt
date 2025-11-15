@@ -4,16 +4,15 @@
 2: p1.x = structTypedef_t$t3
 3: structTypedef_t$t5 = 20
 4: p1.y = structTypedef_t$t5
-5: nop
+5: return 
+6: nop
 
-6: normalTypedef:
-7: normalTypedef_t$t2 = 5
-8: a = normalTypedef_t$t2
-9: normalTypedef_t$t5 = "Hello, world!"
-10: str = normalTypedef_t$t5
-11: nop
-
-12: inaccessibleTypedef:
+7: normalTypedef:
+8: normalTypedef_t$t2 = 5
+9: a = normalTypedef_t$t2
+10: normalTypedef_t$t5 = "Hello, world!"
+11: str = normalTypedef_t$t5
+12: return 
 13: nop
 
 14: main:

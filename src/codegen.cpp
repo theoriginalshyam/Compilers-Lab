@@ -15,9 +15,33 @@ bool isLibraryFunction(const string& name) {
         "printf", "scanf", "malloc", "free", "strlen", 
         "strcpy", "strcmp", "memcpy", "exit", "fopen", 
         "fclose", "fprintf", "fscanf", "getchar", "putchar",
-        "memset", "calloc", "realloc", "strcat", "strncpy"
+        "memset", "calloc", "realloc", "strcat", "strncpy",
+        "fputs", "fgets", "fwrite", "fread"
     };
     return libFuncs.find(name) != libFuncs.end();
+}
+
+// Check if function returns a pointer
+bool functionReturnsPointer(const string& funcName) {
+    static set<string> ptrReturnFuncs = {
+        "malloc", "calloc", "realloc", "fopen", "strcpy", "strcat", "strncpy"
+    };
+    return ptrReturnFuncs.find(funcName) != ptrReturnFuncs.end();
+}
+
+// Get parameter order for specific library functions
+vector<string> getCorrectParameterOrder(const string& funcName, const vector<string>& params) {
+    if (funcName == "fputs" && params.size() == 2) {
+        // fputs(string, file) - string first, file second
+        return {params[0], params[1]};
+    } else if (funcName == "fprintf" && params.size() >= 2) {
+        // fprintf(file, format, ...) - file first, format second, then args
+        return params;
+    } else if (funcName == "fgets" && params.size() == 3) {
+        // fgets(buffer, size, file) - buffer first, size second, file third
+        return params;
+    }
+    return params; // Default: keep original order
 }
 
 // Check if variable is global
@@ -424,8 +448,20 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         
         // Reset param count after call
         currentParamCount = 0;
+        
+        // Store return value if there's a result variable
         if (!code.res.empty()) {
-            storeVariable(code.res, "a0", allocator, false);
+            // Check if function returns a pointer
+            bool returnsPointer = functionReturnsPointer(funcName);
+            if (returnsPointer) {
+                // Store as pointer (64-bit)
+                storeVariable(code.res, "a0", allocator, true);
+                // Mark variable as containing a pointer
+                pointerVariables.insert(code.res);
+            } else {
+                // Store as regular value (32-bit)
+                storeVariable(code.res, "a0", allocator, false);
+            }
         }
         return;
     }
