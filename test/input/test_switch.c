@@ -13,6 +13,7 @@ void sw_demo(int x) {
         default: // brace is not needed here
             x = -1;
     }
+    return;
     // printf("%d ", x);
 }
 

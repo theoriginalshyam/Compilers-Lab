@@ -6,6 +6,7 @@ void function1() {
     int local_var;
     
     func1_static++;
+    return;
 }
 
 int main() {

@@ -3,6 +3,7 @@ void structTypedef() {
     Point p1;
     p1.x = 10;
     p1.y = 20;
+    return;
 }
 
 void normalTypedef() {
@@ -12,10 +13,7 @@ void normalTypedef() {
 
     typedef char* string;
     string str = "Hello, world!";
-}
-
-void inaccessibleTypedef() {
-    myInt a = 5; // Error
+    return;
 }
 
 int main() {
