@@ -73,18 +73,19 @@ run-single-test: compile
 		INTER=$(OUTPUT_DIR)/$${BASE}_intermediate_code.txt; \
 		ASM=$(OUTPUT_DIR)/$${BASE}_code_generation.s; \
 		RISCV_BIN=$(OUTPUT_DIR)/$${BASE}_riscv; \
-		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2>> "$$ERR" || echo "  ⚠ Parser returned non-zero for $(FILE) (see $$ERR)"; \
-		echo "Generated:"; \
-		echo "  $$OUT"; \
-		echo "  $$ERR"; \
-		echo "  $$LEXOUT"; \
-		echo "  $$INTER"; \
-		echo "  $$ASM"; \
+		echo "Processing: $$BASE"; \
+		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2> "$$ERR" || echo "  ⚠ Parser returned non-zero for $(FILE) (see $$ERR)"; \
+		echo "  Generated:"; \
+		echo "    Symbol table: $$OUT"; \
+		echo "    Errors: $$ERR"; \
+		echo "    Lexer output: $$LEXOUT"; \
+		echo "    Intermediate code: $$INTER"; \
+		echo "    Assembly: $$ASM"; \
 		if [ -s "$$ASM" ]; then \
-			echo "Compiling assembly to RISC-V binary..."; \
+			echo "  Compiling assembly to RISC-V binary..."; \
 			if riscv64-linux-gnu-gcc -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
-				echo "  $$RISCV_BIN"; \
-				echo "Running with QEMU..."; \
+				echo "    Binary: $$RISCV_BIN"; \
+				echo "  Running with QEMU..."; \
 				set +e; \
 				qemu-riscv64 "$$RISCV_BIN"; \
 				EXIT_CODE=$$?; \
@@ -99,7 +100,10 @@ run-single-test: compile
 			else \
 				echo "ERROR: Failed to compile $$ASM"; \
 			fi; \
+		else \
+			echo "  Skipping execution: $$ASM not found or empty"; \
 		fi; \
+		echo; \
 	fi
 
 # Clean up
