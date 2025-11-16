@@ -7,7 +7,7 @@ int f(int x){
 }
 
 int main() {
-    int y = f(3);
+    int y = f(8);
     printf("Factorial: %d\n", y);
     return 0;
 }

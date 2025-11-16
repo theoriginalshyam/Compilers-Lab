@@ -680,13 +680,33 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
         if (code.opcode == "label" && !code.res.empty()) {
             currentFunction = code.res;
             Symbol* sym = lookupSymbol(currentFunction);
+            bool isMethod = false;
+            
+            // If not found, it might be a method with name ClassName__methodName
+            // Try to extract the method name
+            if (!sym && currentFunction.find("__") != string::npos) {
+                size_t pos = currentFunction.find("__");
+                string methodName = currentFunction.substr(pos + 2);
+                sym = lookupSymbol(methodName);
+                isMethod = (sym != nullptr);  // If we found it this way, it's a method
+            }
+            
             if (sym && sym->symbolType && sym->symbolType->isFunction) {
                 inFunction = true;
+                
+                // CRITICAL FIX: Reset stack allocation for each function
+                localVarOffsets.clear();
+                currentStackOffset = 16;  // Reserve space for ra and s0
+                
                 generatePrologue(currentFunction, stackSize);
+                
+                // For methods, a0 is the 'this' pointer, so method parameters start at a1
+                int paramStartReg = isMethod ? 1 : 0;
+                
                 if (sym->arguments.size() > 0) {
-                    for (size_t i = 0; i < sym->arguments.size() && i < 8; i++) {
+                    for (size_t i = 0; i < sym->arguments.size() && (i + paramStartReg) < 8; i++) {
                         string paramName = sym->arguments[i]->id;
-                        string argReg = "a" + to_string(i);
+                        string argReg = "a" + to_string(i + paramStartReg);
                         Type* paramType = sym->arguments[i]->symbolType;
                         int offset = getStackOffset(paramName);
                         if (paramType && (paramType->isPointer || paramType->isReference)) {

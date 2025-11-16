@@ -774,7 +774,10 @@ postfix_expression
                     }
                 }
                 
-                // Emit parameters in forward order
+                // Pass 'this' pointer FIRST (for correct RISC-V calling convention)
+                intermediateCode.push_back(Code($1->objectExpr->place->id, "", "param", ""));
+                
+                // Emit method parameters in forward order AFTER 'this'
                 for (int i = 0; i < providedArgs; i++) {
                     Type* paramType = (i < fixedParams) ? ($1->type->argTypes)[i] : nullptr;
                     if (paramType && paramType->isReference) {
@@ -785,9 +788,6 @@ postfix_expression
                         intermediateCode.push_back(Code((*$3)[i]->place->id, "", "param", ""));
                     }
                 }
-                
-                // Pass 'this' pointer first
-                intermediateCode.push_back(Code($1->objectExpr->place->id, "", "param", ""));
                 
                 // Call the method
                 string methodLabel = $1->objectExpr->type->className + "__" + $1->methodName;
