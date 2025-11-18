@@ -8,11 +8,13 @@ public:
     {
         x = a;
         y = b;
+        return;
     }
 
     void print()
     {
         // printf("%d %d\n", x, y);
+        return;
     }
 }
 

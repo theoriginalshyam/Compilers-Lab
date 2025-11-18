@@ -76,9 +76,9 @@ int getStackOffset(const string& varName) {
         if (sym->symbolType->isArray) {
             // For arrays, use the actual size from the symbol table
             varSize = sym->symbolType->size;
-            // Align to 8-byte boundary
-            if (varSize % 8 != 0) {
-                varSize = ((varSize / 8) + 1) * 8;
+            // Align to 16-byte boundary for better performance
+            if (varSize % 16 != 0) {
+                varSize = ((varSize / 16) + 1) * 16;
             }
         } else if (sym->symbolType->isPointer) {
             varSize = 8; // Pointers are 8 bytes
@@ -93,6 +93,7 @@ int getStackOffset(const string& varName) {
     localVarOffsets[varName] = currentStackOffset;
     return currentStackOffset;
 }
+
 
 // Register Allocator Implementation
 string RegisterAllocator::allocateRegister(const string& var) {
@@ -177,16 +178,12 @@ Symbol* lookupSymbol(const string& name) {
 }
 
 void loadVariable(const string& varName, const string& destReg, RegisterAllocator& allocator, bool isAddress = false) {
-    // Check if this is an array - arrays need their address computed, not loaded
     Symbol* sym = lookupSymbol(varName);
     bool varIsArray = (sym && sym->symbolType && sym->symbolType->isArray);
     
-    // Check if the variable holds a pointer value (either by symbol type or runtime tracking)
     bool varIsPointer = (sym && sym->symbolType && sym->symbolType->isPointer) || 
                         (pointerVariables.find(varName) != pointerVariables.end());
     
-    // String literal temporaries (like main_t$t11) should not be treated as arrays for loading
-    // They hold addresses to strings, not actual arrays
     bool isStringLiteralTemp = (varName.find("$t") != string::npos && varIsArray && 
                                 sym->symbolType->baseType && 
                                 sym->symbolType->baseType->isPrimitive &&
@@ -194,11 +191,9 @@ void loadVariable(const string& varName, const string& destReg, RegisterAllocato
     
     if (isGlobalVar(varName)) {
         if (varIsArray && !isStringLiteralTemp) {
-            // For arrays, just load the address directly
             instructions.push_back(Instruction(destReg, "la", varName));
-            pointerVariables.insert(varName); // Mark array as pointer
+            pointerVariables.insert(varName);
         } else {
-            // Load global variable
             instructions.push_back(Instruction("t6", "la", varName));
             if (isAddress || varIsPointer) {
                 instructions.push_back(Instruction(destReg, "ld", "0(t6)"));
@@ -208,17 +203,18 @@ void loadVariable(const string& varName, const string& destReg, RegisterAllocato
         }
     } else {
         if (varIsArray && !isStringLiteralTemp) {
-            // For local arrays, compute their base address
-            // The offset points to the END of the array, so we need to subtract the array size
-            int offset = getStackOffset(varName);
+            // FIXED: For local arrays, the offset in localVarOffsets points to 
+            // the END of the array (high address). We need to compute the START.
+            int offsetEnd = getStackOffset(varName);
             int arraySize = sym->symbolType->size;
-            // Align to 8-byte boundary
-            if (arraySize % 8 != 0) {
-                arraySize = ((arraySize / 8) + 1) * 8;
+            // Align to 16-byte boundary
+            if (arraySize % 16 != 0) {
+                arraySize = ((arraySize / 16) + 1) * 16;
             }
-            int baseOffset = offset - arraySize;
+            // The base address is: sp + (offsetEnd - arraySize)
+            int baseOffset = offsetEnd - arraySize;
             instructions.push_back(Instruction(destReg, "addi", "sp", to_string(baseOffset)));
-            pointerVariables.insert(varName); // Mark array as pointer
+            pointerVariables.insert(varName);
         } else {
             // Load local variable from stack (including string literal temporaries)
             int offset = getStackOffset(varName);
@@ -647,71 +643,201 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     storeVariable(code.res, resReg, allocator, resultIsPointer);
 }
 
+void preallocateLocalVariables(const string& funcName) {
+    Symbol* funcSym = lookupSymbol(funcName);
+    if (!funcSym || !funcSym->symbolType || !funcSym->symbolType->isFunction) {
+        return;
+    }
+    
+    SymbolTable* funcScope = nullptr;
+    function<SymbolTable*(SymbolTable*, const string&)> findScope = 
+        [&](SymbolTable* table, const string& name) -> SymbolTable* {
+        if (!table) return nullptr;
+        
+        for (auto sym : table->table) {
+            if (sym->id == name && sym->symbolType && sym->symbolType->isFunction) {
+                for (auto child : table->childScopes) {
+                    return child;
+                }
+            }
+        }
+        
+        for (auto child : table->childScopes) {
+            SymbolTable* result = findScope(child, name);
+            if (result) return result;
+        }
+        
+        return nullptr;
+    };
+    
+    funcScope = findScope(globalTable, funcName);
+    if (!funcScope) return;
+    
+    struct VarInfo {
+        string name;
+        int size;
+        bool isArray;
+        bool isPointer;
+    };
+    
+    vector<VarInfo> varsToAllocate;
+    
+    for (auto sym : funcScope->table) {
+        // Skip function parameters
+        bool isParameter = false;
+        for (auto param : funcSym->arguments) {
+            if (param->id == sym->id) {
+                isParameter = true;
+                break;
+            }
+        }
+        if (isParameter) continue;
+        
+        if (sym->id.find("$t") != string::npos) continue;
+        if (sym->isTypedef || (sym->symbolType && sym->symbolType->isFunction)) continue;
+        
+        VarInfo info;
+        info.name = sym->id;
+        info.isArray = sym->symbolType && sym->symbolType->isArray;
+        info.isPointer = sym->symbolType && sym->symbolType->isPointer;
+        
+        if (info.isArray) {
+            info.size = sym->symbolType->size;
+            // FIXED: Align to 16-byte boundary for better performance and correctness
+            if (info.size % 16 != 0) {
+                info.size = ((info.size / 16) + 1) * 16;
+            }
+        } else if (info.isPointer) {
+            info.size = 8;
+        } else if (sym->symbolType && sym->symbolType->isPrimitive) {
+            info.size = sym->symbolType->size;
+            if (info.size < 8) info.size = 8;
+        } else {
+            info.size = 8;
+        }
+        
+        varsToAllocate.push_back(info);
+    }
+    
+    // Sort: arrays first (largest to smallest), then pointers, then primitives
+    sort(varsToAllocate.begin(), varsToAllocate.end(), 
+         [](const VarInfo& a, const VarInfo& b) {
+             if (a.isArray != b.isArray) return a.isArray > b.isArray;
+             return a.size > b.size;
+         });
+    
+    for (const auto& var : varsToAllocate) {
+        if (localVarOffsets.find(var.name) == localVarOffsets.end()) {
+            currentStackOffset += var.size;
+            localVarOffsets[var.name] = currentStackOffset;
+        }
+    }
+}
+
 void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
     instructions.clear();
     localVarOffsets.clear();
-    currentStackOffset = 16; 
+    currentStackOffset = 16;  // Reserve for ra and s0
     currentParamCount = 0;
-    pointerVariables.clear(); 
+    pointerVariables.clear();
     
     generateDataSegment();
     generateTextSegment();
     
     RegisterAllocator allocator;
     
-    // Calculate stack size (conservative estimate)
-    int stackSize = 512; 
     map<string, string> varToStringLabel;
     for (const auto& code : intermediateCode) {
         if (code.opcode == "computer" && code.arg2 == "computer" && isStringLiteral(code.arg1)) {
-            // This is a string literal assignment like: Block_1$t1 = "%d "
             varToStringLabel[code.res] = "_str_" + code.res;
         }
     }
     
     string currentFunction = "";
     bool inFunction = false;
+    int stackSize = 0;
     
-    // Generate labels and instructions
     for (size_t i = 0; i < intermediateCode.size(); i++) {
         const auto& code = intermediateCode[i];
         instructions.push_back(Instruction("L" + to_string(i) + ":", "label"));
+        
         if (code.opcode == "nop") continue;
+        
         if (code.opcode == "label" && !code.res.empty()) {
             currentFunction = code.res;
             Symbol* sym = lookupSymbol(currentFunction);
             bool isMethod = false;
             
-            // If not found, it might be a method with name ClassName__methodName
-            // Try to extract the method name
             if (!sym && currentFunction.find("__") != string::npos) {
                 size_t pos = currentFunction.find("__");
                 string methodName = currentFunction.substr(pos + 2);
                 sym = lookupSymbol(methodName);
-                isMethod = (sym != nullptr);  // If we found it this way, it's a method
+                isMethod = (sym != nullptr);
             }
             
             if (sym && sym->symbolType && sym->symbolType->isFunction) {
                 inFunction = true;
-                
-                // CRITICAL FIX: Reset stack allocation for each function
                 localVarOffsets.clear();
                 currentStackOffset = 16;  // Reserve space for ra and s0
                 
+                // Preallocate all local variables (including large arrays)
+                preallocateLocalVariables(currentFunction);
+                
+                // Count temporaries
+                int tempCount = 0;
+                set<string> uniqueTemps;
+                for (size_t j = i + 1; j < intermediateCode.size(); j++) {
+                    const auto& futureCode = intermediateCode[j];
+                    
+                    if (futureCode.opcode == "label" && !futureCode.res.empty()) {
+                        Symbol* nextSym = lookupSymbol(futureCode.res);
+                        if (nextSym && nextSym->symbolType && nextSym->symbolType->isFunction) {
+                            break;
+                        }
+                    }
+                    
+                    if (!futureCode.res.empty() && futureCode.res.find("$t") != string::npos) {
+                        uniqueTemps.insert(futureCode.res);
+                    }
+                    if (!futureCode.arg1.empty() && futureCode.arg1.find("$t") != string::npos) {
+                        uniqueTemps.insert(futureCode.arg1);
+                    }
+                    if (!futureCode.arg2.empty() && futureCode.arg2.find("$t") != string::npos) {
+                        uniqueTemps.insert(futureCode.arg2);
+                    }
+                }
+                
+                // FIXED: Calculate proper stack size
+                // Stack layout (from low to high addresses):
+                // [local vars + arrays] [temporaries] [padding] [s0] [ra]
+                int localVarsSize = currentStackOffset - 16;  // Exclude ra and s0
+                int tempsSize = uniqueTemps.size() * 8 + 64;  // Extra padding
+                stackSize = 16 + localVarsSize + tempsSize;  // ra, s0, locals, temps
+                
+                // Align to 16-byte boundary (RISC-V calling convention)
+                if (stackSize % 16 != 0) {
+                    stackSize = ((stackSize / 16) + 1) * 16;
+                }
+                
+                cerr << "Function " << currentFunction << ":" << endl;
+                cerr << "  - Local variables size: " << localVarsSize << " bytes" << endl;
+                cerr << "  - Temporaries: " << uniqueTemps.size() << " (" << tempsSize << " bytes)" << endl;
+                cerr << "  - Total stack size: " << stackSize << " bytes" << endl;
+                
                 generatePrologue(currentFunction, stackSize);
                 
-                // For methods, a0 is the 'this' pointer, so method parameters start at a1
+                // Handle parameters
                 int paramStartReg = isMethod ? 1 : 0;
                 
                 if (sym->arguments.size() > 0) {
-                    for (size_t i = 0; i < sym->arguments.size() && (i + paramStartReg) < 8; i++) {
-                        string paramName = sym->arguments[i]->id;
-                        string argReg = "a" + to_string(i + paramStartReg);
-                        Type* paramType = sym->arguments[i]->symbolType;
+                    for (size_t idx = 0; idx < sym->arguments.size() && (idx + paramStartReg) < 8; idx++) {
+                        string paramName = sym->arguments[idx]->id;
+                        string argReg = "a" + to_string(idx + paramStartReg);
+                        Type* paramType = sym->arguments[idx]->symbolType;
                         int offset = getStackOffset(paramName);
+                        
                         if (paramType && (paramType->isPointer || paramType->isReference)) {
                             instructions.push_back(Instruction(argReg, "sd", to_string(offset) + "(sp)"));
-                            // Mark this parameter as a pointer variable
                             pointerVariables.insert(paramName);
                         } else {
                             instructions.push_back(Instruction(argReg, "sw", to_string(offset) + "(sp)"));
@@ -725,12 +851,12 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 continue;
             }
         }
+        
         if (code.opcode == "return") {
             if (!code.res.empty()) {
                 if (isImmediate(code.res)) {
                     instructions.push_back(Instruction("a0", "li", code.res));
                 } else if (code.res.length() > 0 && code.res[0] == '*') {
-                    // Handle return with dereference: return *ptr
                     string ptrName = code.res.substr(1);
                     string ptrReg = "t0";
                     bool isPtr = (pointerVariables.find(ptrName) != pointerVariables.end());
@@ -748,9 +874,12 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
         
         generateInstruction(code, allocator);
     }
+    
     if (inFunction) {
         generateEpilogue(stackSize);
     }
+    
+    // Write to file (rest of the code remains the same)
     ofstream outFile(outputFile);
     if (!outFile.is_open()) {
         cerr << "Error: Could not open output file " << outputFile << endl;
@@ -786,7 +915,7 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
             outFile << "    " << instr.op << " " << instr.result << ", " << instr.arg1 << ", " << instr.arg2 << "\n";
         }
     }
-    outFile.close();
     
+    outFile.close();
     cout << "Assembly code generated successfully in " << outputFile << endl;
 }
