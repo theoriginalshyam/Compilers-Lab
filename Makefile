@@ -82,6 +82,12 @@ run-single-test: compile
 		echo "    Lexer output: $$LEXOUT"; \
 		echo "    Intermediate code: $$INTER"; \
 		echo "    Assembly: $$ASM"; \
+		if [ -s "$$ERR" ]; then \
+			echo "  ⚠ ERRORS FOUND:"; \
+			echo "  ----------------------------------------"; \
+			cat "$$ERR" | sed 's/^/  | /'; \
+			echo "  ----------------------------------------"; \
+		fi; \
 		if [ -s "$$ASM" ]; then \
 			echo "  Compiling assembly to RISC-V binary..."; \
 			if riscv64-linux-gnu-gcc -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \

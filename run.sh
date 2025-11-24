@@ -40,6 +40,14 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
   echo "    Intermediate code: ${inter}"
   echo "    Assembly: ${asmout}"
   
+  # Print error file contents if it exists and is non-empty
+  if [ -s "$err" ]; then
+    echo "  ⚠ ERRORS FOUND:"
+    echo "  ----------------------------------------"
+    cat "$err" | sed 's/^/  | /'
+    echo "  ----------------------------------------"
+  fi
+  
   # Compile and run the .s file if it exists and is non-empty
   if [ -s "$asmout" ]; then
     echo "  Compiling assembly to RISC-V binary..."

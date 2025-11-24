@@ -1,8 +1,0 @@
-Function function1:
-  - Local variables size: 16 bytes
-  - Temporaries: 2 (80 bytes)
-  - Total stack size: 112 bytes
-Function main:
-  - Local variables size: 16 bytes
-  - Temporaries: 10 (144 bytes)
-  - Total stack size: 176 bytes

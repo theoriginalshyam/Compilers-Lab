@@ -1197,7 +1197,7 @@ unary_expression
             $$->type = tempType;
             $$->isLvalue = false;
         } else if (std::string($1) == "*") {
-            if (!($2->type->isPointer)) {
+            if (!($2->type->isPointer || $2->type->isArray)) {
             yyerror("Dereference operator requires pointer type.");
             parse_errors++;
             }

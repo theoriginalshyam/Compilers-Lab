@@ -819,10 +819,10 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                     stackSize = ((stackSize / 16) + 1) * 16;
                 }
                 
-                cerr << "Function " << currentFunction << ":" << endl;
-                cerr << "  - Local variables size: " << localVarsSize << " bytes" << endl;
-                cerr << "  - Temporaries: " << uniqueTemps.size() << " (" << tempsSize << " bytes)" << endl;
-                cerr << "  - Total stack size: " << stackSize << " bytes" << endl;
+                // cerr << "Function " << currentFunction << ":" << endl;
+                // cerr << "  - Local variables size: " << localVarsSize << " bytes" << endl;
+                // cerr << "  - Temporaries: " << uniqueTemps.size() << " (" << tempsSize << " bytes)" << endl;
+                // cerr << "  - Total stack size: " << stackSize << " bytes" << endl;
                 
                 generatePrologue(currentFunction, stackSize);
                 

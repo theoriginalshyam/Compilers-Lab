@@ -1,8 +1,0 @@
-Function multidimensional_pointer:
-  - Local variables size: 56 bytes
-  - Temporaries: 1 (72 bytes)
-  - Total stack size: 144 bytes
-Function main:
-  - Local variables size: 56 bytes
-  - Temporaries: 2 (80 bytes)
-  - Total stack size: 160 bytes
