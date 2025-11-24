@@ -12,5 +12,7 @@ int main() {
         x = 0;
     }
 
+    printf("x = %d\n", x);
+
     return 0;
 }

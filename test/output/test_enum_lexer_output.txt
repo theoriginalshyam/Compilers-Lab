@@ -59,6 +59,13 @@
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;
 [TOKEN] RIGHT_BRACE          | }
+[TOKEN] IDENTIFIER           | printf
+[TOKEN] LEFT_PAREN           | (
+[TOKEN] STRING_LITERAL       | "x = %d\n"
+[TOKEN] COMMA                | ,
+[TOKEN] IDENTIFIER           | x
+[TOKEN] RIGHT_PAREN          | )
+[TOKEN] SEMICOLON            | ;
 [TOKEN] KEYWORD_RETURN       | return
 [TOKEN] NUMBER_INT           | 0
 [TOKEN] SEMICOLON            | ;

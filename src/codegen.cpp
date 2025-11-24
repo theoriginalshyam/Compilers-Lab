@@ -266,7 +266,7 @@ void generateDataSegment() {
     instructions.push_back(Instruction(".data", "label"));
     if (!globalTable) return;
     for (const auto& symbol : globalTable->table) {
-        if (symbol->symbolType->isFunction || symbol->isTypedef || symbol->isEnumConstant) {
+        if (symbol->symbolType->isFunction || symbol->isTypedef) {
             continue;
         }
         string varName = symbol->id;

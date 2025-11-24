@@ -13,21 +13,23 @@ SymbolTable: Global
   - id: calloc  type: void*(int, int)  size: 1
   - id: realloc  type: void*(void*, int)  size: 1
   - id: free  type: void(void*)  size: 1
-  - id: CIRCLE  type: int  size: 4
-  - id: SQUARE  type: int  size: 4
-  - id: TRIANGLE  type: int  size: 4
-  - id: RED  type: int  size: 4
-  - id: GREEN  type: int  size: 4
-  - id: BLUE  type: int  size: 4
+  - id: CIRCLE  type: int  size: 4  init: "0"
+  - id: SQUARE  type: int  size: 4  init: "1"
+  - id: TRIANGLE  type: int  size: 4  init: "2"
+  - id: RED  type: int  size: 4  init: "1"
+  - id: GREEN  type: int  size: 4  init: "2"
+  - id: BLUE  type: int  size: 4  init: "3"
   - id: main  type: int()  size: 1
 
 SymbolTable: main_t
   Parent: Global
-  Symbols (4):
+  Symbols (6):
   - id: s  type: int  size: 4
   - id: c  type: int  size: 4
   - id: x  type: int  size: 4
-  - id: main_t$t3  type: int  size: 4  init: "0"
+  - id: main_t$t3  type: char[11]  size: 11  init: ""x = %d\n""
+  - id: main_t$t4  type: int  size: 4
+  - id: main_t$t5  type: int  size: 4  init: "0"
 
 SymbolTable: Block_1
   Parent: main_t

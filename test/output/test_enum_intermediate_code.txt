@@ -17,6 +17,10 @@
 15: Block_2$t0 = 0
 16: x = Block_2$t0
 17: nop
-18: main_t$t3 = 0
-19: return main_t$t3
-20: nop
+18: main_t$t3 = "x = %d\n"
+19: param main_t$t3
+20: param x
+21: main_t$t4 = call printf, 2
+22: main_t$t5 = 0
+23: return main_t$t5
+24: nop

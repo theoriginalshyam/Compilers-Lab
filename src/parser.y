@@ -2813,6 +2813,7 @@ enumerator
         enumConst->symbolType = intType;
         enumConst->isEnumConstant = true;
         enumConst->enumValue = currentEnumValue;
+        if (currentTable == globalTable) enumConst->initialValue = to_string(enumConst->enumValue);
         intermediateCode.push_back(Code(enumConst->id, to_string(currentEnumValue)));
         currentEnumValue++; 
     }
@@ -2832,6 +2833,7 @@ enumerator
         enumConst->symbolType = intType;
         enumConst->isEnumConstant = true;
         enumConst->enumValue = explicitValue;
+        if (currentTable == globalTable) enumConst->initialValue = to_string(enumConst->enumValue);
         intermediateCode.push_back(Code(enumConst->id, to_string(explicitValue)));
         currentEnumValue = explicitValue + 1; 
     }

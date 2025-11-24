@@ -1,4 +1,18 @@
 .data
+CIRCLE:
+    .word 0
+SQUARE:
+    .word 1
+TRIANGLE:
+    .word 2
+RED:
+    .word 1
+GREEN:
+    .word 2
+BLUE:
+    .word 3
+_str_main_t$t3:
+    .asciz "x = %d\n"
 .text
     .globl main
 L0:
@@ -27,10 +41,10 @@ L5:
     sw t0, 0(t6)
 L6:
 main:
-    addi sp, sp, -128
-    sd ra, 120(sp)
-    sd s0, 112(sp)
-    addi s0, sp, 128
+    addi sp, sp, -144
+    sd ra, 136(sp)
+    sd s0, 128(sp)
+    addi s0, sp, 144
 L7:
     la t6, CIRCLE
     lw t0, 0(t6)
@@ -62,16 +76,26 @@ L16:
     sw t0, 40(sp)
 L17:
 L18:
-    li t0, 0
-    sw t0, 64(sp)
+    la t0, _str_main_t$t3
+    sd t0, 72(sp)
 L19:
-    lw a0, 64(sp)
-    ld s0, 112(sp)
-    ld ra, 120(sp)
-    addi sp, sp, 128
-    ret
+    ld a0, 72(sp)
 L20:
-    ld s0, 112(sp)
-    ld ra, 120(sp)
-    addi sp, sp, 128
+    lw a1, 40(sp)
+L21:
+    call printf
+    sw a0, 80(sp)
+L22:
+    li t0, 0
+    sw t0, 88(sp)
+L23:
+    lw a0, 88(sp)
+    ld s0, 128(sp)
+    ld ra, 136(sp)
+    addi sp, sp, 144
+    ret
+L24:
+    ld s0, 128(sp)
+    ld ra, 136(sp)
+    addi sp, sp, 144
     ret
