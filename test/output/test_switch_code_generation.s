@@ -9,59 +9,59 @@ sw_demo:
     sd ra, 136(sp)
     sd s0, 128(sp)
     addi s0, sp, 144
-    sw a0, 24(sp)
+    sw a0, 80(sp)
 L1:
     li t0, 0
-    sw t0, 32(sp)
+    sw t0, 48(sp)
 L2:
-    lw t3, 24(sp)
-    lw t4, 32(sp)
+    lw t3, 80(sp)
+    lw t4, 48(sp)
     beq t3, t4, L4
 L3:
     j L8
 L4:
     li t0, 100
-    sw t0, 40(sp)
-L5:
-    lw t0, 40(sp)
     sw t0, 24(sp)
+L5:
+    lw t0, 24(sp)
+    sw t0, 80(sp)
 L6:
     j L19
 L7:
 L8:
     li t0, 2
-    sw t0, 48(sp)
+    sw t0, 56(sp)
 L9:
-    lw t3, 24(sp)
-    lw t4, 48(sp)
+    lw t3, 80(sp)
+    lw t4, 56(sp)
     beq t3, t4, L11
 L10:
     j L16
 L11:
     li t0, 1
-    sw t0, 56(sp)
+    sw t0, 32(sp)
 L12:
-    lw t0, 24(sp)
-    lw t1, 56(sp)
+    lw t0, 80(sp)
+    lw t1, 32(sp)
     add t2, t0, t1
-    sw t2, 64(sp)
+    sw t2, 40(sp)
 L13:
-    lw t0, 64(sp)
-    sw t0, 24(sp)
+    lw t0, 40(sp)
+    sw t0, 80(sp)
 L14:
     j L19
 L15:
 L16:
     li t0, 1
-    sw t0, 72(sp)
+    sw t0, 64(sp)
 L17:
     li t0, 0
-    lw t1, 72(sp)
+    lw t1, 64(sp)
     sub t2, t0, t1
-    sw t2, 80(sp)
+    sw t2, 72(sp)
 L18:
-    lw t0, 80(sp)
-    sw t0, 24(sp)
+    lw t0, 72(sp)
+    sw t0, 80(sp)
 L19:
     ld s0, 128(sp)
     ld ra, 136(sp)
@@ -70,10 +70,10 @@ L19:
 L20:
 L21:
 main:
-    addi sp, sp, -160
-    sd ra, 152(sp)
-    sd s0, 144(sp)
-    addi s0, sp, 160
+    addi sp, sp, -176
+    sd ra, 168(sp)
+    sd s0, 160(sp)
+    addi s0, sp, 176
 L22:
     li t0, 0
     sw t0, 32(sp)
@@ -111,12 +111,12 @@ L34:
     sw t0, 104(sp)
 L35:
     lw a0, 104(sp)
-    ld s0, 144(sp)
-    ld ra, 152(sp)
-    addi sp, sp, 160
+    ld s0, 160(sp)
+    ld ra, 168(sp)
+    addi sp, sp, 176
     ret
 L36:
-    ld s0, 144(sp)
-    ld ra, 152(sp)
-    addi sp, sp, 160
+    ld s0, 160(sp)
+    ld ra, 168(sp)
+    addi sp, sp, 176
     ret

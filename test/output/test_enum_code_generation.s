@@ -41,10 +41,10 @@ L5:
     sw t0, 0(t6)
 L6:
 main:
-    addi sp, sp, -144
-    sd ra, 136(sp)
-    sd s0, 128(sp)
-    addi s0, sp, 144
+    addi sp, sp, -160
+    sd ra, 152(sp)
+    sd s0, 144(sp)
+    addi s0, sp, 160
 L7:
     la t6, CIRCLE
     lw t0, 0(t6)
@@ -90,12 +90,12 @@ L22:
     sw t0, 88(sp)
 L23:
     lw a0, 88(sp)
-    ld s0, 128(sp)
-    ld ra, 136(sp)
-    addi sp, sp, 144
+    ld s0, 144(sp)
+    ld ra, 152(sp)
+    addi sp, sp, 160
     ret
 L24:
-    ld s0, 128(sp)
-    ld ra, 136(sp)
-    addi sp, sp, 144
+    ld s0, 144(sp)
+    ld ra, 152(sp)
+    addi sp, sp, 160
     ret

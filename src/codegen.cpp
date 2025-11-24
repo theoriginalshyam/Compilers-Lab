@@ -410,8 +410,25 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
                     // Intermediate dereferences: load pointer to pointer
                     instructions.push_back(Instruction(ptrReg, "ld", "0(" + ptrReg + ")"));
                 } else {
-                    // Final dereference: load the actual value
-                    instructions.push_back(Instruction(argReg, "lw", "0(" + ptrReg + ")"));
+                    // Final dereference: check the type of the dereferenced value
+                    // Look up the symbol with the full dereferenced name (e.g., "*Block_1$t3")
+                    Symbol* derefSym = lookupSymbol(code.res);
+                    bool loadPointer = false;
+                    
+                    if (derefSym && derefSym->symbolType) {
+                        // Check if the dereferenced result is a pointer type
+                        if (derefSym->symbolType->isPointer || derefSym->symbolType->isArray) {
+                            loadPointer = true;
+                        }
+                    }
+                    
+                    if (loadPointer) {
+                        // Load a pointer (64-bit)
+                        instructions.push_back(Instruction(argReg, "ld", "0(" + ptrReg + ")"));
+                    } else {
+                        // Load a data value (32-bit)
+                        instructions.push_back(Instruction(argReg, "lw", "0(" + ptrReg + ")"));
+                    }
                 }
             }
         } else {
@@ -760,8 +777,7 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 // Preallocate all local variables (including large arrays)
                 preallocateLocalVariables(currentFunction);
                 
-                // Count temporaries
-                int tempCount = 0;
+                // Count temporaries and preallocate them
                 set<string> uniqueTemps;
                 for (size_t j = i + 1; j < intermediateCode.size(); j++) {
                     const auto& futureCode = intermediateCode[j];
@@ -783,20 +799,41 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                         uniqueTemps.insert(futureCode.arg2);
                     }
                 }
-                // [local vars + arrays] [temporaries] [padding] [s0] [ra]
-                int localVarsSize = currentStackOffset - 16;  // Exclude ra and s0
-                int tempsSize = uniqueTemps.size() * 8 + 8;  // Extra padding
-                stackSize = 16 + localVarsSize + tempsSize;  // ra, s0, locals, temps
+                
+                // Preallocate all temporaries to avoid overlapping with saved registers
+                for (const auto& tempVar : uniqueTemps) {
+                    if (localVarOffsets.find(tempVar) == localVarOffsets.end()) {
+                        // Get the size from symbol table if available, otherwise default to 8
+                        Symbol* tempSym = lookupSymbol(tempVar);
+                        int tempSize = 8;
+                        if (tempSym && tempSym->symbolType) {
+                            if (tempSym->symbolType->isArray) {
+                                tempSize = tempSym->symbolType->size;
+                                if (tempSize % 16 != 0) {
+                                    tempSize = ((tempSize / 16) + 1) * 16;
+                                }
+                            } else if (tempSym->symbolType->isPointer) {
+                                tempSize = 8;
+                            } else if (tempSym->symbolType->isPrimitive) {
+                                tempSize = tempSym->symbolType->size;
+                                if (tempSize < 8) tempSize = 8;
+                            }
+                        }
+                        currentStackOffset += tempSize;
+                        localVarOffsets[tempVar] = currentStackOffset;
+                    }
+                }
+                
+                // Calculate proper stack size
+                // Stack layout (from low to high addresses):
+                // [params] [local vars + arrays] [temporaries] [padding] [s0] [ra]
+                int localVarsAndTempsSize = currentStackOffset - 16;  // Exclude ra and s0
+                stackSize = 16 + localVarsAndTempsSize + 64;  // ra, s0, locals/temps, extra padding
                 
                 // Align to 16-byte boundary (RISC-V calling convention)
                 if (stackSize % 16 != 0) {
                     stackSize = ((stackSize / 16) + 1) * 16;
                 }
-                
-                // cerr << "Function " << currentFunction << ":" << endl;
-                // cerr << "  - Local variables size: " << localVarsSize << " bytes" << endl;
-                // cerr << "  - Temporaries: " << uniqueTemps.size() << " (" << tempsSize << " bytes)" << endl;
-                // cerr << "  - Total stack size: " << stackSize << " bytes" << endl;
                 
                 generatePrologue(currentFunction, stackSize);
                 

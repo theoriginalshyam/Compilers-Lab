@@ -7,10 +7,10 @@ _str_normal_t$t8:
     .globl main
 L0:
 normal:
-    addi sp, sp, -160
-    sd ra, 152(sp)
-    sd s0, 144(sp)
-    addi s0, sp, 160
+    addi sp, sp, -176
+    sd ra, 168(sp)
+    sd s0, 160(sp)
+    addi s0, sp, 176
 L1:
     li t0, 4
     sw t0, 56(sp)
@@ -55,9 +55,9 @@ L14:
     call printf
     sw a0, 104(sp)
 L15:
-    ld s0, 144(sp)
-    ld ra, 152(sp)
-    addi sp, sp, 160
+    ld s0, 160(sp)
+    ld ra, 168(sp)
+    addi sp, sp, 176
     ret
 L16:
 L17:
@@ -66,19 +66,19 @@ passByReference:
     sd ra, 120(sp)
     sd s0, 112(sp)
     addi s0, sp, 128
-    sd a0, 56(sp)
+    sd a0, 72(sp)
 L18:
     li t0, 5
-    sw t0, 64(sp)
+    sw t0, 56(sp)
 L19:
-    ld t3, 56(sp)
+    ld t3, 72(sp)
     lw t0, 0(t3)
-    lw t1, 64(sp)
+    lw t1, 56(sp)
     add t2, t0, t1
-    sw t2, 72(sp)
+    sw t2, 64(sp)
 L20:
-    lw t0, 72(sp)
-    ld t2, 56(sp)
+    lw t0, 64(sp)
+    ld t2, 72(sp)
     sw t0, 0(t2)
 L21:
     ld s0, 112(sp)
@@ -88,29 +88,29 @@ L21:
 L22:
 L23:
 main:
-    addi sp, sp, -176
-    sd ra, 168(sp)
-    sd s0, 160(sp)
-    addi s0, sp, 176
+    addi sp, sp, -192
+    sd ra, 184(sp)
+    sd s0, 176(sp)
+    addi s0, sp, 192
 L24:
     call normal
     sw a0, 56(sp)
 L25:
     li t0, 10
-    sw t0, 64(sp)
-L26:
-    lw t0, 64(sp)
     sw t0, 72(sp)
+L26:
+    lw t0, 72(sp)
+    sw t0, 128(sp)
 L27:
-    addi t1, sp, 72
-    sd t1, 80(sp)
+    addi t1, sp, 128
+    sd t1, 88(sp)
 L28:
-    ld a0, 80(sp)
+    ld a0, 88(sp)
 L29:
     call passByReference
-    sw a0, 88(sp)
+    sw a0, 80(sp)
 L30:
-    addi t1, sp, 72
+    addi t1, sp, 128
     sd t1, 24(sp)
 L31:
     li t0, 5
@@ -128,21 +128,21 @@ L33:
 L34:
     ld a0, 112(sp)
 L35:
-    lw a1, 72(sp)
+    lw a1, 128(sp)
 L36:
     call printf
     sw a0, 120(sp)
 L37:
     li t0, 0
-    sw t0, 128(sp)
+    sw t0, 64(sp)
 L38:
-    lw a0, 128(sp)
-    ld s0, 160(sp)
-    ld ra, 168(sp)
-    addi sp, sp, 176
+    lw a0, 64(sp)
+    ld s0, 176(sp)
+    ld ra, 184(sp)
+    addi sp, sp, 192
     ret
 L39:
-    ld s0, 160(sp)
-    ld ra, 168(sp)
-    addi sp, sp, 176
+    ld s0, 176(sp)
+    ld ra, 184(sp)
+    addi sp, sp, 192
     ret

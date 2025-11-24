@@ -15,88 +15,88 @@ _str_main_t$t7:
     .globl main
 L0:
 main:
-    addi sp, sp, -208
-    sd ra, 200(sp)
-    sd s0, 192(sp)
-    addi s0, sp, 208
+    addi sp, sp, -256
+    sd ra, 248(sp)
+    sd s0, 240(sp)
+    addi s0, sp, 256
 L1:
     la t0, _str_main_t$t1
     sd t0, 40(sp)
 L2:
     la t0, _str_main_t$t2
-    sd t0, 56(sp)
+    sd t0, 112(sp)
 L3:
     ld a0, 40(sp)
 L4:
-    ld a1, 56(sp)
+    ld a1, 112(sp)
 L5:
     call fopen
-    sd a0, 64(sp)
+    sd a0, 120(sp)
 L6:
-    ld t0, 64(sp)
+    ld t0, 120(sp)
     sd t0, 24(sp)
 L7:
     la t0, _str_main_t$t4
-    sd t0, 80(sp)
+    sd t0, 136(sp)
 L8:
     li t0, 42
-    sw t0, 88(sp)
+    sw t0, 144(sp)
 L9:
     ld a0, 24(sp)
 L10:
-    ld a1, 80(sp)
+    ld a1, 136(sp)
 L11:
-    lw a2, 88(sp)
+    lw a2, 144(sp)
 L12:
     call fprintf
-    sw a0, 96(sp)
+    sw a0, 152(sp)
 L13:
     la t0, _str_main_t$t7
-    sd t0, 112(sp)
+    sd t0, 168(sp)
 L14:
-    ld a0, 112(sp)
+    ld a0, 168(sp)
 L15:
     ld a1, 24(sp)
 L16:
     call fputs
-    sw a0, 120(sp)
+    sw a0, 176(sp)
 L17:
     ld a0, 24(sp)
 L18:
     call fclose
-    sw a0, 128(sp)
+    sw a0, 184(sp)
 L19:
     la t0, _str_main_t$t10
-    sd t0, 144(sp)
+    sd t0, 56(sp)
 L20:
     la t0, _str_main_t$t11
-    sd t0, 160(sp)
+    sd t0, 72(sp)
 L21:
-    ld a0, 144(sp)
+    ld a0, 56(sp)
 L22:
-    ld a1, 160(sp)
+    ld a1, 72(sp)
 L23:
     call fopen
-    sd a0, 168(sp)
+    sd a0, 80(sp)
 L24:
-    ld t0, 168(sp)
+    ld t0, 80(sp)
     sd t0, 24(sp)
 L25:
     ld a0, 24(sp)
 L26:
     call fclose
-    sw a0, 176(sp)
+    sw a0, 88(sp)
 L27:
     li t0, 0
-    sw t0, 184(sp)
+    sw t0, 96(sp)
 L28:
-    lw a0, 184(sp)
-    ld s0, 192(sp)
-    ld ra, 200(sp)
-    addi sp, sp, 208
+    lw a0, 96(sp)
+    ld s0, 240(sp)
+    ld ra, 248(sp)
+    addi sp, sp, 256
     ret
 L29:
-    ld s0, 192(sp)
-    ld ra, 200(sp)
-    addi sp, sp, 208
+    ld s0, 240(sp)
+    ld ra, 248(sp)
+    addi sp, sp, 256
     ret

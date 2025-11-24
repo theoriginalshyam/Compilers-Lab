@@ -46,24 +46,24 @@ L10:
     li t0, 3
     sw t0, 48(sp)
 L11:
-    lw a0, 56(sp)
+    lw a0, 80(sp)
 L12:
     lw a1, 40(sp)
 L13:
     lw a2, 48(sp)
 L14:
     call Point__set
-    sw a0, 64(sp)
+    sw a0, 56(sp)
 L15:
-    lw a0, 56(sp)
+    lw a0, 80(sp)
 L16:
     call Point__print
-    sw a0, 72(sp)
+    sw a0, 64(sp)
 L17:
     li t0, 0
-    sw t0, 80(sp)
+    sw t0, 72(sp)
 L18:
-    lw a0, 80(sp)
+    lw a0, 72(sp)
     ld s0, 128(sp)
     ld ra, 136(sp)
     addi sp, sp, 144

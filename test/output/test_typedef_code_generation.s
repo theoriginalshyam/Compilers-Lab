@@ -38,12 +38,12 @@ L8:
     sw t0, 48(sp)
 L9:
     lw t0, 48(sp)
-    sw t0, 56(sp)
+    sw t0, 72(sp)
 L10:
     la t0, _str_normalTypedef_t$t5
-    sd t0, 72(sp)
+    sd t0, 64(sp)
 L11:
-    ld t0, 72(sp)
+    ld t0, 64(sp)
     sd t0, 80(sp)
 L12:
     ld s0, 112(sp)

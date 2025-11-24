@@ -7,10 +7,10 @@ _str_main_t$t5:
     .globl main
 L0:
 main:
-    addi sp, sp, -144
-    sd ra, 136(sp)
-    sd s0, 128(sp)
-    addi s0, sp, 144
+    addi sp, sp, -176
+    sd ra, 168(sp)
+    sd s0, 160(sp)
+    addi s0, sp, 176
 L1:
     li t0, 10
     sw t0, 48(sp)
@@ -40,12 +40,12 @@ L10:
     sw t0, 104(sp)
 L11:
     lw a0, 104(sp)
-    ld s0, 128(sp)
-    ld ra, 136(sp)
-    addi sp, sp, 144
+    ld s0, 160(sp)
+    ld ra, 168(sp)
+    addi sp, sp, 176
     ret
 L12:
-    ld s0, 128(sp)
-    ld ra, 136(sp)
-    addi sp, sp, 144
+    ld s0, 160(sp)
+    ld ra, 168(sp)
+    addi sp, sp, 176
     ret

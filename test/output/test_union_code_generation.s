@@ -16,22 +16,22 @@ L2:
     lw t0, 48(sp)
     sw t0, 24(sp)
 L3:
-    lw t0, 56(sp)
-    sw t0, 64(sp)
+    lw t0, 80(sp)
+    sw t0, 56(sp)
 L4:
-    lw t0, 64(sp)
+    lw t0, 56(sp)
     sw t0, 32(sp)
 L5:
-    lw t0, 72(sp)
-    sw t0, 80(sp)
+    lw t0, 88(sp)
+    sw t0, 64(sp)
 L6:
-    lw t0, 80(sp)
+    lw t0, 64(sp)
     sw t0, 40(sp)
 L7:
     li t0, 0
-    sw t0, 88(sp)
+    sw t0, 72(sp)
 L8:
-    lw a0, 88(sp)
+    lw a0, 72(sp)
     ld s0, 128(sp)
     ld ra, 136(sp)
     addi sp, sp, 144

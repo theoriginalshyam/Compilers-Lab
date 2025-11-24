@@ -31,10 +31,10 @@ L2:
 L3:
 L4:
 main:
-    addi sp, sp, -256
-    sd ra, 248(sp)
-    sd s0, 240(sp)
-    addi s0, sp, 256
+    addi sp, sp, -400
+    sd ra, 392(sp)
+    sd s0, 384(sp)
+    addi s0, sp, 400
 L5:
     la t0, _str_main_t$t0
     sd t0, 64(sp)
@@ -42,120 +42,120 @@ L6:
     li t0, 100
     sw t0, 72(sp)
 L7:
-    lw t0, 80(sp)
-    sw t0, 88(sp)
+    lw t0, 344(sp)
+    sw t0, 160(sp)
 L8:
-    lw t0, 96(sp)
-    sw t0, 104(sp)
+    lw t0, 352(sp)
+    sw t0, 296(sp)
 L9:
     la t0, _str_main_t$t4
-    sd t0, 120(sp)
+    sd t0, 312(sp)
 L10:
     ld a0, 64(sp)
 L11:
     lw a1, 72(sp)
 L12:
-    lw a2, 88(sp)
+    lw a2, 160(sp)
 L13:
-    lw a3, 104(sp)
+    lw a3, 296(sp)
 L14:
-    ld a4, 120(sp)
+    ld a4, 312(sp)
 L15:
     call printf
-    sw a0, 128(sp)
+    sw a0, 320(sp)
 L16:
     li t0, 123
-    sw t0, 136(sp)
+    sw t0, 328(sp)
 L17:
-    lw t0, 136(sp)
-    sw t0, 144(sp)
+    lw t0, 328(sp)
+    sw t0, 360(sp)
 L18:
-    lw t0, 152(sp)
-    sw t0, 160(sp)
+    lw t0, 368(sp)
+    sw t0, 336(sp)
 L19:
-    lw t0, 160(sp)
-    sw t0, 168(sp)
+    lw t0, 336(sp)
+    sw t0, 376(sp)
 L20:
-    lw t0, 176(sp)
-    sw t0, 184(sp)
+    lw t0, 384(sp)
+    sw t0, 80(sp)
 L21:
-    lw t0, 184(sp)
-    sw t0, 192(sp)
+    lw t0, 80(sp)
+    sw t0, 392(sp)
 L22:
     la t0, _str_main_t$t12
-    sd t0, 224(sp)
+    sd t0, 112(sp)
 L23:
-    ld a0, 224(sp)
+    ld a0, 112(sp)
 L24:
-    lw a1, 144(sp)
+    lw a1, 360(sp)
 L25:
-    lw a2, 168(sp)
+    lw a2, 376(sp)
 L26:
-    lw a3, 192(sp)
+    lw a3, 392(sp)
 L27:
     call printf
-    sw a0, 232(sp)
+    sw a0, 120(sp)
 L28:
     la t0, _str_main_t$t17
-    sd t0, 248(sp)
+    sd t0, 136(sp)
 L29:
-    addi t1, sp, 256
-    sd t1, 264(sp)
+    addi t1, sp, 400
+    sd t1, 144(sp)
 L30:
-    addi t1, sp, 272
-    sd t1, 280(sp)
+    addi t1, sp, 408
+    sd t1, 152(sp)
 L31:
-    addi t1, sp, 288
-    sd t1, 296(sp)
+    addi t1, sp, 416
+    sd t1, 168(sp)
 L32:
-    ld a0, 248(sp)
+    ld a0, 136(sp)
 L33:
-    ld a1, 264(sp)
+    ld a1, 144(sp)
 L34:
-    ld a2, 280(sp)
+    ld a2, 152(sp)
 L35:
-    ld a3, 296(sp)
+    ld a3, 168(sp)
 L36:
     call scanf
-    sw a0, 304(sp)
+    sw a0, 176(sp)
 L37:
     la t0, _str_main_t$t22
-    sd t0, 352(sp)
+    sd t0, 224(sp)
 L38:
-    ld a0, 352(sp)
+    ld a0, 224(sp)
 L39:
-    lw a1, 256(sp)
+    lw a1, 400(sp)
 L40:
-    lw a2, 272(sp)
+    lw a2, 408(sp)
 L41:
-    lw a3, 288(sp)
+    lw a3, 416(sp)
 L42:
     call printf
-    sw a0, 360(sp)
+    sw a0, 232(sp)
 L43:
     la t0, _str_main_t$t24
-    sd t0, 392(sp)
+    sd t0, 264(sp)
 L44:
     call getValue
-    sw a0, 400(sp)
+    sw a0, 272(sp)
 L45:
-    ld a0, 392(sp)
+    ld a0, 264(sp)
 L46:
-    lw a1, 400(sp)
+    lw a1, 272(sp)
 L47:
     call printf
-    sw a0, 408(sp)
+    sw a0, 280(sp)
 L48:
     li t0, 0
-    sw t0, 416(sp)
+    sw t0, 288(sp)
 L49:
-    lw a0, 416(sp)
-    ld s0, 240(sp)
-    ld ra, 248(sp)
-    addi sp, sp, 256
+    lw a0, 288(sp)
+    ld s0, 384(sp)
+    ld ra, 392(sp)
+    addi sp, sp, 400
     ret
 L50:
-    ld s0, 240(sp)
-    ld ra, 248(sp)
-    addi sp, sp, 256
+    ld s0, 384(sp)
+    ld ra, 392(sp)
+    addi sp, sp, 400
     ret

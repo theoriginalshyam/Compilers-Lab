@@ -9,49 +9,49 @@ main:
     addi s0, sp, 432
 L1:
     li t0, 0
-    sw t0, 48(sp)
+    sw t0, 320(sp)
 L2:
-    lw t0, 48(sp)
+    lw t0, 320(sp)
     sw t0, 32(sp)
 L3:
     j L6
 L4:
     li t0, 100
-    sw t0, 56(sp)
+    sw t0, 328(sp)
 L5:
-    lw t0, 56(sp)
+    lw t0, 328(sp)
     sw t0, 32(sp)
 L6:
     li t0, 42
-    sw t0, 64(sp)
+    sw t0, 336(sp)
 L7:
-    lw t0, 64(sp)
+    lw t0, 336(sp)
     sw t0, 32(sp)
 L8:
     li t0, 0
-    sw t0, 72(sp)
+    sw t0, 344(sp)
 L9:
-    lw t0, 72(sp)
+    lw t0, 344(sp)
     sw t0, 40(sp)
 L10:
     li t0, 3
-    sw t0, 80(sp)
+    sw t0, 352(sp)
 L11:
     lw t3, 40(sp)
-    lw t4, 80(sp)
+    lw t4, 352(sp)
     blt t3, t4, L13
 L12:
     j L19
 L13:
     li t0, 1
-    sw t0, 88(sp)
+    sw t0, 48(sp)
 L14:
     lw t0, 40(sp)
-    lw t1, 88(sp)
+    lw t1, 48(sp)
     add t2, t0, t1
-    sw t2, 96(sp)
+    sw t2, 56(sp)
 L15:
-    lw t0, 96(sp)
+    lw t0, 56(sp)
     sw t0, 40(sp)
 L16:
     j L10
@@ -60,46 +60,46 @@ L18:
     j L19
 L19:
     li t0, 0
-    sw t0, 104(sp)
+    sw t0, 360(sp)
 L20:
-    lw t0, 104(sp)
+    lw t0, 360(sp)
     sw t0, 40(sp)
 L21:
     li t0, 15
-    sw t0, 112(sp)
+    sw t0, 368(sp)
 L22:
     lw t3, 40(sp)
-    lw t4, 112(sp)
+    lw t4, 368(sp)
     blt t3, t4, L28
 L23:
     j L46
 L24:
     li t0, 1
-    sw t0, 120(sp)
+    sw t0, 248(sp)
 L25:
     lw t0, 40(sp)
-    lw t1, 120(sp)
+    lw t1, 248(sp)
     add t2, t0, t1
-    sw t2, 128(sp)
+    sw t2, 256(sp)
 L26:
-    lw t0, 128(sp)
+    lw t0, 256(sp)
     sw t0, 40(sp)
 L27:
     j L21
 L28:
     li t0, 3
-    sw t0, 136(sp)
+    sw t0, 64(sp)
 L29:
     lw t0, 40(sp)
-    lw t1, 136(sp)
+    lw t1, 64(sp)
     rem t2, t0, t1
-    sw t2, 144(sp)
+    sw t2, 72(sp)
 L30:
     li t0, 0
-    sw t0, 152(sp)
+    sw t0, 80(sp)
 L31:
-    lw t3, 144(sp)
-    lw t4, 152(sp)
+    lw t3, 72(sp)
+    lw t4, 80(sp)
     beq t3, t4, L33
 L32:
     j L36
@@ -110,10 +110,10 @@ L35:
     j L36
 L36:
     li t0, 10
-    sw t0, 160(sp)
+    sw t0, 88(sp)
 L37:
     lw t3, 40(sp)
-    lw t4, 160(sp)
+    lw t4, 88(sp)
     bge t3, t4, L39
 L38:
     j L42
@@ -126,44 +126,44 @@ L42:
     lw t0, 32(sp)
     lw t1, 40(sp)
     add t2, t0, t1
-    sw t2, 168(sp)
+    sw t2, 96(sp)
 L43:
-    lw t0, 168(sp)
+    lw t0, 96(sp)
     sw t0, 32(sp)
 L44:
 L45:
     j L24
 L46:
     li t0, 0
-    sw t0, 176(sp)
+    sw t0, 264(sp)
 L47:
-    lw t0, 176(sp)
+    lw t0, 264(sp)
     sw t0, 40(sp)
 L48:
     li t0, 1
-    sw t0, 184(sp)
+    sw t0, 104(sp)
 L49:
     lw t0, 40(sp)
-    lw t1, 184(sp)
+    lw t1, 104(sp)
     add t2, t0, t1
-    sw t2, 192(sp)
+    sw t2, 112(sp)
 L50:
-    lw t0, 192(sp)
+    lw t0, 112(sp)
     sw t0, 40(sp)
 L51:
     li t0, 2
-    sw t0, 200(sp)
+    sw t0, 120(sp)
 L52:
     lw t0, 40(sp)
-    lw t1, 200(sp)
+    lw t1, 120(sp)
     rem t2, t0, t1
-    sw t2, 208(sp)
+    sw t2, 128(sp)
 L53:
     li t0, 1
-    sw t0, 216(sp)
+    sw t0, 136(sp)
 L54:
-    lw t3, 208(sp)
-    lw t4, 216(sp)
+    lw t3, 128(sp)
+    lw t4, 136(sp)
     beq t3, t4, L56
 L55:
     j L59
@@ -174,10 +174,10 @@ L58:
     j L59
 L59:
     li t0, 8
-    sw t0, 224(sp)
+    sw t0, 144(sp)
 L60:
     lw t3, 40(sp)
-    lw t4, 224(sp)
+    lw t4, 144(sp)
     bge t3, t4, L62
 L61:
     j L65
@@ -190,82 +190,82 @@ L65:
     lw t0, 32(sp)
     lw t1, 40(sp)
     add t2, t0, t1
-    sw t2, 232(sp)
+    sw t2, 152(sp)
 L66:
-    lw t0, 232(sp)
+    lw t0, 152(sp)
     sw t0, 32(sp)
 L67:
 L68:
     li t0, 20
-    sw t0, 240(sp)
+    sw t0, 272(sp)
 L69:
     lw t3, 40(sp)
-    lw t4, 240(sp)
+    lw t4, 272(sp)
     blt t3, t4, L48
 L70:
     j L71
 L71:
     li t0, 0
-    sw t0, 248(sp)
+    sw t0, 280(sp)
 L72:
-    lw t0, 248(sp)
+    lw t0, 280(sp)
     sw t0, 40(sp)
 L73:
     li t0, 5
-    sw t0, 256(sp)
+    sw t0, 288(sp)
 L74:
     lw t3, 40(sp)
-    lw t4, 256(sp)
+    lw t4, 288(sp)
     blt t3, t4, L80
 L75:
     j L117
 L76:
     li t0, 1
-    sw t0, 264(sp)
+    sw t0, 296(sp)
 L77:
     lw t0, 40(sp)
-    lw t1, 264(sp)
+    lw t1, 296(sp)
     add t2, t0, t1
-    sw t2, 272(sp)
+    sw t2, 304(sp)
 L78:
-    lw t0, 272(sp)
+    lw t0, 304(sp)
     sw t0, 40(sp)
 L79:
     j L73
 L80:
     li t0, 0
-    sw t0, 280(sp)
+    sw t0, 160(sp)
 L81:
-    lw t0, 280(sp)
+    lw t0, 160(sp)
     sw t0, 24(sp)
 L82:
     li t0, 5
-    sw t0, 288(sp)
+    sw t0, 168(sp)
 L83:
     lw t3, 24(sp)
-    lw t4, 288(sp)
+    lw t4, 168(sp)
     blt t3, t4, L89
 L84:
     j L106
 L85:
     li t0, 1
-    sw t0, 296(sp)
+    sw t0, 176(sp)
 L86:
     lw t0, 24(sp)
-    lw t1, 296(sp)
+    lw t1, 176(sp)
     add t2, t0, t1
-    sw t2, 304(sp)
+    sw t2, 184(sp)
 L87:
-    lw t0, 304(sp)
+    lw t0, 184(sp)
     sw t0, 24(sp)
 L88:
     j L82
 L89:
     li t0, 2
-    sw t0, 312(sp)
+    sw t0, 216(sp)
 L90:
     lw t3, 24(sp)
-    lw t4, 312(sp)
+    lw t4, 216(sp)
     beq t3, t4, L92
 L91:
     j L95
@@ -276,10 +276,10 @@ L94:
     j L95
 L95:
     li t0, 3
-    sw t0, 320(sp)
+    sw t0, 224(sp)
 L96:
     lw t3, 24(sp)
-    lw t4, 320(sp)
+    lw t4, 224(sp)
     beq t3, t4, L98
 L97:
     j L101
@@ -290,24 +290,24 @@ L100:
     j L101
 L101:
     li t0, 1
-    sw t0, 328(sp)
+    sw t0, 232(sp)
 L102:
     lw t0, 32(sp)
-    lw t1, 328(sp)
+    lw t1, 232(sp)
     add t2, t0, t1
-    sw t2, 336(sp)
+    sw t2, 240(sp)
 L103:
-    lw t0, 336(sp)
+    lw t0, 240(sp)
     sw t0, 32(sp)
 L104:
 L105:
     j L85
 L106:
     li t0, 2
-    sw t0, 344(sp)
+    sw t0, 192(sp)
 L107:
     lw t3, 40(sp)
-    lw t4, 344(sp)
+    lw t4, 192(sp)
     beq t3, t4, L109
 L108:
     j L112
@@ -318,23 +318,23 @@ L111:
     j L112
 L112:
     li t0, 10
-    sw t0, 352(sp)
+    sw t0, 200(sp)
 L113:
     lw t0, 32(sp)
-    lw t1, 352(sp)
+    lw t1, 200(sp)
     add t2, t0, t1
-    sw t2, 360(sp)
+    sw t2, 208(sp)
 L114:
-    lw t0, 360(sp)
+    lw t0, 208(sp)
     sw t0, 32(sp)
 L115:
 L116:
     j L76
 L117:
     li t0, 0
-    sw t0, 368(sp)
+    sw t0, 312(sp)
 L118:
-    lw a0, 368(sp)
+    lw a0, 312(sp)
     ld s0, 416(sp)
     ld ra, 424(sp)
     addi sp, sp, 432

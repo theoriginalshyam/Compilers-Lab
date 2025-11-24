@@ -12,18 +12,18 @@ L1:
     sw t0, 24(sp)
 L2:
     lw t0, 24(sp)
-    sw t0, 32(sp)
+    sw t0, 48(sp)
 L3:
     li t0, 2
-    sw t0, 40(sp)
+    sw t0, 32(sp)
 L4:
-    lw t0, 40(sp)
-    sw t0, 48(sp)
+    lw t0, 32(sp)
+    sw t0, 56(sp)
 L5:
     li t0, 3
-    sw t0, 56(sp)
+    sw t0, 40(sp)
 L6:
-    lw t0, 56(sp)
+    lw t0, 40(sp)
     sw t0, 64(sp)
 L7:
     ld s0, 96(sp)
@@ -50,31 +50,31 @@ main:
     sd s0, 128(sp)
     addi s0, sp, 144
 L13:
-    lw a0, 48(sp)
+    lw a0, 88(sp)
 L14:
     call A__setValues
-    sw a0, 56(sp)
+    sw a0, 48(sp)
 L15:
-    lw a0, 48(sp)
+    lw a0, 88(sp)
 L16:
     call A__print
-    sw a0, 64(sp)
+    sw a0, 56(sp)
 L17:
     li t0, 10
-    sw t0, 72(sp)
+    sw t0, 64(sp)
 L18:
-    lw t0, 72(sp)
-    sw t0, 80(sp)
+    lw t0, 64(sp)
+    sw t0, 96(sp)
 L19:
-    lw a0, 48(sp)
+    lw a0, 88(sp)
 L20:
     call A__print
-    sw a0, 88(sp)
+    sw a0, 72(sp)
 L21:
     li t0, 0
-    sw t0, 96(sp)
+    sw t0, 80(sp)
 L22:
-    lw a0, 96(sp)
+    lw a0, 80(sp)
     ld s0, 128(sp)
     ld ra, 136(sp)
     addi sp, sp, 144
