@@ -1,6 +1,8 @@
 .data
 _str_main_t$t6:
     .asciz "\n"
+_str_sw_demo_t$t1:
+    .asciz "x = %d\n"
 .text
     .globl main
 L0:
@@ -9,113 +11,118 @@ sw_demo:
     sd ra, 136(sp)
     sd s0, 128(sp)
     addi s0, sp, 144
-    sw a0, 80(sp)
+    sw a0, 88(sp)
 L1:
-    li t0, 0
-    sw t0, 48(sp)
+    j L14
 L2:
-    lw t3, 80(sp)
-    lw t4, 48(sp)
-    beq t3, t4, L4
-L3:
-    j L8
-L4:
     li t0, 100
     sw t0, 24(sp)
-L5:
+L3:
     lw t0, 24(sp)
-    sw t0, 80(sp)
-L6:
-    j L19
-L7:
-L8:
-    li t0, 2
-    sw t0, 56(sp)
-L9:
-    lw t3, 80(sp)
-    lw t4, 56(sp)
-    beq t3, t4, L11
-L10:
-    j L16
-L11:
+    sw t0, 88(sp)
+L4:
+    j L17
+L5:
     li t0, 1
     sw t0, 32(sp)
-L12:
-    lw t0, 80(sp)
+L6:
+    lw t0, 88(sp)
     lw t1, 32(sp)
     add t2, t0, t1
     sw t2, 40(sp)
-L13:
+L7:
     lw t0, 40(sp)
-    sw t0, 80(sp)
-L14:
-    j L19
-L15:
-L16:
+    sw t0, 88(sp)
+L8:
+    j L17
+L9:
     li t0, 1
-    sw t0, 64(sp)
-L17:
+    sw t0, 48(sp)
+L10:
     li t0, 0
-    lw t1, 64(sp)
+    lw t1, 48(sp)
     sub t2, t0, t1
-    sw t2, 72(sp)
+    sw t2, 56(sp)
+L11:
+    lw t0, 56(sp)
+    sw t0, 88(sp)
+L12:
+L13:
+    j L17
+L14:
+    lw t3, 88(sp)
+    li t4, 0
+    beq t3, t4, L2
+L15:
+    lw t3, 88(sp)
+    li t4, 2
+    beq t3, t4, L5
+L16:
+    j L9
+L17:
+    la t0, _str_sw_demo_t$t1
+    sd t0, 72(sp)
 L18:
-    lw t0, 72(sp)
-    sw t0, 80(sp)
+    ld a0, 72(sp)
 L19:
+    lw a1, 88(sp)
+L20:
+    call printf
+    sw a0, 80(sp)
+L21:
     ld s0, 128(sp)
     ld ra, 136(sp)
     addi sp, sp, 144
     ret
-L20:
-L21:
+L22:
+L23:
 main:
     addi sp, sp, -176
     sd ra, 168(sp)
     sd s0, 160(sp)
     addi s0, sp, 176
-L22:
+L24:
     li t0, 0
     sw t0, 32(sp)
-L23:
+L25:
     lw a0, 32(sp)
-L24:
+L26:
     call sw_demo
     sw a0, 40(sp)
-L25:
+L27:
     li t0, 2
     sw t0, 48(sp)
-L26:
+L28:
     lw a0, 48(sp)
-L27:
+L29:
     call sw_demo
     sw a0, 56(sp)
-L28:
+L30:
     li t0, 5
     sw t0, 64(sp)
-L29:
+L31:
     lw a0, 64(sp)
-L30:
+L32:
     call sw_demo
     sw a0, 72(sp)
-L31:
+L33:
     la t0, _str_main_t$t6
     sd t0, 88(sp)
-L32:
+L34:
     ld a0, 88(sp)
-L33:
+L35:
     call printf
     sw a0, 96(sp)
-L34:
+L36:
     li t0, 0
     sw t0, 104(sp)
-L35:
+L37:
     lw a0, 104(sp)
     ld s0, 160(sp)
     ld ra, 168(sp)
     addi sp, sp, 176
     ret
-L36:
+L38:
     ld s0, 160(sp)
     ld ra, 168(sp)
     addi sp, sp, 176

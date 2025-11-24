@@ -18,23 +18,19 @@ SymbolTable: Global
 
 SymbolTable: sw_demo_t
   Parent: Global
-  Symbols (5):
+  Symbols (3):
   - id: x  type: int  size: 4
-  - id: sw_demo_t$t1  type: int  size: 4  init: "0"
-  - id: sw_demo_t$t2  type: int  size: 4  init: "2"
-  - id: sw_demo_t$t3  type: int  size: 4  init: "1"
-  - id: sw_demo_t$t4  type: int  size: 4
+  - id: sw_demo_t$t1  type: char[11]  size: 11  init: ""x = %d\n""
+  - id: sw_demo_t$t2  type: int  size: 4
 
 SymbolTable: Block_1
   Parent: sw_demo_t
-  Symbols (1):
+  Symbols (5):
   - id: Block_1$t0  type: int  size: 4  init: "100"
-
-SymbolTable: Block_2
-  Parent: sw_demo_t
-  Symbols (2):
-  - id: Block_2$t0  type: int  size: 4  init: "1"
-  - id: Block_2$t1  type: int  size: 4
+  - id: Block_1$t1  type: int  size: 4  init: "1"
+  - id: Block_1$t2  type: int  size: 4
+  - id: Block_1$t3  type: int  size: 4  init: "1"
+  - id: Block_1$t4  type: int  size: 4
 
 SymbolTable: main_t
   Parent: Global

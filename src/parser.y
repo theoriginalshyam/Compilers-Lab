@@ -36,6 +36,8 @@ extern vector<Code> intermediateCode;
 Type* currentClassType = nullptr;
 Type* baseType = nullptr;
 AccessSpecifier currentAccess = PRIVATE;
+vector<pair<int, string>> pendingCaseLabels;
+int pendingDefaultCaseIndex = -1;
 
 int loopDepth = 0; 
 int switchDepth = 0;
@@ -3197,41 +3199,28 @@ labeled_statement
     | case_statement { $$ = $1; }
     ;
 
+def
+    : %empty { pendingDefaultCaseIndex = intermediateCode.size(); }
 
 case_statement
     : KEYWORD_CASE case_expression COLON M statement {
         $$ = new Statement();
-        backpatch($2->trueList, $4);
-        backpatch($2->falseList, intermediateCode.size());
         $$->nextList = $5->nextList;
         $$->breakList = $5->breakList;
     }
-	| KEYWORD_DEFAULT COLON statement {
+	| KEYWORD_DEFAULT def COLON statement {
         $$ = new Statement();
-        $$->nextList = $3->nextList;
+        $$->nextList = $4->nextList;
+        $$->breakList = $4->breakList;
     }
 	;
 
 case_expression
-    : constant_expression {
-        if (!($1->type->isInt())) {
-            yyerror("Case expression must be of integer or char type.");
-            parse_errors++;
-        }
-
-        string temp = "gar$";
-        if ($1->type->isInt()) {
-            if ($1->type->isIntInt())
-                temp = "int$";
-            else
-                temp = "cha$";
-        }
-
-        $$ = $1;
-        $$->trueList = list<int>(1, intermediateCode.size());
-        intermediateCode.push_back(Code("", "@case", "==", temp + $1->place->id));
-        $$->falseList = list<int>(1, intermediateCode.size());
-        intermediateCode.push_back(Code("", "", "goto"));
+    : NUMBER_INT {
+        pendingCaseLabels.emplace_back(intermediateCode.size(), to_string($1));
+    }
+    | CHAR_LITERAL {
+        pendingCaseLabels.emplace_back(intermediateCode.size(), $1);
     }
     ;
 
@@ -3336,33 +3325,30 @@ selection_statement
         $$->breakList = merge($6->breakList, $10->breakList);
         $$->continueList = merge($6->continueList, $10->continueList);
     }
-	| KEYWORD_SWITCH LEFT_PAREN expression RIGHT_PAREN LEFT_BRACE { switchDepth++; } case_statement_list RIGHT_BRACE {
-        if (!($3->type->isInt())) {
+	| KEYWORD_SWITCH N LEFT_PAREN expression RIGHT_PAREN { switchDepth++; } statement N {
+        if (!($4->type->isInt())) {
             yyerror("Condition in switch statement must be of integer or char type.");
             parse_errors++;
         }
 
-        string temp = "gar$";
-        if ($3->type->isInt()) {
-            if ($3->type->isIntInt())
-                temp = "int$";
-            else
-                temp = "cha$";
-        }
-
         $$ = $7;
-        for (auto it = intermediateCode.begin(); it != intermediateCode.end(); ++it) {
-            if (it->arg1 == "@case") {
-                if (temp != it->arg2.substr(0, 4)) {
-                    yyerror("Type mismatch in switch-case statement.");
-                    parse_errors++;
-                }
-                it->arg2 = it->arg2.substr(4);
-                it->arg1 = $3->place->id;
-            }
-        }
 
-        $$->nextList.merge($7->breakList);
+        backpatch($2->nextList, intermediateCode.size());
+
+        for (auto& [index, symbol] : pendingCaseLabels) {
+            intermediateCode.push_back(Code(to_string(index), $4->place->id, "==", symbol));
+        }
+        pendingCaseLabels.clear();
+
+        if (pendingDefaultCaseIndex != -1) {
+            intermediateCode.push_back(Code(to_string(pendingDefaultCaseIndex), "", "goto"));
+        }
+        pendingDefaultCaseIndex = -1;
+
+        backpatch($7->nextList, intermediateCode.size());
+        backpatch($7->breakList, intermediateCode.size());
+        backpatch($8->nextList, intermediateCode.size());
+
         switchDepth--;
     }
 	;

@@ -2,19 +2,17 @@
 
 void sw_demo(int x) {
     switch (x) {
-        case 0: {
+        case 0:
             x = 100;
             break; 
-        }
-        case 2: {
+        case 2:
             x = x + 1;
             break; 
-        }
         default: // brace is not needed here
             x = -1;
     }
+    printf("x = %d\n", x);
     return;
-    // printf("%d ", x);
 }
 
 int main() {
