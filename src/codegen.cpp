@@ -203,11 +203,8 @@ void loadVariable(const string& varName, const string& destReg, RegisterAllocato
         }
     } else {
         if (varIsArray && !isStringLiteralTemp) {
-            // FIXED: For local arrays, the offset in localVarOffsets points to 
-            // the END of the array (high address). We need to compute the START.
             int offsetEnd = getStackOffset(varName);
             int arraySize = sym->symbolType->size;
-            // Align to 16-byte boundary
             if (arraySize % 16 != 0) {
                 arraySize = ((arraySize / 16) + 1) * 16;
             }
@@ -249,12 +246,8 @@ void storeVariable(const string& varName, const string& srcReg, RegisterAllocato
 
 bool isValidSymbolName(const string& name) {
     if (name.empty()) return false;
-    if (name == "computer") return false;  // Skip placeholder names
-    
-    // First character must be letter or underscore
+    if (name == "computer") return false;  
     if (!isalpha(name[0]) && name[0] != '_') return false;
-    
-    // Rest can be alphanumeric or underscore
     for (char c : name) {
         if (!isalnum(c) && c != '_' && c != '$') return false;
     }
@@ -362,22 +355,17 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
     if (op == "<" || op == ">" || op == "<=" || op == ">=" || op == "==" || op == "!=") {
         string reg1 = "t3";
         string reg2 = "t4";
-        
-        // Load first operand
         if (isImmediate(code.arg1)) {
             instructions.push_back(Instruction(reg1, "li", code.arg1));
         } else {
             loadVariable(code.arg1, reg1, allocator);
         }
         
-        // Load second operand
         if (isImmediate(code.arg2)) {
             instructions.push_back(Instruction(reg2, "li", code.arg2));
         } else {
             loadVariable(code.arg2, reg2, allocator);
         }
-        
-        // Generate branch instruction
         string branchOp;
         if (op == "<") branchOp = "blt";
         else if (op == ">") branchOp = "bgt";
@@ -398,11 +386,9 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         if (isImmediate(code.res)) {
             instructions.push_back(Instruction(argReg, "li", code.res));
         } else if (isStringLiteral(code.res)) {
-            // Direct string literal in param - load its address
             string strLabel = "_str_" + code.res;
             instructions.push_back(Instruction(argReg, "la", strLabel));
         } else if (code.res.length() > 0 && code.res[0] == '*') {
-            // Dereference in parameter: param *ptr or **ptr, etc.
             string varName = code.res;
             int derefCount = 0;
             
@@ -489,23 +475,15 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
         }
         
         if (code.res.length() > 0 && code.res[0] == '*') {
-            // This is a dereference operation: *ptr = value
-            string ptrName = code.res.substr(1); // Remove the '*' prefix
+            string ptrName = code.res.substr(1); 
             string ptrReg = "t2";
-            
-            // Load the pointer value (the address)
-            loadVariable(ptrName, ptrReg, allocator, true); // Load as address (use ld)
-            
-            // Store the value to the address in the pointer
+            loadVariable(ptrName, ptrReg, allocator, true); 
             instructions.push_back(Instruction(resReg, "sw", "0(" + ptrReg + ")"));
         } else {
-            // Check if the result variable is a pointer type
             Symbol* resSym = lookupSymbol(code.res);
             bool resIsPointer = (resSym && resSym->symbolType && resSym->symbolType->isPointer) || isAddr;
             
             storeVariable(code.res, resReg, allocator, resIsPointer);
-            
-            // If we're storing a pointer value, mark the result as a pointer
             if (isAddr) {
                 pointerVariables.insert(code.res);
             }
@@ -703,7 +681,6 @@ void preallocateLocalVariables(const string& funcName) {
         
         if (info.isArray) {
             info.size = sym->symbolType->size;
-            // FIXED: Align to 16-byte boundary for better performance and correctness
             if (info.size % 16 != 0) {
                 info.size = ((info.size / 16) + 1) * 16;
             }
@@ -806,12 +783,9 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                         uniqueTemps.insert(futureCode.arg2);
                     }
                 }
-                
-                // FIXED: Calculate proper stack size
-                // Stack layout (from low to high addresses):
                 // [local vars + arrays] [temporaries] [padding] [s0] [ra]
                 int localVarsSize = currentStackOffset - 16;  // Exclude ra and s0
-                int tempsSize = uniqueTemps.size() * 8 + 64;  // Extra padding
+                int tempsSize = uniqueTemps.size() * 8 + 8;  // Extra padding
                 stackSize = 16 + localVarsSize + tempsSize;  // ra, s0, locals, temps
                 
                 // Align to 16-byte boundary (RISC-V calling convention)
