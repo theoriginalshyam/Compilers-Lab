@@ -1,5 +1,5 @@
 static int global_static = 100;
-int normal_global;
+int normal_global = 8;
 
 void function1() {
     static int func1_static = 10;
@@ -16,7 +16,7 @@ int main() {
         count++;
         printf("%d ", count);
     }
-    printf("\n");
+    printf("\n%d %d\n", normal_global, global_static);
 
     return 0;
 }

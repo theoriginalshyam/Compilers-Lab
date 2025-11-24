@@ -125,7 +125,7 @@ int switchDepth = 0;
 
 primary_expression
     : IDENTIFIER {
-         Type* classCtx = nullptr;
+        Type* classCtx = nullptr;
         SymbolTable* scope = currentTable;
         
         while (scope != nullptr) {
@@ -609,7 +609,7 @@ constant
         typeSet.insert(tempType);
         $$ = currentTable->generateTemp(tempType, to_string($1));
         $$->initialValue = to_string($1);
-        lastConstantValue = $1;  
+        lastConstantValue = $1;
         intermediateCode.push_back(Code($$->id, to_string($1)));
     }
     ;
@@ -2170,18 +2170,28 @@ init_declarator
                 }
             }
             // Register static variables in global table
-if ($1->isStatic) {
-    if (currentTable != globalTable) {
-        Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
-        globalStatic->symbolType = $1->symbolType;
-        globalStatic->isStatic = true;
-        globalStatic->isStaticInitialized = true;
-        globalStatic->id = $1->mangledName;
-        globalStatic->initialValue = ""; 
-    } else {
-        $1->initialValue = ""; 
-    }
-}
+
+            if (currentTable == globalTable) {
+                // check if the variable on RHS's initialValue can be propagated
+                if ($3->isList == false && $3->singleExpr != nullptr) {
+                    $1->initialValue = $3->singleExpr->place->initialValue;
+                } else {
+                    yyerror(("Cannot initialize global variable '" + $1->id + "' with non-constant expression").c_str());
+                    parse_errors++;
+                    $1->initialValue = "";
+                }
+            }
+
+            if ($1->isStatic) {
+                if (currentTable != globalTable) {
+                    Symbol* globalStatic = globalTable->findAndAdd($1->mangledName);
+                    globalStatic->symbolType = $1->symbolType;
+                    globalStatic->isStatic = true;
+                    globalStatic->isStaticInitialized = true;
+                    globalStatic->id = $1->mangledName;
+                    globalStatic->initialValue = ""; 
+                }
+            }
             
             $$ = $1;
         }

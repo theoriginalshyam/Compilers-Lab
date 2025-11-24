@@ -1,10 +1,12 @@
 .data
 global_static:
-    .word 0
+    .word 100
 Global$t13:
     .word 100
 normal_global:
-    .word 0
+    .word 8
+Global$t15:
+    .word 8
 function1_t_func1_static_static_0_init:
     .word 0
 function1_t_func1_static_static_0:
@@ -16,7 +18,7 @@ main_t_Block_2_count_static_1:
 _str_Block_2$t3:
     .asciz "%d "
 _str_main_t$t4:
-    .asciz "\n"
+    .asciz "\n%d %d\n"
 .text
     .globl main
 L0:
@@ -29,131 +31,146 @@ L1:
     la t6, global_static
     sw t0, 0(t6)
 L2:
+    li t0, 8
+    la t6, Global$t15
+    sw t0, 0(t6)
+L3:
+    la t6, Global$t15
+    lw t0, 0(t6)
+    la t6, normal_global
+    sw t0, 0(t6)
+L4:
 function1:
     addi sp, sp, -112
     sd ra, 104(sp)
     sd s0, 96(sp)
     addi s0, sp, 112
-L3:
+L5:
     li t0, 10
     sw t0, 40(sp)
-L4:
+L6:
     la t6, function1_t_func1_static_static_0_init
     lw t3, 0(t6)
     li t4, 0
-    bne t3, t4, L7
-L5:
+    bne t3, t4, L9
+L7:
     lw t0, 40(sp)
     la t6, function1_t_func1_static_static_0
     sw t0, 0(t6)
-L6:
+L8:
     li t0, 1
     la t6, function1_t_func1_static_static_0_init
     sw t0, 0(t6)
-L7:
+L9:
     la t6, function1_t_func1_static_static_0
     lw t0, 0(t6)
     sw t0, 48(sp)
-L8:
+L10:
     la t6, function1_t_func1_static_static_0
     lw t0, 0(t6)
     addi t2, t0, 1
     la t6, function1_t_func1_static_static_0
     sw t2, 0(t6)
-L9:
+L11:
     ld s0, 96(sp)
     ld ra, 104(sp)
     addi sp, sp, 112
     ret
-L10:
-L11:
+L12:
+L13:
 main:
     addi sp, sp, -176
     sd ra, 168(sp)
     sd s0, 160(sp)
     addi s0, sp, 176
-L12:
+L14:
     li t0, 0
     sw t0, 40(sp)
-L13:
+L15:
     lw t0, 40(sp)
     sw t0, 48(sp)
-L14:
+L16:
     li t0, 5
     sw t0, 56(sp)
-L15:
+L17:
     lw t3, 48(sp)
     lw t4, 56(sp)
-    blt t3, t4, L20
-L16:
-    j L32
-L17:
+    blt t3, t4, L22
+L18:
+    j L34
+L19:
     lw t0, 48(sp)
     sw t0, 64(sp)
-L18:
+L20:
     lw t0, 48(sp)
     addi t2, t0, 1
     sw t2, 48(sp)
-L19:
-    j L14
-L20:
+L21:
+    j L16
+L22:
     li t0, 2
     sw t0, 72(sp)
-L21:
+L23:
     la t6, main_t_Block_2_count_static_1_init
     lw t3, 0(t6)
     li t4, 0
-    bne t3, t4, L24
-L22:
+    bne t3, t4, L26
+L24:
     lw t0, 72(sp)
     la t6, main_t_Block_2_count_static_1
     sw t0, 0(t6)
-L23:
+L25:
     li t0, 1
     la t6, main_t_Block_2_count_static_1_init
     sw t0, 0(t6)
-L24:
+L26:
     la t6, main_t_Block_2_count_static_1
     lw t0, 0(t6)
     sw t0, 80(sp)
-L25:
+L27:
     la t6, main_t_Block_2_count_static_1
     lw t0, 0(t6)
     addi t2, t0, 1
     la t6, main_t_Block_2_count_static_1
     sw t2, 0(t6)
-L26:
+L28:
     la t0, _str_Block_2$t3
     sd t0, 96(sp)
-L27:
+L29:
     ld a0, 96(sp)
-L28:
+L30:
     la t6, main_t_Block_2_count_static_1
     lw a1, 0(t6)
-L29:
+L31:
     call printf
     sw a0, 104(sp)
-L30:
-L31:
-    j L17
 L32:
+L33:
+    j L19
+L34:
     la t0, _str_main_t$t4
     sd t0, 120(sp)
-L33:
+L35:
     ld a0, 120(sp)
-L34:
+L36:
+    la t6, normal_global
+    lw a1, 0(t6)
+L37:
+    la t6, global_static
+    lw a2, 0(t6)
+L38:
     call printf
     sw a0, 128(sp)
-L35:
+L39:
     li t0, 0
     sw t0, 136(sp)
-L36:
+L40:
     lw a0, 136(sp)
     ld s0, 160(sp)
     ld ra, 168(sp)
     addi sp, sp, 176
     ret
-L37:
+L41:
     ld s0, 160(sp)
     ld ra, 168(sp)
     addi sp, sp, 176

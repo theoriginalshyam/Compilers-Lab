@@ -1,40 +1,44 @@
 0: Global$t13 = 100
 1: global_static = Global$t13
+2: Global$t15 = 8
+3: normal_global = Global$t15
 
-2: function1:
-3: function1_t$t1 = 10
-4: if function1_t_func1_static_static_0_init != 0 goto 7
-5: function1_t_func1_static_static_0 = function1_t$t1
-6: function1_t_func1_static_static_0_init = 1
-7: function1_t$t3 = function1_t_func1_static_static_0
-8: function1_t_func1_static_static_0 = function1_t_func1_static_static_0 + 1
-9: return 
-10: nop
+4: function1:
+5: function1_t$t1 = 10
+6: if function1_t_func1_static_static_0_init != 0 goto 9
+7: function1_t_func1_static_static_0 = function1_t$t1
+8: function1_t_func1_static_static_0_init = 1
+9: function1_t$t3 = function1_t_func1_static_static_0
+10: function1_t_func1_static_static_0 = function1_t_func1_static_static_0 + 1
+11: return 
+12: nop
 
-11: main:
-12: main_t$t1 = 0
-13: i = main_t$t1
-14: main_t$t2 = 5
-15: if i < main_t$t2 goto 20
-16: goto 32
-17: main_t$t3 = i
-18: i = i + 1
-19: goto 14
-20: Block_2$t1 = 2
-21: if main_t_Block_2_count_static_1_init != 0 goto 24
-22: main_t_Block_2_count_static_1 = Block_2$t1
-23: main_t_Block_2_count_static_1_init = 1
-24: Block_2$t2 = main_t_Block_2_count_static_1
-25: main_t_Block_2_count_static_1 = main_t_Block_2_count_static_1 + 1
-26: Block_2$t3 = "%d "
-27: param Block_2$t3
-28: param main_t_Block_2_count_static_1
-29: Block_2$t4 = call printf, 2
-30: nop
-31: goto 17
-32: main_t$t4 = "\n"
-33: param main_t$t4
-34: main_t$t5 = call printf, 1
-35: main_t$t6 = 0
-36: return main_t$t6
-37: nop
+13: main:
+14: main_t$t1 = 0
+15: i = main_t$t1
+16: main_t$t2 = 5
+17: if i < main_t$t2 goto 22
+18: goto 34
+19: main_t$t3 = i
+20: i = i + 1
+21: goto 16
+22: Block_2$t1 = 2
+23: if main_t_Block_2_count_static_1_init != 0 goto 26
+24: main_t_Block_2_count_static_1 = Block_2$t1
+25: main_t_Block_2_count_static_1_init = 1
+26: Block_2$t2 = main_t_Block_2_count_static_1
+27: main_t_Block_2_count_static_1 = main_t_Block_2_count_static_1 + 1
+28: Block_2$t3 = "%d "
+29: param Block_2$t3
+30: param main_t_Block_2_count_static_1
+31: Block_2$t4 = call printf, 2
+32: nop
+33: goto 19
+34: main_t$t4 = "\n%d %d\n"
+35: param main_t$t4
+36: param normal_global
+37: param global_static
+38: main_t$t5 = call printf, 3
+39: main_t$t6 = 0
+40: return main_t$t6
+41: nop
