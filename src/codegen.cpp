@@ -530,15 +530,20 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
                             instructions.push_back(Instruction(ptrReg, "ld", "0(" + ptrReg + ")"));
                         } else {
                             // Final dereference: check the type of the dereferenced value
-                            Symbol* derefSym = lookupSymbol(code.res);
+                            Symbol* derefSym = lookupSymbol(varName);
                             bool loadPointer = false;
                             
                             if (derefSym && derefSym->symbolType) {
-                                if (derefSym->symbolType->isPointer || derefSym->symbolType->isArray) {
+                                if (derefSym->symbolType->isPointer && derefCount == 1) {
+                                    // Dereferencing a pointer once gives the value
+                                    loadPointer = false;
+                                } else if (derefSym->symbolType->isPointer && derefCount > 1) {
+                                    // Multiple dereferences may still yield a pointer
                                     loadPointer = true;
                                 }
                             }
                             
+                            // Load the final value into the argument register
                             if (loadPointer) {
                                 instructions.push_back(Instruction(argReg, "ld", "0(" + ptrReg + ")"));
                             } else {
@@ -547,8 +552,10 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
                         }
                     }
                 } else {
-                    // Check if variable is a pointer/address type
-                    bool isAddr = (pointerVariables.find(code.res) != pointerVariables.end());
+                    // Check if variable is a pointer/address type OR an array
+                    Symbol* paramSym = lookupSymbol(code.res);
+                    bool paramIsArray = (paramSym && paramSym->symbolType && paramSym->symbolType->isArray);
+                    bool isAddr = (pointerVariables.find(code.res) != pointerVariables.end()) || paramIsArray;
                     loadVariable(code.res, argReg, allocator, isAddr);
                 }
             }
