@@ -274,13 +274,13 @@ void loadVariable(const string& varName, const string& destReg, RegisterAllocato
         }
     } else {
         if (varIsArray && !isStringLiteralTemp) {
-            int offsetEnd = getStackOffset(varName);
-            int arraySize = sym->symbolType->size;
-            if (arraySize % 16 != 0) {
-                arraySize = ((arraySize / 16) + 1) * 16;
+            // For arrays, localVarOffsets stores the BASE address offset (where array starts)
+            // Just return sp + baseOffset
+            if (localVarOffsets.find(varName) == localVarOffsets.end()) {
+                getStackOffset(varName);  // This will allocate it
             }
-            // The base address is: sp + (offsetEnd - arraySize)
-            int baseOffset = offsetEnd - arraySize;
+            
+            int baseOffset = localVarOffsets[varName];
             emitAddi(destReg, "sp", baseOffset);
             pointerVariables.insert(varName);
         } else {
