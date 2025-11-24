@@ -5,8 +5,6 @@ int main() {
     fclose(file);
     
     file = fopen("test.txt", "r");
-    // char buffer[50];
-    // fgets(buffer, 50, file);
     fclose(file);
     
     return 0;

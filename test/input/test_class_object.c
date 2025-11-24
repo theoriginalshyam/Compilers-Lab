@@ -13,7 +13,7 @@ public:
 
     void print()
     {
-        // printf("%d %d\n", x, y);
+        printf("%d %d\n", x, y);
         return;
     }
 }

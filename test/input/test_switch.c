@@ -5,18 +5,22 @@ void sw_demo(int x) {
         case 0:
             x = 100;
             break; 
-        case 2:
+        }
+        case 1: // brace is not needed here
+            x = x + 10;
+        case 2: {
             x = x + 1;
             break; 
         default: // brace is not needed here
             x = -1;
     }
-    printf("x = %d\n", x);
+    printf("%d ", x);
     return;
 }
 
 int main() {
     sw_demo(0);
+    sw_demo(1);
     sw_demo(2);
     sw_demo(5);
     printf("\n");

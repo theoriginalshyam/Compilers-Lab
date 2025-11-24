@@ -9,7 +9,6 @@ void structTypedef() {
 void normalTypedef() {
     typedef int myInt;
     myInt a = 5;
-    // myInt b = 10.0; // Error
 
     typedef char* string;
     string str = "Hello, world!";

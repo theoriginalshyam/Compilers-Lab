@@ -6,12 +6,4 @@ int main() {
     }
     printf("\n");
     return 0;
-
-    // //This WILL NOT work
-    // //We DO NOT ALLOW empty conditions in while loops
-    // int i = 0;
-    // while () {
-    //     printf("%d", i);
-    //     i++;
-    // }
 }

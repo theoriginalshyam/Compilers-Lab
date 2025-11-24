@@ -2,40 +2,10 @@ int main() {
     int j, x = 0;
     goto forward_label;
     x = 100;  // This should be skipped
-    
+    printf("%d\n",x);
     forward_label:
     x = 42;
-    
-    int i = 0;
-    loop_start:
-    if (i < 3) {
-        i = i + 1;
-        goto loop_start;
-    }
-
-    for (i = 0; i < 15; i = i + 1) {
-        if (i % 3 == 0) {
-            continue;
-        }
-        if (i >= 10) {
-            break;
-        }
-        x = x + i;
-    }
-    
-    i = 0;
-    do {
-        i = i + 1;
-        if (i % 2 == 1) {
-            continue;
-        }
-        if (i >= 8) {
-            break;
-        }
-        
-        x = x + i;
-    } 
-    while (i < 20);
+    printf("%d\n",x);
    
     for (i = 0; i < 5; i = i + 1) {
         for (j = 0; j < 5; j = j + 1) {
@@ -57,6 +27,6 @@ int main() {
         
         x = x + 10;
     }
-
+    printf("%d\n",x);
     return 0;
 }

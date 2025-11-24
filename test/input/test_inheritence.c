@@ -8,7 +8,7 @@ public:
     }
 }
 
-class B : A {
+class B : public A {
 public:
     void printX()
     {
@@ -19,5 +19,6 @@ public:
 int main() {
     B b;
     b.x = 10;
+    b.printX();
     return 0;
 }

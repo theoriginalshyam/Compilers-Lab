@@ -1,7 +1,8 @@
 int main() {
     int a[3];
-    int *p;
-    p = a;
-    p[1] = 9;
-    return a[1];
+    a[0] = 5;
+    a[1] = *a;
+    int *p = a;
+    *(p + 2) = 11;
+    return a[1]+a[2];
 }
