@@ -184,6 +184,70 @@ Symbol* lookupSymbol(const string& name) {
     return searchInChildren(globalTable);
 }
 
+// Helper function to handle large immediate values for addi
+void emitAddi(const string& dest, const string& src, int imm) {
+    if (imm >= -2048 && imm <= 2047) {
+        // Immediate fits in 12 bits, use normal addi
+        instructions.push_back(Instruction(dest, "addi", src, to_string(imm)));
+    } else {
+        // Immediate too large, need to use li + add
+        instructions.push_back(Instruction("t5", "li", to_string(imm)));
+        instructions.push_back(Instruction(dest, "add", src, "t5"));
+    }
+}
+
+// Helper function to handle load with large offset
+void emitLoad(const string& dest, int offset, const string& baseReg, bool isDoubleWord) {
+    if (offset >= -2048 && offset <= 2047) {
+        // Offset fits in 12 bits, use normal load
+        string instr = isDoubleWord ? "ld" : "lw";
+        instructions.push_back(Instruction(dest, instr, to_string(offset) + "(" + baseReg + ")"));
+    } else {
+        // Offset too large, need to calculate address first
+        instructions.push_back(Instruction("t5", "li", to_string(offset)));
+        instructions.push_back(Instruction("t5", "add", baseReg, "t5"));
+        string instr = isDoubleWord ? "ld" : "lw";
+        instructions.push_back(Instruction(dest, instr, "0(t5)"));
+    }
+}
+
+// Helper function to handle store with large offset
+void emitStore(const string& src, int offset, const string& baseReg, bool isDoubleWord) {
+    if (offset >= -2048 && offset <= 2047) {
+        // Offset fits in 12 bits, use normal store
+        string instr = isDoubleWord ? "sd" : "sw";
+        instructions.push_back(Instruction(src, instr, to_string(offset) + "(" + baseReg + ")"));
+    } else {
+        // Offset too large, need to calculate address first
+        instructions.push_back(Instruction("t5", "li", to_string(offset)));
+        instructions.push_back(Instruction("t5", "add", baseReg, "t5"));
+        string instr = isDoubleWord ? "sd" : "sw";
+        instructions.push_back(Instruction(src, instr, "0(t5)"));
+    }
+}
+
+// Helper function to handle floating-point load with large offset
+void emitFloatLoad(const string& dest, int offset, const string& baseReg) {
+    if (offset >= -2048 && offset <= 2047) {
+        instructions.push_back(Instruction(dest, "flw", to_string(offset) + "(" + baseReg + ")"));
+    } else {
+        instructions.push_back(Instruction("t5", "li", to_string(offset)));
+        instructions.push_back(Instruction("t5", "add", baseReg, "t5"));
+        instructions.push_back(Instruction(dest, "flw", "0(t5)"));
+    }
+}
+
+// Helper function to handle floating-point store with large offset
+void emitFloatStore(const string& src, int offset, const string& baseReg) {
+    if (offset >= -2048 && offset <= 2047) {
+        instructions.push_back(Instruction(src, "fsw", to_string(offset) + "(" + baseReg + ")"));
+    } else {
+        instructions.push_back(Instruction("t5", "li", to_string(offset)));
+        instructions.push_back(Instruction("t5", "add", baseReg, "t5"));
+        instructions.push_back(Instruction(src, "fsw", "0(t5)"));
+    }
+}
+
 void loadVariable(const string& varName, const string& destReg, RegisterAllocator& allocator, bool isAddress = false) {
     Symbol* sym = lookupSymbol(varName);
     bool varIsArray = (sym && sym->symbolType && sym->symbolType->isArray);
@@ -217,15 +281,15 @@ void loadVariable(const string& varName, const string& destReg, RegisterAllocato
             }
             // The base address is: sp + (offsetEnd - arraySize)
             int baseOffset = offsetEnd - arraySize;
-            instructions.push_back(Instruction(destReg, "addi", "sp", to_string(baseOffset)));
+            emitAddi(destReg, "sp", baseOffset);
             pointerVariables.insert(varName);
         } else {
             // Load local variable from stack (including string literal temporaries)
             int offset = getStackOffset(varName);
             if (isAddress || varIsPointer || isStringLiteralTemp) {
-                instructions.push_back(Instruction(destReg, "ld", to_string(offset) + "(sp)"));
+                emitLoad(destReg, offset, "sp", true);
             } else {
-                instructions.push_back(Instruction(destReg, "lw", to_string(offset) + "(sp)"));
+                emitLoad(destReg, offset, "sp", false);
             }
         }
     }
@@ -244,9 +308,9 @@ void storeVariable(const string& varName, const string& srcReg, RegisterAllocato
         // Store to local variable on stack
         int offset = getStackOffset(varName);
         if (isAddress) {
-            instructions.push_back(Instruction(srcReg, "sd", to_string(offset) + "(sp)"));
+            emitStore(srcReg, offset, "sp", true);
         } else {
-            instructions.push_back(Instruction(srcReg, "sw", to_string(offset) + "(sp)"));
+            emitStore(srcReg, offset, "sp", false);
         }
     }
 }
@@ -336,16 +400,16 @@ void generateTextSegment() {
 
 void generatePrologue(const string& funcName, int stackSize) {
     instructions.push_back(Instruction(funcName + ":", "label"));
-    instructions.push_back(Instruction("sp", "addi", "sp", to_string(-stackSize)));
-    instructions.push_back(Instruction("ra", "sd", to_string(stackSize - 8) + "(sp)"));
-    instructions.push_back(Instruction("s0", "sd", to_string(stackSize - 16) + "(sp)"));
-    instructions.push_back(Instruction("s0", "addi", "sp", to_string(stackSize)));
+    emitAddi("sp", "sp", -stackSize);
+    emitStore("ra", stackSize - 8, "sp", true);
+    emitStore("s0", stackSize - 16, "sp", true);
+    emitAddi("s0", "sp", stackSize);
 }
 
 void generateEpilogue(int stackSize) {
-    instructions.push_back(Instruction("s0", "ld", to_string(stackSize - 16) + "(sp)"));
-    instructions.push_back(Instruction("ra", "ld", to_string(stackSize - 8) + "(sp)"));
-    instructions.push_back(Instruction("sp", "addi", "sp", to_string(stackSize)));
+    emitLoad("s0", stackSize - 16, "sp", true);
+    emitLoad("ra", stackSize - 8, "sp", true);
+    emitAddi("sp", "sp", stackSize);
     instructions.push_back(Instruction("", "ret"));
 }
 
@@ -398,83 +462,175 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             isFloatParam = true;
         }
         
-        string argReg;
-        if (isFloatParam) {
-            // For floating point parameters, use floating point argument registers
-            // But printf expects them in integer registers for variadic functions
-            // So we need to move them to integer registers
-            argReg = "a" + to_string(currentParamCount);
-            string floatReg = "ft0";
-            currentParamCount++;
-            
-            if (isImmediate(code.res)) {
-                // Handle floating point immediate
-                string floatLabel = "_float_const_" + code.res;
-                for (char& c : floatLabel) {
-                    if (c == '.') c = '_';
-                }
-                // Add to float constants collection
-                floatConstants.insert(code.res);
-                instructions.push_back(Instruction("t6", "la", floatLabel));
-                instructions.push_back(Instruction(floatReg, "flw", "0(t6)"));
-                // Move from float register to integer register for printf
-                instructions.push_back(Instruction(argReg, "fmv.x.w", floatReg));
-            } else {
-                // Load float variable and move to integer register
-                if (isGlobalVar(code.res)) {
-                    instructions.push_back(Instruction("t6", "la", code.res));
+        // RISC-V calling convention: first 8 arguments in a0-a7, rest on stack
+        if (currentParamCount < 8) {
+            string argReg;
+            if (isFloatParam) {
+                // For floating point parameters, use floating point argument registers
+                // But printf expects them in integer registers for variadic functions
+                // So we need to move them to integer registers
+                argReg = "a" + to_string(currentParamCount);
+                string floatReg = "ft0";
+                
+                if (isImmediate(code.res)) {
+                    // Handle floating point immediate
+                    string floatLabel = "_float_const_" + code.res;
+                    for (char& c : floatLabel) {
+                        if (c == '.') c = '_';
+                    }
+                    // Add to float constants collection
+                    floatConstants.insert(code.res);
+                    instructions.push_back(Instruction("t6", "la", floatLabel));
                     instructions.push_back(Instruction(floatReg, "flw", "0(t6)"));
+                    // Move from float register to integer register for printf
+                    instructions.push_back(Instruction(argReg, "fmv.x.w", floatReg));
                 } else {
-                    int offset = getStackOffset(code.res);
-                    instructions.push_back(Instruction(floatReg, "flw", to_string(offset) + "(sp)"));
+                    // Load float variable and move to integer register
+                    if (isGlobalVar(code.res)) {
+                        instructions.push_back(Instruction("t6", "la", code.res));
+                        instructions.push_back(Instruction(floatReg, "flw", "0(t6)"));
+                    } else {
+                        int offset = getStackOffset(code.res);
+                        emitFloatLoad(floatReg, offset, "sp");
+                    }
+                    // Convert float to double and move to integer register for printf
+                    instructions.push_back(Instruction("ft1", "fcvt.d.s", floatReg));
+                    instructions.push_back(Instruction(argReg, "fmv.x.d", "ft1"));
                 }
-                // Convert float to double and move to integer register for printf
-                instructions.push_back(Instruction("ft1", "fcvt.d.s", floatReg));
-                instructions.push_back(Instruction(argReg, "fmv.x.d", "ft1"));
+            } else {
+                argReg = "a" + to_string(currentParamCount);
+                
+                if (isImmediate(code.res)) {
+                    instructions.push_back(Instruction(argReg, "li", code.res));
+                } else if (isStringLiteral(code.res)) {
+                    // Direct string literal in param - load its address
+                    string strLabel = "_str_" + code.res;
+                    instructions.push_back(Instruction(argReg, "la", strLabel));
+                } else if (code.res.length() > 0 && code.res[0] == '*') {
+                    // Dereference in parameter: param *ptr or **ptr, etc.
+                    string varName = code.res;
+                    int derefCount = 0;
+                    
+                    // Count the number of dereferences
+                    while (varName.length() > 0 && varName[0] == '*') {
+                        derefCount++;
+                        varName = varName.substr(1);
+                    }
+                    
+                    string ptrReg = "t5";
+                    
+                    // Load the base pointer/variable
+                    bool isPtr = (pointerVariables.find(varName) != pointerVariables.end());
+                    loadVariable(varName, ptrReg, allocator, isPtr);
+                    
+                    // Perform dereferences
+                    for (int i = 0; i < derefCount; i++) {
+                        if (i < derefCount - 1) {
+                            // Intermediate dereferences: load pointer to pointer
+                            instructions.push_back(Instruction(ptrReg, "ld", "0(" + ptrReg + ")"));
+                        } else {
+                            // Final dereference: check the type of the dereferenced value
+                            Symbol* derefSym = lookupSymbol(code.res);
+                            bool loadPointer = false;
+                            
+                            if (derefSym && derefSym->symbolType) {
+                                if (derefSym->symbolType->isPointer || derefSym->symbolType->isArray) {
+                                    loadPointer = true;
+                                }
+                            }
+                            
+                            if (loadPointer) {
+                                instructions.push_back(Instruction(argReg, "ld", "0(" + ptrReg + ")"));
+                            } else {
+                                instructions.push_back(Instruction(argReg, "lw", "0(" + ptrReg + ")"));
+                            }
+                        }
+                    }
+                } else {
+                    // Check if variable is a pointer/address type
+                    bool isAddr = (pointerVariables.find(code.res) != pointerVariables.end());
+                    loadVariable(code.res, argReg, allocator, isAddr);
+                }
             }
         } else {
-            argReg = "a" + to_string(currentParamCount);
-            currentParamCount++;
+            // Arguments beyond the 8th go on the stack
+            int stackOffset = (currentParamCount - 8) * 4;
+            string tempReg = "t6";
             
-            if (isImmediate(code.res)) {
-                instructions.push_back(Instruction(argReg, "li", code.res));
+            if (isFloatParam) {
+                string floatReg = "ft0";
+                if (isImmediate(code.res)) {
+                    string floatLabel = "_float_const_" + code.res;
+                    for (char& c : floatLabel) {
+                        if (c == '.') c = '_';
+                    }
+                    floatConstants.insert(code.res);
+                    instructions.push_back(Instruction("t6", "la", floatLabel));
+                    instructions.push_back(Instruction(floatReg, "flw", "0(t6)"));
+                } else {
+                    if (isGlobalVar(code.res)) {
+                        instructions.push_back(Instruction("t6", "la", code.res));
+                        instructions.push_back(Instruction(floatReg, "flw", "0(t6)"));
+                    } else {
+                        int offset = getStackOffset(code.res);
+                        emitFloatLoad(floatReg, offset, "sp");
+                    }
+                }
+                emitFloatStore(floatReg, stackOffset, "sp");
+            } else if (isImmediate(code.res)) {
+                instructions.push_back(Instruction(tempReg, "li", code.res));
+                emitStore(tempReg, stackOffset, "sp", false);
             } else if (isStringLiteral(code.res)) {
-                // Direct string literal in param - load its address
                 string strLabel = "_str_" + code.res;
-                instructions.push_back(Instruction(argReg, "la", strLabel));
+                instructions.push_back(Instruction(tempReg, "la", strLabel));
+                emitStore(tempReg, stackOffset, "sp", true);
             } else if (code.res.length() > 0 && code.res[0] == '*') {
-                // Dereference in parameter: param *ptr or **ptr, etc.
                 string varName = code.res;
                 int derefCount = 0;
                 
-                // Count the number of dereferences
                 while (varName.length() > 0 && varName[0] == '*') {
                     derefCount++;
                     varName = varName.substr(1);
                 }
                 
                 string ptrReg = "t5";
-                
-                // Load the base pointer/variable
                 bool isPtr = (pointerVariables.find(varName) != pointerVariables.end());
                 loadVariable(varName, ptrReg, allocator, isPtr);
                 
-                // Perform dereferences
                 for (int i = 0; i < derefCount; i++) {
                     if (i < derefCount - 1) {
-                        // Intermediate dereferences: load pointer to pointer
                         instructions.push_back(Instruction(ptrReg, "ld", "0(" + ptrReg + ")"));
                     } else {
-                        // Final dereference: load the actual value
-                        instructions.push_back(Instruction(argReg, "lw", "0(" + ptrReg + ")"));
+                        Symbol* derefSym = lookupSymbol(code.res);
+                        bool loadPointer = false;
+                        
+                        if (derefSym && derefSym->symbolType) {
+                            if (derefSym->symbolType->isPointer || derefSym->symbolType->isArray) {
+                                loadPointer = true;
+                            }
+                        }
+                        
+                        if (loadPointer) {
+                            instructions.push_back(Instruction(tempReg, "ld", "0(" + ptrReg + ")"));
+                            emitStore(tempReg, stackOffset, "sp", true);
+                        } else {
+                            instructions.push_back(Instruction(tempReg, "lw", "0(" + ptrReg + ")"));
+                            emitStore(tempReg, stackOffset, "sp", false);
+                        }
                     }
                 }
             } else {
-                // Check if variable is a pointer/address type
                 bool isAddr = (pointerVariables.find(code.res) != pointerVariables.end());
-                loadVariable(code.res, argReg, allocator, isAddr);
+                loadVariable(code.res, tempReg, allocator, isAddr);
+                if (isAddr) {
+                    emitStore(tempReg, stackOffset, "sp", true);
+                } else {
+                    emitStore(tempReg, stackOffset, "sp", false);
+                }
             }
         }
+        
+        currentParamCount++;
         return;
     }
     
@@ -572,7 +728,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
                     instructions.push_back(Instruction(resReg, "flw", "0(t6)"));
                 } else {
                     int offset = getStackOffset(code.arg1);
-                    instructions.push_back(Instruction(resReg, "flw", to_string(offset) + "(sp)"));
+                    emitFloatLoad(resReg, offset, "sp");
                 }
             } else {
                 loadVariable(code.arg1, resReg, allocator, srcIsPointer);
@@ -604,7 +760,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
                     instructions.push_back(Instruction(resReg, "fsw", "0(t6)"));
                 } else {
                     int offset = getStackOffset(code.res);
-                    instructions.push_back(Instruction(resReg, "fsw", to_string(offset) + "(sp)"));
+                    emitFloatStore(resReg, offset, "sp");
                 }
             } else {
                 storeVariable(code.res, resReg, allocator, resIsPointer);
@@ -631,7 +787,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             } else {
                 // For local variables, calculate address: sp + offset
                 int offset = getStackOffset(code.arg1);
-                instructions.push_back(Instruction(resReg, "addi", "sp", to_string(offset)));
+                emitAddi(resReg, "sp", offset);
             }
             storeVariable(code.res, resReg, allocator, true); // Store as address (use sd)
             pointerVariables.insert(code.res); // Mark this variable as holding a pointer
@@ -761,7 +917,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
                     instructions.push_back(Instruction(arg2Reg, "flw", "0(t6)"));
                 } else {
                     int offset = getStackOffset(code.arg2);
-                    instructions.push_back(Instruction(arg2Reg, "flw", to_string(offset) + "(sp)"));
+                    emitFloatLoad(arg2Reg, offset, "sp");
                 }
             } else {
                 loadVariable(code.arg2, arg2Reg, allocator);
@@ -843,7 +999,7 @@ void generateInstruction(const Code& code, RegisterAllocator& allocator) {
             instructions.push_back(Instruction(resReg, "fsw", "0(t6)"));
         } else {
             int offset = getStackOffset(code.res);
-            instructions.push_back(Instruction(resReg, "fsw", to_string(offset) + "(sp)"));
+            emitFloatStore(resReg, offset, "sp");
         }
     } else {
         storeVariable(code.res, resReg, allocator, resultIsPointer);
@@ -987,6 +1143,26 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 localVarOffsets.clear();
                 currentStackOffset = 16;  // Reserve space for ra and s0
                 
+                // Preallocate space for all function parameters FIRST
+                for (const auto& param : sym->arguments) {
+                    int paramSize = 8;  // Default size
+                    if (param->symbolType) {
+                        if (param->symbolType->isArray) {
+                            paramSize = param->symbolType->size;
+                            if (paramSize % 16 != 0) {
+                                paramSize = ((paramSize / 16) + 1) * 16;
+                            }
+                        } else if (param->symbolType->isPointer) {
+                            paramSize = 8;
+                        } else if (param->symbolType->isPrimitive) {
+                            paramSize = param->symbolType->size;
+                            if (paramSize < 8) paramSize = 8;
+                        }
+                    }
+                    currentStackOffset += paramSize;
+                    localVarOffsets[param->id] = currentStackOffset;
+                }
+                
                 // Preallocate all local variables (including large arrays)
                 preallocateLocalVariables(currentFunction);
                 
@@ -1054,17 +1230,43 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
                 int paramStartReg = isMethod ? 1 : 0;
                 
                 if (sym->arguments.size() > 0) {
+                    // First 8 parameters come from registers a0-a7
                     for (size_t idx = 0; idx < sym->arguments.size() && (idx + paramStartReg) < 8; idx++) {
                         string paramName = sym->arguments[idx]->id;
                         string argReg = "a" + to_string(idx + paramStartReg);
                         Type* paramType = sym->arguments[idx]->symbolType;
-                        int offset = getStackOffset(paramName);
+                        int offset = localVarOffsets[paramName];
                         
                         if (paramType && (paramType->isPointer || paramType->isReference)) {
-                            instructions.push_back(Instruction(argReg, "sd", to_string(offset) + "(sp)"));
+                            emitStore(argReg, offset, "sp", true);
                             pointerVariables.insert(paramName);
                         } else {
-                            instructions.push_back(Instruction(argReg, "sw", to_string(offset) + "(sp)"));
+                            emitStore(argReg, offset, "sp", false);
+                        }
+                    }
+                    
+                    // Parameters beyond the 8th are passed on the stack by the caller
+                    // They're located above the current stack frame (positive offsets from sp + stackSize)
+                    if (sym->arguments.size() > (8 - paramStartReg)) {
+                        for (size_t idx = (8 - paramStartReg); idx < sym->arguments.size(); idx++) {
+                            string paramName = sym->arguments[idx]->id;
+                            Type* paramType = sym->arguments[idx]->symbolType;
+                            int localOffset = localVarOffsets[paramName];
+                            
+                            // Calculate where the parameter is in the caller's frame
+                            // Parameters beyond the 8th are at sp + stackSize + (idx - 8) * 4
+                            int callerOffset = stackSize + (idx - (8 - paramStartReg)) * 4;
+                            
+                            // Load from caller's stack position and store to local position
+                            string tempReg = "t6";
+                            if (paramType && (paramType->isPointer || paramType->isReference)) {
+                                emitLoad(tempReg, callerOffset, "sp", true);
+                                emitStore(tempReg, localOffset, "sp", true);
+                                pointerVariables.insert(paramName);
+                            } else {
+                                emitLoad(tempReg, callerOffset, "sp", false);
+                                emitStore(tempReg, localOffset, "sp", false);
+                            }
                         }
                     }
                 }
@@ -1140,7 +1342,7 @@ void generateRISCV(vector<Code>& intermediateCode, const string& outputFile) {
         } else if (instr.op == ".text" || instr.op == ".data") {
             outFile << instr.op << "\n";
         } else if (instr.op == ".globl" || instr.op == ".byte" || instr.op == ".word" || 
-                   instr.op == ".dword" || instr.op == ".space" || instr.op == ".asciz" || 
+                   instr.op == ".dword" || instr.op == ".space" || instr.op == ".asciz" ||
                    instr.op == ".float") {
             if (!instr.arg1.empty()) {
                 outFile << "    " << instr.op << " " << instr.arg1 << "\n";
