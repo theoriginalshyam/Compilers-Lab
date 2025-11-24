@@ -12,11 +12,15 @@
 This project is part of our **Compiler Design** course.  
 We are implementing a **toy compiler** named **Shoot! Not Another C Compiler (SNACC)** for a C-like source language, which generates:
 - **Three Address Code (TAC)**
-- **MIPS Assembly**
+- **RISC-V Assembly**
 
-Currently, we have implemented the **lexer** component, the **parser** component and the **Intermediate Code Generator**.
+we have implemented the **lexer** component, the **parser** component and the **Intermediate Code Generator** and the **RISC-V Code Generator**.
 
 ---
+## Before you run
+1. Make sure to have RISC-V installed. If not install using `sudo apt install gcc-riscv64-linux-gnu`
+
+2. Also, have qemu installed. If not install using `sudo apt install qemu-user`
 
 ## How to Run
 1. Compile and run available test-cases using:
@@ -34,7 +38,7 @@ Currently, we have implemented the **lexer** component, the **parser** component
 
 ---
 
-## Implemented Features (Lexer)
+## Implemented Features
 - All arithmetic and logical operators  
 - `if-else`  
 - `for` loop  
@@ -53,11 +57,8 @@ Currently, we have implemented the **lexer** component, the **parser** component
 
 ## Advanced Features Implemented
 - Recursive function calls  
-- Classes and objects  
-- Inheritance  
-- Function calls with variable arguments  
+- Classes and objects     
 - Dynamic memory allocation (`malloc`, `free`, etc.)  
-- Lambda functions  
 - Command-line input handling  
 - `public`, `private`, and `protected` access specifiers  
 - `typedef`  
@@ -69,7 +70,5 @@ Currently, we have implemented the **lexer** component, the **parser** component
 
 ## TestCases
 - We have created test cases for all functionality in `test/input/` directory.
-- We have also added comments inside testcases for things we support and do not support at different features.
-- We have also written error testcases to show error handling. They are also commented out in some which can be ran by decommenting them to reproduce the error.
 
 ---
