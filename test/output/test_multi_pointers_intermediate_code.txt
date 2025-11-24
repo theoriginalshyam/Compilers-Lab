@@ -1,0 +1,13 @@
+
+0: multidimensional_pointer:
+1: ptr = arr
+2: multidimensional_pointer_t$t3 = & ptr
+3: ptr2 = multidimensional_pointer_t$t3
+4: return 
+5: nop
+
+6: main:
+7: main_t$t0 = call multidimensional_pointer, 0
+8: main_t$t1 = 0
+9: return main_t$t1
+10: nop

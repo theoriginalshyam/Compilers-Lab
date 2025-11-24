@@ -1,0 +1,158 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (15):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: test_many_locals  type: int()  size: 1
+  - id: nested_func  type: int(int)  size: 1  args: (int)
+  - id: main  type: int()  size: 1
+
+SymbolTable: test_many_locals_t
+  Parent: Global
+  Symbols (50):
+  - id: a  type: int  size: 4
+  - id: test_many_locals_t$t1  type: int  size: 4  init: "1"
+  - id: b  type: int  size: 4
+  - id: test_many_locals_t$t3  type: int  size: 4  init: "2"
+  - id: c  type: int  size: 4
+  - id: test_many_locals_t$t5  type: int  size: 4  init: "3"
+  - id: d  type: int  size: 4
+  - id: test_many_locals_t$t7  type: int  size: 4  init: "4"
+  - id: e  type: int  size: 4
+  - id: test_many_locals_t$t9  type: int  size: 4  init: "5"
+  - id: f  type: int  size: 4
+  - id: test_many_locals_t$t11  type: int  size: 4  init: "6"
+  - id: g  type: int  size: 4
+  - id: test_many_locals_t$t13  type: int  size: 4  init: "7"
+  - id: h  type: int  size: 4
+  - id: test_many_locals_t$t15  type: int  size: 4  init: "8"
+  - id: i  type: int  size: 4
+  - id: test_many_locals_t$t17  type: int  size: 4  init: "9"
+  - id: j  type: int  size: 4
+  - id: test_many_locals_t$t19  type: int  size: 4  init: "10"
+  - id: k  type: int  size: 4
+  - id: test_many_locals_t$t21  type: int  size: 4  init: "11"
+  - id: l  type: int  size: 4
+  - id: test_many_locals_t$t23  type: int  size: 4  init: "12"
+  - id: m  type: int  size: 4
+  - id: test_many_locals_t$t25  type: int  size: 4  init: "13"
+  - id: n  type: int  size: 4
+  - id: test_many_locals_t$t27  type: int  size: 4  init: "14"
+  - id: o  type: int  size: 4
+  - id: test_many_locals_t$t29  type: int  size: 4  init: "15"
+  - id: p  type: int  size: 4
+  - id: test_many_locals_t$t31  type: int  size: 4  init: "16"
+  - id: sum  type: int  size: 4
+  - id: test_many_locals_t$t33  type: int  size: 4
+  - id: test_many_locals_t$t34  type: int  size: 4
+  - id: test_many_locals_t$t35  type: int  size: 4
+  - id: test_many_locals_t$t36  type: int  size: 4
+  - id: test_many_locals_t$t37  type: int  size: 4
+  - id: test_many_locals_t$t38  type: int  size: 4
+  - id: test_many_locals_t$t39  type: int  size: 4
+  - id: test_many_locals_t$t40  type: int  size: 4
+  - id: test_many_locals_t$t41  type: int  size: 4
+  - id: test_many_locals_t$t42  type: int  size: 4
+  - id: test_many_locals_t$t43  type: int  size: 4
+  - id: test_many_locals_t$t44  type: int  size: 4
+  - id: test_many_locals_t$t45  type: int  size: 4
+  - id: test_many_locals_t$t46  type: int  size: 4
+  - id: test_many_locals_t$t47  type: int  size: 4
+  - id: test_many_locals_t$t48  type: char[25]  size: 25  init: ""Sum of 16 locals: %d\n""
+  - id: test_many_locals_t$t49  type: int  size: 4
+
+SymbolTable: nested_func_t
+  Parent: Global
+  Symbols (14):
+  - id: x  type: int  size: 4
+  - id: local1  type: int  size: 4
+  - id: nested_func_t$t2  type: int  size: 4  init: "1"
+  - id: nested_func_t$t3  type: int  size: 4
+  - id: local2  type: int  size: 4
+  - id: nested_func_t$t5  type: int  size: 4  init: "2"
+  - id: nested_func_t$t6  type: int  size: 4
+  - id: local3  type: int  size: 4
+  - id: nested_func_t$t8  type: int  size: 4  init: "3"
+  - id: nested_func_t$t9  type: int  size: 4
+  - id: nested_func_t$t10  type: char[33]  size: 33  init: ""Nested func locals: %d %d %d\n""
+  - id: nested_func_t$t11  type: int  size: 4
+  - id: nested_func_t$t12  type: int  size: 4
+  - id: nested_func_t$t13  type: int  size: 4
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (63):
+  - id: result1  type: int  size: 4
+  - id: main_t$t1  type: int  size: 4
+  - id: main_t$t2  type: char[32]  size: 32  init: ""Result1: %d (expected: 136)\n""
+  - id: main_t$t3  type: int  size: 4
+  - id: result2  type: int  size: 4
+  - id: main_t$t5  type: int  size: 4  init: "10"
+  - id: main_t$t6  type: int  size: 4
+  - id: main_t$t7  type: char[31]  size: 31  init: ""Result2: %d (expected: 36)\n""
+  - id: main_t$t8  type: int  size: 4
+  - id: arr  type: int[5]  size: 20
+  - id: main_t$t10  type: int  size: 4  init: "0"
+  - id: main_t$t11  type: int  size: 4
+  - id: main_t$t12  type: int  size: 4
+  - id: *main_t$t12  type: int  size: 4
+  - id: main_t$t14  type: int  size: 4  init: "100"
+  - id: main_t$t15  type: int  size: 4  init: "1"
+  - id: main_t$t16  type: int  size: 4
+  - id: main_t$t17  type: int  size: 4
+  - id: *main_t$t17  type: int  size: 4
+  - id: main_t$t19  type: int  size: 4  init: "200"
+  - id: main_t$t20  type: int  size: 4  init: "2"
+  - id: main_t$t21  type: int  size: 4
+  - id: main_t$t22  type: int  size: 4
+  - id: *main_t$t22  type: int  size: 4
+  - id: main_t$t24  type: int  size: 4  init: "300"
+  - id: main_t$t25  type: int  size: 4  init: "3"
+  - id: main_t$t26  type: int  size: 4
+  - id: main_t$t27  type: int  size: 4
+  - id: *main_t$t27  type: int  size: 4
+  - id: main_t$t29  type: int  size: 4  init: "400"
+  - id: main_t$t30  type: int  size: 4  init: "4"
+  - id: main_t$t31  type: int  size: 4
+  - id: main_t$t32  type: int  size: 4
+  - id: *main_t$t32  type: int  size: 4
+  - id: main_t$t34  type: int  size: 4  init: "500"
+  - id: arr_sum  type: int  size: 4
+  - id: main_t$t36  type: int  size: 4  init: "0"
+  - id: main_t$t37  type: int  size: 4
+  - id: main_t$t38  type: int  size: 4
+  - id: *main_t$t38  type: int  size: 4
+  - id: main_t$t40  type: int  size: 4  init: "1"
+  - id: main_t$t41  type: int  size: 4
+  - id: main_t$t42  type: int  size: 4
+  - id: *main_t$t42  type: int  size: 4
+  - id: main_t$t44  type: int  size: 4
+  - id: main_t$t45  type: int  size: 4  init: "2"
+  - id: main_t$t46  type: int  size: 4
+  - id: main_t$t47  type: int  size: 4
+  - id: *main_t$t47  type: int  size: 4
+  - id: main_t$t49  type: int  size: 4
+  - id: main_t$t50  type: int  size: 4  init: "3"
+  - id: main_t$t51  type: int  size: 4
+  - id: main_t$t52  type: int  size: 4
+  - id: *main_t$t52  type: int  size: 4
+  - id: main_t$t54  type: int  size: 4
+  - id: main_t$t55  type: int  size: 4  init: "4"
+  - id: main_t$t56  type: int  size: 4
+  - id: main_t$t57  type: int  size: 4
+  - id: *main_t$t57  type: int  size: 4
+  - id: main_t$t59  type: int  size: 4
+  - id: main_t$t60  type: char[35]  size: 35  init: ""Array sum: %d (expected: 1500)\n""
+  - id: main_t$t61  type: int  size: 4
+  - id: main_t$t62  type: int  size: 4  init: "0"
+

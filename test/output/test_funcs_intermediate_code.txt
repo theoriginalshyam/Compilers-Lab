@@ -1,0 +1,35 @@
+
+0: sum:
+1: sum_t$t1 = 1
+2: sum_t$t2 = a + sum_t$t1
+3: return sum_t$t2
+4: nop
+
+5: f:
+6: f_t$t1 = 1
+7: if x <= f_t$t1 goto 9
+8: goto 13
+9: Block_2$t0 = 1
+10: return Block_2$t0
+11: nop
+12: goto 13
+13: f_t$t2 = 1
+14: f_t$t3 = x - f_t$t2
+15: param f_t$t3
+16: f_t$t4 = call f, 1
+17: f_t$t5 = x * f_t$t4
+18: return f_t$t5
+19: nop
+
+20: main:
+21: main_t$t1 = 8
+22: param main_t$t1
+23: main_t$t2 = call f, 1
+24: y = main_t$t2
+25: main_t$t3 = "Factorial: %d\n"
+26: param main_t$t3
+27: param y
+28: main_t$t4 = call printf, 2
+29: main_t$t5 = 0
+30: return main_t$t5
+31: nop

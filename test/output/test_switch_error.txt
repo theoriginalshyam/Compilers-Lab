@@ -1,0 +1,8 @@
+Function sw_demo:
+  - Local variables size: 0 bytes
+  - Temporaries: 7 (120 bytes)
+  - Total stack size: 144 bytes
+Function main:
+  - Local variables size: 8 bytes
+  - Temporaries: 9 (136 bytes)
+  - Total stack size: 160 bytes

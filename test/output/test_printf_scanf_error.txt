@@ -1,0 +1,8 @@
+Function getValue:
+  - Local variables size: 0 bytes
+  - Temporaries: 1 (72 bytes)
+  - Total stack size: 96 bytes
+Function main:
+  - Local variables size: 0 bytes
+  - Temporaries: 22 (240 bytes)
+  - Total stack size: 256 bytes

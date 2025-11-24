@@ -1,0 +1,23 @@
+
+0: Point__set:
+1: x = a
+2: y = b
+3: return 
+4: nop
+
+5: Point__print:
+6: return 
+7: nop
+
+8: main:
+9: main_t$t1 = 2
+10: main_t$t2 = 3
+11: param p
+12: param main_t$t1
+13: param main_t$t2
+14: main_t$t3 = call Point__set, 3
+15: param p
+16: main_t$t4 = call Point__print, 1
+17: main_t$t5 = 0
+18: return main_t$t5
+19: nop

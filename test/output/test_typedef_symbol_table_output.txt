@@ -1,0 +1,46 @@
+SymbolTable: Global
+  Parent: NULL
+  Symbols (15):
+  - id: printf  type: int(char*, ...)  size: 1
+  - id: scanf  type: int(char*, ...)  size: 1
+  - id: fprintf  type: int(void*, char*, ...)  size: 1
+  - id: fscanf  type: int(void*, char*, ...)  size: 1
+  - id: fopen  type: void*(char*, char*)  size: 1
+  - id: fclose  type: int(void*)  size: 1
+  - id: fgets  type: char*(char*, int, void*)  size: 1
+  - id: fputs  type: int(char*, void*)  size: 1
+  - id: malloc  type: void*(int)  size: 1
+  - id: calloc  type: void*(int, int)  size: 1
+  - id: realloc  type: void*(void*, int)  size: 1
+  - id: free  type: void(void*)  size: 1
+  - id: structTypedef  type: void()  size: 1
+  - id: normalTypedef  type: void()  size: 1
+  - id: main  type: int()  size: 1
+
+SymbolTable: structTypedef_t
+  Parent: Global
+  Symbols (6):
+  - id: Point  type: struct  size: 8
+  - id: p1  type: struct  size: 8
+  - id: p1.x  type: int  size: 4
+  - id: structTypedef_t$t3  type: int  size: 4  init: "10"
+  - id: p1.y  type: int  size: 4
+  - id: structTypedef_t$t5  type: int  size: 4  init: "20"
+
+SymbolTable: normalTypedef_t
+  Parent: Global
+  Symbols (6):
+  - id: myInt  type: int  size: 4
+  - id: a  type: int  size: 4
+  - id: normalTypedef_t$t2  type: int  size: 4  init: "5"
+  - id: string  type: char*  size: 8
+  - id: str  type: char*  size: 8
+  - id: normalTypedef_t$t5  type: char[16]  size: 16  init: ""Hello, world!""
+
+SymbolTable: main_t
+  Parent: Global
+  Symbols (3):
+  - id: main_t$t0  type: void  size: 0
+  - id: main_t$t1  type: void  size: 0
+  - id: main_t$t2  type: int  size: 4  init: "0"
+

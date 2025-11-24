@@ -1,0 +1,8 @@
+Function test_multidim:
+  - Local variables size: 1448 bytes
+  - Temporaries: 27 (280 bytes)
+  - Total stack size: 1744 bytes
+Function main:
+  - Local variables size: 1448 bytes
+  - Temporaries: 2 (80 bytes)
+  - Total stack size: 1552 bytes

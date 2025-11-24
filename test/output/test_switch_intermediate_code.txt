@@ -1,0 +1,39 @@
+
+0: sw_demo:
+1: sw_demo_t$t1 = 0
+2: if x == sw_demo_t$t1 goto 4
+3: goto 8
+4: Block_1$t0 = 100
+5: x = Block_1$t0
+6: goto 19
+7: nop
+8: sw_demo_t$t2 = 2
+9: if x == sw_demo_t$t2 goto 11
+10: goto 16
+11: Block_2$t0 = 1
+12: Block_2$t1 = x + Block_2$t0
+13: x = Block_2$t1
+14: goto 19
+15: nop
+16: sw_demo_t$t3 = 1
+17: sw_demo_t$t4 = 0 - sw_demo_t$t3
+18: x = sw_demo_t$t4
+19: return 
+20: nop
+
+21: main:
+22: main_t$t0 = 0
+23: param main_t$t0
+24: main_t$t1 = call sw_demo, 1
+25: main_t$t2 = 2
+26: param main_t$t2
+27: main_t$t3 = call sw_demo, 1
+28: main_t$t4 = 5
+29: param main_t$t4
+30: main_t$t5 = call sw_demo, 1
+31: main_t$t6 = "\n"
+32: param main_t$t6
+33: main_t$t7 = call printf, 1
+34: main_t$t8 = 0
+35: return main_t$t8
+36: nop

@@ -21,6 +21,7 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
   inter="${TEST_OUT_DIR}/${base_name}_intermediate_code.txt"
   asmout="${TEST_OUT_DIR}/${base_name}_code_generation.s"
   riscv_bin="${TEST_OUT_DIR}/${base_name}_riscv"
+  args_file="${TEST_IN_DIR}/${base_name}.args"
 
   echo "Processing: $base_name"
 
@@ -44,9 +45,18 @@ for input_file in "${TEST_IN_DIR}"/*.c; do
     echo "  Compiling assembly to RISC-V binary..."
     if riscv64-linux-gnu-gcc -static -o "$riscv_bin" "$asmout" 2>&1; then
       echo "    Binary: ${riscv_bin}"
-      echo "  Running with QEMU..."
+      
+      # Read command-line arguments from .args file if it exists
+      cmd_args=""
+      if [ -f "$args_file" ]; then
+        cmd_args=$(cat "$args_file")
+        echo "  Running with QEMU and arguments: $cmd_args"
+      else
+        echo "  Running with QEMU..."
+      fi
+      
       set +e  # Temporarily disable exit-on-error to capture exit code
-      qemu-riscv64 "$riscv_bin"
+      qemu-riscv64 "$riscv_bin" $cmd_args
       exit_code=$?
       set -e  # Re-enable exit-on-error
       

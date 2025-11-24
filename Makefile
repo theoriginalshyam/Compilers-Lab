@@ -73,6 +73,7 @@ run-single-test: compile
 		INTER=$(OUTPUT_DIR)/$${BASE}_intermediate_code.txt; \
 		ASM=$(OUTPUT_DIR)/$${BASE}_code_generation.s; \
 		RISCV_BIN=$(OUTPUT_DIR)/$${BASE}_riscv; \
+		ARGS_FILE=$$(dirname $(FILE))/$${BASE}.args; \
 		echo "Processing: $$BASE"; \
 		$(SRC_DIR)/parser "$(FILE)" "$$OUT" "$$ERR" "$$INTER" "$$LEXOUT" "$$ASM" > "$$LEXOUT" 2> "$$ERR" || echo "  ⚠ Parser returned non-zero for $(FILE) (see $$ERR)"; \
 		echo "  Generated:"; \
@@ -85,9 +86,15 @@ run-single-test: compile
 			echo "  Compiling assembly to RISC-V binary..."; \
 			if riscv64-linux-gnu-gcc -static -o "$$RISCV_BIN" "$$ASM" 2>&1; then \
 				echo "    Binary: $$RISCV_BIN"; \
-				echo "  Running with QEMU..."; \
+				if [ -f "$$ARGS_FILE" ]; then \
+					CMD_ARGS=$$(cat "$$ARGS_FILE"); \
+					echo "  Running with QEMU and arguments: $$CMD_ARGS"; \
+				else \
+					CMD_ARGS=""; \
+					echo "  Running with QEMU..."; \
+				fi; \
 				set +e; \
-				qemu-riscv64 "$$RISCV_BIN"; \
+				qemu-riscv64 "$$RISCV_BIN" $$CMD_ARGS; \
 				EXIT_CODE=$$?; \
 				set -e; \
 				if [ $$EXIT_CODE -eq 139 ]; then \

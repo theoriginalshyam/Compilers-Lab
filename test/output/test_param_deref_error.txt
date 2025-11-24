@@ -1,0 +1,8 @@
+Function test_params:
+  - Local variables size: 24 bytes
+  - Temporaries: 6 (112 bytes)
+  - Total stack size: 160 bytes
+Function main:
+  - Local variables size: 48 bytes
+  - Temporaries: 9 (136 bytes)
+  - Total stack size: 208 bytes
